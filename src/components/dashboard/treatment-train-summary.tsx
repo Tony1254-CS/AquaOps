@@ -82,8 +82,9 @@ export function TreatmentTrainSummary({ stages }: TreatmentTrainSummaryProps) {
       </div>
 
       {/* Responsive Stages Pipeline */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-        {stages.map((stage) => {
+      <div className="overflow-x-auto pb-1 -mx-0.5 px-0.5">
+        <div className="grid grid-cols-6 gap-2.5 min-w-[960px]">
+          {stages.map((stage) => {
           const isCritical = stage.status === "critical";
           const isWarning = stage.status === "warning";
           const details = STAGE_DETAILS[stage.id];
@@ -167,6 +168,7 @@ export function TreatmentTrainSummary({ stages }: TreatmentTrainSummaryProps) {
             </div>
           );
         })}
+        </div>
       </div>
     </div>
   );

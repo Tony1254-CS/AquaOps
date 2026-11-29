@@ -71,7 +71,7 @@ export function MetricCard({ metric, className, onClick }: MetricCardProps) {
     <div
       onClick={onClick}
       className={cn(
-        "group relative flex flex-col justify-between rounded-2xl p-4 transition-all duration-200 select-none overflow-hidden",
+        "group relative flex flex-col justify-between rounded-2xl p-3 sm:p-3.5 transition-all duration-200 select-none overflow-hidden",
         cardBorder,
         onClick && "cursor-pointer hover:-translate-y-0.5 hover:shadow-md",
         className
@@ -100,32 +100,32 @@ export function MetricCard({ metric, className, onClick }: MetricCardProps) {
         </div>
 
         {/* Parameter Title & Subtitle (No truncation!) */}
-        <h4 className="text-xs font-bold text-[#263B38] leading-tight line-clamp-1">
+        <h4 className="text-[11px] sm:text-xs font-bold text-[#263B38] leading-tight truncate">
           {displayInfo.title}
         </h4>
-        <p className="text-[10px] text-[#71847E] font-sans leading-tight mt-0.5 truncate">
+        <p className="text-[9px] sm:text-[10px] text-[#71847E] font-sans leading-tight mt-0.5 truncate">
           {displayInfo.subtitle}
         </p>
       </div>
 
       {/* Center: Numeric Value + Embedded Constrained Sparkline */}
-      <div className="my-2 flex items-end justify-between gap-1.5 overflow-hidden">
+      <div className="my-2 flex items-end justify-between gap-1 overflow-hidden">
         <div className="flex items-baseline gap-1 min-w-0">
           <span
             className={cn(
-              "font-mono text-xl sm:text-2xl font-bold tracking-tight truncate",
+              "font-mono text-lg sm:text-xl font-bold tracking-tight truncate",
               isCritical ? "text-[#D45F5F]" : isWarning ? "text-[#D69A36]" : "text-[#174F49]"
             )}
           >
             {metric.value}
           </span>
-          <span className="text-[10px] text-[#71847E] font-medium shrink-0">
+          <span className="text-[9px] sm:text-[10px] text-[#71847E] font-medium shrink-0">
             {metric.unit}
           </span>
         </div>
 
         {/* Constrained SVG Sparkline — 100% contained within card */}
-        <div className="shrink-0 w-16 h-6 overflow-hidden rounded bg-[#F6F9F8] border border-[#E1EAE6]/60 p-0.5">
+        <div className="shrink-0 w-12 sm:w-14 h-5 sm:h-6 overflow-hidden rounded bg-[#F6F9F8] border border-[#E1EAE6]/60 p-0.5">
           <svg
             viewBox={`0 0 ${vbWidth} ${vbHeight}`}
             preserveAspectRatio="none"

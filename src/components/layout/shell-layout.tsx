@@ -18,7 +18,10 @@ export function ShellLayout({ children }: ShellLayoutProps) {
 
   return (
     <AppProvider>
-      <div className="flex h-screen w-screen overflow-hidden bg-[#F6F9F8] text-[#263B38]">
+      <div
+        className="flex h-screen w-screen overflow-hidden bg-[#F6F9F8] text-[#263B38]"
+        suppressHydrationWarning
+      >
         {/* Sidebar */}
         <Sidebar
           isMobileOpen={isMobileOpen}

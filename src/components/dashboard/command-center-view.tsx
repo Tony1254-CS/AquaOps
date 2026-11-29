@@ -62,14 +62,16 @@ export function CommandCenterView() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-          {kpis.map((metric) => (
-            <MetricCard
-              key={metric.id}
-              metric={metric}
-              onClick={() => handleCardClick(metric.id)}
-            />
-          ))}
+        <div className="overflow-x-auto pb-1 -mx-0.5 px-0.5">
+          <div className="grid grid-cols-6 gap-2.5 min-w-[880px]">
+            {kpis.map((metric) => (
+              <MetricCard
+                key={metric.id}
+                metric={metric}
+                onClick={() => handleCardClick(metric.id)}
+              />
+            ))}
+          </div>
         </div>
       </div>
 
