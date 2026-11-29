@@ -183,31 +183,107 @@ export interface BlackboxEvent {
   relatedIncidentId?: string;
 }
 
-// Module 06: Investigation types
+// Module 06: Counter-Evidence Investigation types
+export type InvestigationFamily =
+  | "Organic Treatment Response"
+  | "Solids Separation & Clarification"
+  | "Resource-Intensity & Hydraulic Deviations"
+  | "TDS Persistence Screening";
+
+export type InvestigationState =
+  | "POTENTIALLY_SUPPORTED"
+  | "INSUFFICIENT_EVIDENCE"
+  | "NEEDS_VERIFICATION"
+  | "CONTRADICTED_BY_PROCESS_DATA";
+
+export type EvidenceProvenance =
+  | "VERIFIED_BENCH"
+  | "TELEMETRY_LOG"
+  | "PLC_REGISTER"
+  | "FIELD_INSPECTION"
+  | "SOP_STANDARD"
+  | "UNVERIFIED_LOGBOOK";
+
 export interface EvidenceItem {
   id: string;
-  type: "telemetry" | "lab_log" | "sop" | "photo";
+  sourceType: "telemetry" | "lab_log" | "sop" | "inspection" | "plc";
   title: string;
   source: string;
+  parameter?: string;
+  value?: string | number;
+  unit?: string;
   timestamp: string;
+  samplingPoint?: string;
+  sourceRef?: string;
+  provenanceStatus: EvidenceProvenance;
   confidence: "High" | "Medium" | "Low";
+  recordUrl?: string;
+  type?: "telemetry" | "lab_log" | "sop" | "photo"; // legacy compatibility
+}
+
+export interface MissingEvidenceItem {
+  id: string;
+  parameter: string;
+  requiredRecord: string;
+  targetSamplingPoint: string;
+  diagnosticPurpose: string;
+  suggestedAction: string;
+  dispatchableWorkOrder?: boolean;
+  assignedWorkOrderId?: string;
+}
+
+export interface DiagnosticRecommendation {
+  id: string;
+  recommendationText: string;
+  distinguishesHypotheses: string[];
+  diagnosticUtility: string;
+  missingInfoAddressed: string;
+  targetSourceRecord: string;
+  urgency: "Immediate" | "Next Sampling Shift" | "Scheduled Retest";
 }
 
 export interface Hypothesis {
   id: string;
   incidentId: string;
   title: string;
-  domain: "Mechanical Failure" | "Chemical Shock Load" | "Biological Inactivation" | "Operator Error";
-  likelihood: number; // percentage
-  status: "verified" | "investigating" | "disproven";
+  family: InvestigationFamily;
+  state: InvestigationState;
   primaryEvidence: string;
-  supportingData: string;
+  supportingData?: string;
   assignedInvestigator: string;
   supportingEvidence: EvidenceItem[];
   contradictingEvidence: EvidenceItem[];
+  missingEvidence: MissingEvidenceItem[];
+  nextRecommendation?: DiagnosticRecommendation;
+  auditHistory?: { timestamp: string; action: string; actor: string }[];
+  domain?: "Mechanical Failure" | "Chemical Shock Load" | "Biological Inactivation" | "Operator Error" | string; // legacy compatibility
+  likelihood?: number; // legacy compatibility
+  status?: "verified" | "investigating" | "disproven"; // legacy compatibility
 }
 
 // Module 07: Resolution & CAPA types
+export type ScientificResolutionState =
+  | "VERIFIED_IMPROVEMENT"
+  | "UNRESOLVED_DEVIATION"
+  | "NO_MATERIAL_CHANGE"
+  | "INCONCLUSIVE"
+  | "RETEST_REQUIRED";
+
+export interface ComparabilityCheckResult {
+  passed: boolean;
+  parameterValid: boolean;
+  unitCompatible: boolean;
+  samplingPointMatched: boolean;
+  reportingWindowValid: boolean;
+  methodCompatible: boolean;
+  sampleTypeMatched: boolean;
+  metadataComplete: boolean;
+  provenanceTraceable: boolean;
+  limitApplicable: boolean;
+  reasons: string[];
+  checkedAt: string;
+}
+
 export interface CapaAction {
   id: string;
   code: string;
@@ -218,6 +294,7 @@ export interface CapaAction {
   type: "Corrective" | "Preventive";
   priority: "P1 - Critical" | "P2 - High" | "P3 - Normal";
   status: "Assigned" | "In_Progress" | "Pending_Signoff" | "Completed";
+  resolutionState?: ScientificResolutionState;
   owner: string;
   deadline: string;
   notes?: string;
@@ -230,9 +307,18 @@ export interface CapaAction {
     thresholdLimit: number;
     compliant: boolean;
     testedBy: string;
+    samplingPoint?: string;
+    method?: string;
+    sampleType?: string;
+    provenance?: EvidenceProvenance;
   };
+  comparabilityCheck?: ComparabilityCheckResult;
+  investigationId?: string;
+  hypothesisId?: string;
+  missingEvidenceRef?: string;
   doeVerified: boolean;
   closedAt?: string;
+  blockedReason?: string;
 }
 
 // Global Search

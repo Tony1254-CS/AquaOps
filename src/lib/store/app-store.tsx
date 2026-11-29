@@ -17,6 +17,12 @@ import {
   GlobalSearchResult,
   ToastMessage,
   IncidentStatus,
+  InvestigationState,
+  EvidenceItem,
+  MissingEvidenceItem,
+  EvidenceProvenance,
+  ScientificResolutionState,
+  ComparabilityCheckResult,
 } from "@/types";
 import {
   MOCK_PLANT,
@@ -66,12 +72,44 @@ interface AppContextType {
   logLabVerification: (data: { sensorTag: string; labValue: number; unit: string; method: string; chemist: string }) => BenchLog;
   importDataset: (dataset: Omit<UploadedDataset, "id" | "uploadedAt">) => UploadedDataset;
   deleteDataset: (id: string) => void;
-  addHypothesis: (hypo: Omit<Hypothesis, "id" | "supportingEvidence" | "contradictingEvidence">) => Hypothesis;
+  addHypothesis: (hypo: Omit<Hypothesis, "id" | "supportingEvidence" | "contradictingEvidence" | "missingEvidence"> & {
+    supportingEvidence?: EvidenceItem[];
+    contradictingEvidence?: EvidenceItem[];
+    missingEvidence?: MissingEvidenceItem[];
+  }) => Hypothesis;
   updateHypothesisStatus: (id: string, status: "verified" | "investigating" | "disproven") => void;
+  updateHypothesisState: (id: string, state: InvestigationState) => void;
+  addEvidenceToHypothesis: (hypothesisId: string, type: "supporting" | "contradicting", evidence: Omit<EvidenceItem, "id">) => void;
+  addMissingEvidenceToHypothesis: (hypothesisId: string, item: Omit<MissingEvidenceItem, "id">) => void;
+  dispatchWorkOrderFromMissingEvidence: (
+    hypothesisId: string,
+    missingEvidenceId: string,
+    options?: { owner?: string; priority?: CapaAction["priority"]; deadline?: string }
+  ) => CapaAction | null;
   createCapaAction: (action: Omit<CapaAction, "id" | "code">) => CapaAction;
   updateCapaStatus: (id: string, status: CapaAction["status"], notes?: string) => void;
   recordRetest: (capaId: string, testResult: { parameter: string; value: number; unit: string; thresholdLimit: number; testedBy: string }) => void;
-  signOffDoeAttestation: (capaId: string, officerName: string) => void;
+  recordScientificRetest: (
+    capaId: string,
+    testData: {
+      parameter: string;
+      value: number;
+      unit: string;
+      thresholdLimit: number;
+      testedBy: string;
+      samplingPoint?: string;
+      method?: string;
+      sampleType?: string;
+      provenance?: EvidenceProvenance;
+      reportingWindowValid?: boolean;
+      methodCompatible?: boolean;
+      sampleTypeMatched?: boolean;
+      metadataComplete?: boolean;
+      limitApplicable?: boolean;
+      forceOutcome?: ScientificResolutionState;
+    }
+  ) => { passed: boolean; resolutionState: ScientificResolutionState; reasons: string[] };
+  signOffDoeAttestation: (capaId: string, officerName: string) => boolean;
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
   globalSearch: (query: string) => GlobalSearchResult[];
@@ -447,42 +485,237 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [addToast]);
 
   // Action: Add Hypothesis (Investigation)
-  const addHypothesis = React.useCallback((hypoData: Omit<Hypothesis, "id" | "supportingEvidence" | "contradictingEvidence">): Hypothesis => {
-    const nextId = `hyp-0${hypotheses.length + 1}`;
-    const newHypo: Hypothesis = {
-      ...hypoData,
-      id: nextId,
-      supportingEvidence: [],
-      contradictingEvidence: [],
-    };
+  const addHypothesis = React.useCallback(
+    (
+      hypoData: Omit<Hypothesis, "id" | "supportingEvidence" | "contradictingEvidence" | "missingEvidence"> & {
+        supportingEvidence?: EvidenceItem[];
+        contradictingEvidence?: EvidenceItem[];
+        missingEvidence?: MissingEvidenceItem[];
+      }
+    ): Hypothesis => {
+      const nextId = `hyp-0${hypotheses.length + 1}`;
+      const nowStr = new Date().toLocaleDateString("en-GB") + " " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + " BST";
+      const newHypo: Hypothesis = {
+        ...hypoData,
+        id: nextId,
+        family: hypoData.family || "Organic Treatment Response",
+        state: hypoData.state || "NEEDS_VERIFICATION",
+        supportingEvidence: hypoData.supportingEvidence || [],
+        contradictingEvidence: hypoData.contradictingEvidence || [],
+        missingEvidence: hypoData.missingEvidence || [],
+        auditHistory: [
+          { timestamp: nowStr, action: `Hypothesis created and linked to investigation`, actor: hypoData.assignedInvestigator || "System Engine" },
+        ],
+        domain: hypoData.domain || "Biological Inactivation",
+        likelihood: hypoData.likelihood || 50,
+        status: hypoData.status || "investigating",
+      };
 
-    setHypotheses((prev) => [newHypo, ...prev]);
+      setHypotheses((prev) => [newHypo, ...prev]);
 
-    addToast({
-      title: "Hypothesis Added",
-      description: `Causal branch ${nextId.toUpperCase()} linked to incident investigation.`,
-      type: "success",
-    });
+      addToast({
+        title: "Investigation Hypothesis Added",
+        description: `Hypothesis ${nextId.toUpperCase()} (${newHypo.family}) linked to active case.`,
+        type: "success",
+      });
 
-    return newHypo;
-  }, [hypotheses.length, addToast]);
+      return newHypo;
+    },
+    [hypotheses.length, addToast]
+  );
 
-  // Action: Update Hypothesis Status
-  const updateHypothesisStatus = React.useCallback((id: string, status: "verified" | "investigating" | "disproven") => {
+  // Action: Update Hypothesis Qualitative State
+  const updateHypothesisState = React.useCallback((id: string, state: InvestigationState) => {
+    const nowStr = new Date().toLocaleDateString("en-GB") + " " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + " BST";
+
     setHypotheses((prev) =>
       prev.map((h) => {
         if (h.id !== id) return h;
-        const newLikelihood = status === "verified" ? 100 : status === "disproven" ? 5 : 50;
-        return { ...h, status, likelihood: newLikelihood };
+        const legacyStatus =
+          state === "POTENTIALLY_SUPPORTED" ? "verified" : state === "CONTRADICTED_BY_PROCESS_DATA" ? "disproven" : "investigating";
+        const legacyLikelihood =
+          state === "POTENTIALLY_SUPPORTED" ? 90 : state === "CONTRADICTED_BY_PROCESS_DATA" ? 10 : 50;
+
+        return {
+          ...h,
+          state,
+          status: legacyStatus,
+          likelihood: legacyLikelihood,
+          auditHistory: [
+            ...(h.auditHistory || []),
+            {
+              timestamp: nowStr,
+              action: `Investigation state updated to ${state}`,
+              actor: h.assignedInvestigator || "Lead Investigator",
+            },
+          ],
+        };
       })
     );
 
     addToast({
-      title: "Hypothesis Updated",
-      description: `Hypothesis ${id.toUpperCase()} marked as ${status.toUpperCase()}.`,
-      type: status === "verified" ? "success" : "info",
+      title: "Qualitative State Updated",
+      description: `Hypothesis ${id.toUpperCase()} set to ${state.replace(/_/g, " ")}.`,
+      type: state === "POTENTIALLY_SUPPORTED" ? "success" : state === "CONTRADICTED_BY_PROCESS_DATA" ? "warning" : "info",
     });
   }, [addToast]);
+
+  // Action: Update Hypothesis Status (Legacy compatibility)
+  const updateHypothesisStatus = React.useCallback((id: string, status: "verified" | "investigating" | "disproven") => {
+    const stateMapping: Record<string, InvestigationState> = {
+      verified: "POTENTIALLY_SUPPORTED",
+      investigating: "NEEDS_VERIFICATION",
+      disproven: "CONTRADICTED_BY_PROCESS_DATA",
+    };
+    updateHypothesisState(id, stateMapping[status] || "NEEDS_VERIFICATION");
+  }, [updateHypothesisState]);
+
+  // Action: Add Evidence Item to Hypothesis (Supporting or Contradicting)
+  const addEvidenceToHypothesis = React.useCallback(
+    (hypothesisId: string, type: "supporting" | "contradicting", evidence: Omit<EvidenceItem, "id">) => {
+      const nowStr = new Date().toLocaleDateString("en-GB") + " " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + " BST";
+      const newEv: EvidenceItem = {
+        ...evidence,
+        id: `ev-${Date.now().toString().slice(-4)}`,
+      };
+
+      setHypotheses((prev) =>
+        prev.map((h) => {
+          if (h.id !== hypothesisId) return h;
+          const updatedSupporting = type === "supporting" ? [...h.supportingEvidence, newEv] : h.supportingEvidence;
+          const updatedContradicting = type === "contradicting" ? [...h.contradictingEvidence, newEv] : h.contradictingEvidence;
+
+          return {
+            ...h,
+            supportingEvidence: updatedSupporting,
+            contradictingEvidence: updatedContradicting,
+            auditHistory: [
+              ...(h.auditHistory || []),
+              {
+                timestamp: nowStr,
+                action: `Added ${type} evidence: ${newEv.title} (${newEv.provenanceStatus})`,
+                actor: "Lead Investigator",
+              },
+            ],
+          };
+        })
+      );
+
+      addToast({
+        title: `Added ${type === "supporting" ? "Supporting" : "Contradicting"} Evidence`,
+        description: `${newEv.title} attached to ${hypothesisId.toUpperCase()}.`,
+        type: "info",
+      });
+    },
+    [addToast]
+  );
+
+  // Action: Add Missing Evidence Item to Hypothesis
+  const addMissingEvidenceToHypothesis = React.useCallback(
+    (hypothesisId: string, item: Omit<MissingEvidenceItem, "id">) => {
+      const newMissing: MissingEvidenceItem = {
+        ...item,
+        id: `miss-${Date.now().toString().slice(-4)}`,
+        dispatchableWorkOrder: true,
+      };
+
+      setHypotheses((prev) =>
+        prev.map((h) => {
+          if (h.id !== hypothesisId) return h;
+          return {
+            ...h,
+            missingEvidence: [...(h.missingEvidence || []), newMissing],
+          };
+        })
+      );
+
+      addToast({
+        title: "Missing Evidence Requirement Logged",
+        description: `Targeting: ${item.parameter} at ${item.targetSamplingPoint}.`,
+        type: "warning",
+      });
+    },
+    [addToast]
+  );
+
+  // Action: Dispatch Work Order From Missing Evidence (Matrix-to-Ledger Integration)
+  const dispatchWorkOrderFromMissingEvidence = React.useCallback(
+    (
+      hypothesisId: string,
+      missingEvidenceId: string,
+      options?: { owner?: string; priority?: CapaAction["priority"]; deadline?: string }
+    ): CapaAction | null => {
+      const targetHypo = hypotheses.find((h) => h.id === hypothesisId);
+      if (!targetHypo) return null;
+
+      const missingItem = targetHypo.missingEvidence?.find((m) => m.id === missingEvidenceId);
+      if (!missingItem) return null;
+
+      const nextNum = 83 + capaActions.length;
+      const newCode = `CAPA-2026-0${nextNum}`;
+      const deadlineDate = options?.deadline || new Date(Date.now() + 86400000 * 3).toISOString().split("T")[0];
+
+      const newAction: CapaAction = {
+        id: `capa-${Date.now()}`,
+        code: newCode,
+        title: `Investigate & Validate: ${missingItem.requiredRecord}`,
+        incidentRef: targetHypo.incidentId === "inc-01" ? "INC-2026-1189" : "INC-2026-1184",
+        incidentId: targetHypo.incidentId || "inc-01",
+        investigationId: `inv-${targetHypo.incidentId || "inc-01"}`,
+        hypothesisId: targetHypo.id,
+        missingEvidenceRef: missingItem.id,
+        stage: missingItem.targetSamplingPoint,
+        type: "Corrective",
+        priority: options?.priority || "P1 - Critical",
+        status: "In_Progress",
+        resolutionState: "RETEST_REQUIRED",
+        owner: options?.owner || targetHypo.assignedInvestigator || "Tariqul Islam (Lead Chemist)",
+        deadline: deadlineDate,
+        notes: `Work order dispatched from Counter-Evidence Matrix. Purpose: ${missingItem.diagnosticPurpose}. Suggested Action: ${missingItem.suggestedAction}`,
+        retestRequired: true,
+        doeVerified: false,
+        comparabilityCheck: {
+          passed: false,
+          parameterValid: true,
+          unitCompatible: true,
+          samplingPointMatched: true,
+          reportingWindowValid: true,
+          methodCompatible: true,
+          sampleTypeMatched: true,
+          metadataComplete: false,
+          provenanceTraceable: false,
+          limitApplicable: true,
+          reasons: ["Work order active: awaiting laboratory bench retest and physical sampling execution."],
+          checkedAt: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
+        },
+      };
+
+      // Add to CAPA actions
+      setCapaActions((prev) => [newAction, ...prev]);
+
+      // Update missing evidence item with assigned work order ID
+      setHypotheses((prev) =>
+        prev.map((h) => {
+          if (h.id !== hypothesisId) return h;
+          return {
+            ...h,
+            missingEvidence: (h.missingEvidence || []).map((m) =>
+              m.id === missingEvidenceId ? { ...m, assignedWorkOrderId: newAction.id } : m
+            ),
+          };
+        })
+      );
+
+      addToast({
+        title: "Work Order Dispatched to Resolution Ledger",
+        description: `${newCode} created for '${missingItem.parameter}'. Traceable to ${targetHypo.id.toUpperCase()}.`,
+        type: "success",
+      });
+
+      return newAction;
+    },
+    [hypotheses, capaActions.length, addToast]
+  );
 
   // Action: Create CAPA Work Order (Resolution)
   const createCapaAction = React.useCallback((actionData: Omit<CapaAction, "id" | "code">): CapaAction => {
@@ -492,6 +725,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       ...actionData,
       id: `capa-${Date.now()}`,
       code: newCode,
+      resolutionState: actionData.resolutionState || "RETEST_REQUIRED",
     };
 
     setCapaActions((prev) => [newAction, ...prev]);
@@ -525,118 +759,264 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, [addToast]);
 
-  // Action: Record Retest Verification (Resolution Gatekeeper)
-  const recordRetest = React.useCallback((
-    capaId: string,
-    testResult: { parameter: string; value: number; unit: string; thresholdLimit: number; testedBy: string }
-  ) => {
-    const isCompliant = testResult.value <= testResult.thresholdLimit;
-    const testedAtStr = new Date().toLocaleDateString("en-GB") + " " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + " BST";
+  // Action: Record Scientific Retest (Five-State Scientific Resolution & Comparability Engine)
+  const recordScientificRetest = React.useCallback(
+    (
+      capaId: string,
+      testData: {
+        parameter: string;
+        value: number;
+        unit: string;
+        thresholdLimit: number;
+        testedBy: string;
+        samplingPoint?: string;
+        method?: string;
+        sampleType?: string;
+        provenance?: EvidenceProvenance;
+        reportingWindowValid?: boolean;
+        methodCompatible?: boolean;
+        sampleTypeMatched?: boolean;
+        metadataComplete?: boolean;
+        limitApplicable?: boolean;
+        forceOutcome?: ScientificResolutionState;
+      }
+    ) => {
+      const testedAtStr =
+        new Date().toLocaleDateString("en-GB") + " " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + " BST";
 
-    setCapaActions((prev) =>
-      prev.map((act) => {
-        if (act.id !== capaId) return act;
-        return {
-          ...act,
-          retestResult: {
-            testedAt: testedAtStr,
-            parameter: testResult.parameter,
-            value: testResult.value,
-            unit: testResult.unit,
-            thresholdLimit: testResult.thresholdLimit,
-            compliant: isCompliant,
-            testedBy: testResult.testedBy,
-          },
-          status: isCompliant ? "Pending_Signoff" : "In_Progress",
-        };
-      })
-    );
+      // 8-Point Scientific Comparability Validation Engine
+      const reasons: string[] = [];
+      const isParamValid = Boolean(testData.parameter && testData.parameter.trim().length > 0);
+      const isUnitCompatible = Boolean(testData.unit && ["mg/L", "pH", "m", "NTU", "µS/cm", "%", "% w/w"].includes(testData.unit));
+      const isSamplingPointMatched = Boolean(testData.samplingPoint && testData.samplingPoint.trim().length > 0);
+      const isReportingWindowValid = testData.reportingWindowValid !== false;
+      const isMethodCompatible = testData.methodCompatible !== false;
+      const isSampleTypeMatched = testData.sampleTypeMatched !== false;
+      const isMetadataComplete = testData.metadataComplete !== false && Boolean(testData.testedBy);
+      const isProvenanceTraceable = Boolean(testData.provenance && testData.provenance !== "UNVERIFIED_LOGBOOK");
+      const isLimitApplicable = testData.limitApplicable !== false && testData.thresholdLimit > 0;
 
-    // Update linked incident retest status
-    const targetCapa = capaActions.find((c) => c.id === capaId);
-    if (targetCapa?.incidentId) {
-      setIncidents((prev) =>
-        prev.map((inc) => {
-          if (inc.id !== targetCapa.incidentId) return inc;
+      if (!isReportingWindowValid) reasons.push("Reporting window mismatch: Sample collected outside permissible hydraulic retention window.");
+      if (!isMethodCompatible) reasons.push("Method incompatibility: Field strip or uncalibrated probe cannot be paired with accredited bench standard.");
+      if (!isSampleTypeMatched) reasons.push("Sample type mismatch: Single grab sample cannot replace 24h flow-weighted composite requirement.");
+      if (!isMetadataComplete) reasons.push("Incomplete metadata: Missing accredited analyst signature or lab certification stamp.");
+      if (!isProvenanceTraceable) reasons.push("Untraceable provenance: Measurement cannot be verified to calibrated bench register or tamper-evident Modbus log.");
+      if (!isLimitApplicable) reasons.push("Missing statutory limit: Regulatory schedule does not define a standard bound for this context.");
+
+      const isComparable =
+        isParamValid &&
+        isUnitCompatible &&
+        isSamplingPointMatched &&
+        isReportingWindowValid &&
+        isMethodCompatible &&
+        isSampleTypeMatched &&
+        isMetadataComplete &&
+        isLimitApplicable;
+
+      // Determine 5-State Scientific Resolution
+      let outcome: ScientificResolutionState = "RETEST_REQUIRED";
+
+      if (testData.forceOutcome) {
+        outcome = testData.forceOutcome;
+      } else if (!isComparable) {
+        outcome = "INCONCLUSIVE";
+        reasons.push("Scientific Comparability Gate: Cannot assess true compliance due to sampling or metadata mismatch.");
+      } else if (testData.value > testData.thresholdLimit) {
+        outcome = "UNRESOLVED_DEVIATION";
+        reasons.push(`Statutory Exceedance: Retest value (${testData.value} ${testData.unit}) breaches maximum allowed (${testData.thresholdLimit} ${testData.unit}).`);
+      } else if (Math.abs(testData.value - testData.thresholdLimit) < 0.05 && testData.value >= testData.thresholdLimit * 0.98) {
+        outcome = "NO_MATERIAL_CHANGE";
+        reasons.push(`Marginal reading near threshold band (${testData.value} vs ${testData.thresholdLimit}); no statistically detectable material improvement.`);
+      } else {
+        outcome = "VERIFIED_IMPROVEMENT";
+        reasons.push(`Compliant: Retest value (${testData.value} ${testData.unit}) confirms statutory compliance against limit (${testData.thresholdLimit} ${testData.unit}).`);
+      }
+
+      const isCompliant = outcome === "VERIFIED_IMPROVEMENT";
+
+      const compCheck: ComparabilityCheckResult = {
+        passed: isComparable && isCompliant,
+        parameterValid: isParamValid,
+        unitCompatible: isUnitCompatible,
+        samplingPointMatched: isSamplingPointMatched,
+        reportingWindowValid: isReportingWindowValid,
+        methodCompatible: isMethodCompatible,
+        sampleTypeMatched: isSampleTypeMatched,
+        metadataComplete: isMetadataComplete,
+        provenanceTraceable: isProvenanceTraceable,
+        limitApplicable: isLimitApplicable,
+        reasons,
+        checkedAt: testedAtStr,
+      };
+
+      setCapaActions((prev) =>
+        prev.map((act) => {
+          if (act.id !== capaId) return act;
           return {
-            ...inc,
-            retestStatus: isCompliant ? "passed" : "failed",
-            retestValue: `${testResult.value} ${testResult.unit} (${isCompliant ? "Compliant" : "Breach"})`,
-            status: isCompliant ? "resolved" : "corrective_action",
+            ...act,
+            resolutionState: outcome,
+            status: outcome === "VERIFIED_IMPROVEMENT" ? "Pending_Signoff" : "In_Progress",
+            blockedReason: outcome !== "VERIFIED_IMPROVEMENT" ? reasons[0] : undefined,
+            comparabilityCheck: compCheck,
+            retestResult: {
+              testedAt: testedAtStr,
+              parameter: testData.parameter,
+              value: testData.value,
+              unit: testData.unit,
+              thresholdLimit: testData.thresholdLimit,
+              compliant: isCompliant,
+              testedBy: testData.testedBy,
+              samplingPoint: testData.samplingPoint || act.stage,
+              method: testData.method || "Standard Methods for Examination of Water and Wastewater",
+              sampleType: testData.sampleType || "24h Flow Composite",
+              provenance: testData.provenance || "VERIFIED_BENCH",
+            },
           };
         })
       );
-    }
 
-    if (isCompliant) {
+      // Update linked incident
+      const targetCapa = capaActions.find((c) => c.id === capaId);
+      if (targetCapa?.incidentId) {
+        setIncidents((prev) =>
+          prev.map((inc) => {
+            if (inc.id !== targetCapa.incidentId) return inc;
+            return {
+              ...inc,
+              retestStatus: outcome === "VERIFIED_IMPROVEMENT" ? "passed" : outcome === "UNRESOLVED_DEVIATION" ? "failed" : "pending",
+              retestValue: `${testData.value} ${testData.unit} (${outcome.replace(/_/g, " ")})`,
+              status: outcome === "VERIFIED_IMPROVEMENT" ? "resolved" : "corrective_action",
+            };
+          })
+        );
+      }
+
+      // Toast feedback
+      if (outcome === "VERIFIED_IMPROVEMENT") {
+        addToast({
+          title: "Scientific Retest: VERIFIED IMPROVEMENT",
+          description: `${testData.parameter}: ${testData.value} ${testData.unit} passed 8-point comparability & statutory limit. Ready for DoE Sign-Off.`,
+          type: "success",
+        });
+      } else if (outcome === "INCONCLUSIVE") {
+        addToast({
+          title: "Scientific Retest: INCONCLUSIVE",
+          description: "Comparability Gate triggered: Incomparable sampling conditions or incomplete metadata.",
+          type: "warning",
+        });
+      } else if (outcome === "UNRESOLVED_DEVIATION") {
+        addToast({
+          title: "Scientific Retest: UNRESOLVED DEVIATION",
+          description: `Effluent still exceeds statutory bound (${testData.value} > ${testData.thresholdLimit} ${testData.unit}). Remediations must continue.`,
+          type: "error",
+        });
+      } else {
+        addToast({
+          title: `Scientific Retest: ${outcome.replace(/_/g, " ")}`,
+          description: reasons[0] || "Evaluation recorded in ledger.",
+          type: "info",
+        });
+      }
+
+      return { passed: isCompliant, resolutionState: outcome, reasons };
+    },
+    [capaActions, addToast]
+  );
+
+  // Action: Legacy recordRetest (routes to recordScientificRetest)
+  const recordRetest = React.useCallback(
+    (capaId: string, testResult: { parameter: string; value: number; unit: string; thresholdLimit: number; testedBy: string }) => {
+      recordScientificRetest(capaId, {
+        ...testResult,
+        samplingPoint: "Discharge Outfall Station 01",
+        method: "APHA 5220-B Standard Method",
+        provenance: "VERIFIED_BENCH",
+      });
+    },
+    [recordScientificRetest]
+  );
+
+  // Action: Sign Off DoE Attestation (Resolution Closure with Scientific Gatekeeper)
+  const signOffDoeAttestation = React.useCallback(
+    (capaId: string, officerName: string): boolean => {
+      const targetCapa = capaActions.find((c) => c.id === capaId);
+      if (!targetCapa) return false;
+
+      // Scientific Closure Gatekeeper: Strictly block closure if state is not VERIFIED_IMPROVEMENT!
+      if (targetCapa.resolutionState !== "VERIFIED_IMPROVEMENT") {
+        const blockedMsg =
+          targetCapa.resolutionState === "INCONCLUSIVE"
+            ? "Closure Blocked: Retest is INCONCLUSIVE due to incomparable sampling conditions."
+            : targetCapa.resolutionState === "UNRESOLVED_DEVIATION"
+            ? "Closure Blocked: UNRESOLVED DEVIATION. Retest exceeds statutory effluent limits."
+            : targetCapa.resolutionState === "NO_MATERIAL_CHANGE"
+            ? "Closure Blocked: NO MATERIAL CHANGE demonstrated by corrective remediation."
+            : "Closure Blocked: Laboratory retest is still REQUIRED before statutory sign-off.";
+
+        addToast({
+          title: "Statutory Closure Refused by Gatekeeper",
+          description: blockedMsg,
+          type: "error",
+        });
+        return false;
+      }
+
+      const closedStr =
+        new Date().toLocaleDateString("en-GB") + " " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + " BST";
+
+      setCapaActions((prev) =>
+        prev.map((act) => {
+          if (act.id !== capaId) return act;
+          return {
+            ...act,
+            doeVerified: true,
+            status: "Completed",
+            closedAt: closedStr,
+          };
+        })
+      );
+
+      // Mark incident as verified and closed
+      if (targetCapa.incidentId) {
+        setIncidents((prev) =>
+          prev.map((inc) => {
+            if (inc.id !== targetCapa.incidentId) return inc;
+            return {
+              ...inc,
+              status: "verified",
+              doeAttestationSigned: true,
+              history: [
+                ...(inc.history || []),
+                {
+                  timestamp: closedStr,
+                  action: `Statutory Attestation Formally Signed & Sealed under Bangladesh ECR 2023 Schedule 12 by ${officerName}`,
+                  actor: officerName,
+                },
+              ],
+            };
+          })
+        );
+
+        // Update plant summary
+        setPlant((prev) => ({
+          ...prev,
+          activeIncidentsCount: Math.max(0, prev.activeIncidentsCount - 1),
+          dischargeComplianceRate: 97.2,
+          status: prev.activeIncidentsCount <= 1 ? "Normal Operations" : "Elevated Risk",
+          statusLevel: prev.activeIncidentsCount <= 1 ? "normal" : "warning",
+        }));
+      }
+
       addToast({
-        title: "Retest PASSED — Ready for DoE Sign-Off",
-        description: `${testResult.parameter}: ${testResult.value} ${testResult.unit} meets statutory limit (${testResult.thresholdLimit}).`,
+        title: "DoE Statutory Attestation Sealed",
+        description: `Incident & CAPA verified closed by ${officerName}. Certified under Bangladesh ECR 2023.`,
         type: "success",
       });
-    } else {
-      addToast({
-        title: "Retest FAILED Statutory Limit",
-        description: `${testResult.parameter}: ${testResult.value} ${testResult.unit} exceeds limit (${testResult.thresholdLimit}). Remedial action must continue.`,
-        type: "error",
-      });
-    }
-  }, [capaActions, addToast]);
 
-  // Action: Sign Off DoE Attestation (Resolution Closure)
-  const signOffDoeAttestation = React.useCallback((capaId: string, officerName: string) => {
-    const closedStr = new Date().toLocaleDateString("en-GB") + " " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + " BST";
-
-    setCapaActions((prev) =>
-      prev.map((act) => {
-        if (act.id !== capaId) return act;
-        return {
-          ...act,
-          doeVerified: true,
-          status: "Completed",
-          closedAt: closedStr,
-        };
-      })
-    );
-
-    // Mark incident as verified and closed!
-    const targetCapa = capaActions.find((c) => c.id === capaId);
-    if (targetCapa?.incidentId) {
-      setIncidents((prev) =>
-        prev.map((inc) => {
-          if (inc.id !== targetCapa.incidentId) return inc;
-          return {
-            ...inc,
-            status: "verified",
-            doeAttestationSigned: true,
-            history: [
-              ...(inc.history || []),
-              {
-                timestamp: closedStr,
-                action: `Statutory Attestation Signed & Locked under Bangladesh ECR 2023 by ${officerName}`,
-                actor: officerName,
-              },
-            ],
-          };
-        })
-      );
-
-      // Update plant summary
-      setPlant((prev) => ({
-        ...prev,
-        activeIncidentsCount: Math.max(0, prev.activeIncidentsCount - 1),
-        dischargeComplianceRate: 96.8,
-        status: prev.activeIncidentsCount <= 1 ? "Normal Operations" : "Elevated Risk",
-        statusLevel: prev.activeIncidentsCount <= 1 ? "normal" : "warning",
-      }));
-    }
-
-    addToast({
-      title: "DoE Statutory Attestation Locked",
-      description: `Incident and CAPA verified closed by ${officerName}. Compliance index updated to 96.8%.`,
-      type: "success",
-    });
-  }, [capaActions, addToast]);
+      return true;
+    },
+    [capaActions, addToast]
+  );
 
   // Notifications
   const markNotificationRead = React.useCallback((id: string) => {
@@ -725,15 +1105,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     // Search Hypotheses
     hypotheses.forEach((h) => {
-      if (h.title.toLowerCase().includes(q) || h.domain.toLowerCase().includes(q) || h.primaryEvidence.toLowerCase().includes(q)) {
+      const titleMatch = h.title.toLowerCase().includes(q);
+      const domainMatch = (h.domain || "").toLowerCase().includes(q);
+      const familyMatch = (h.family || "").toLowerCase().includes(q);
+      const evidenceMatch = (h.primaryEvidence || "").toLowerCase().includes(q);
+
+      if (titleMatch || domainMatch || familyMatch || evidenceMatch) {
+        const displayStatus = h.state ? h.state.replace(/_/g, " ") : (h.status || "INVESTIGATING").toUpperCase();
         results.push({
           id: h.id,
           category: "hypothesis",
           title: `${h.id.toUpperCase()}: ${h.title}`,
-          subtitle: `Domain: ${h.domain} • Certainty: ${h.likelihood}%`,
-          badge: h.status.toUpperCase(),
-          badgeColor: h.status === "verified" ? "bg-[#EDF7F2] text-[#27845F]" : "bg-[#FEF9EE] text-[#D69A36]",
-          url: `/investigation?hypo=${h.id}`,
+          subtitle: `Family: ${h.family || h.domain || "Organic Response"} • State: ${displayStatus}`,
+          badge: displayStatus,
+          badgeColor:
+            h.state === "POTENTIALLY_SUPPORTED" || h.status === "verified"
+              ? "bg-[#EDF7F2] text-[#27845F]"
+              : "bg-[#FEF9EE] text-[#D69A36]",
+          url: `/investigation`,
         });
       }
     });
@@ -800,9 +1189,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     deleteDataset,
     addHypothesis,
     updateHypothesisStatus,
+    updateHypothesisState,
+    addEvidenceToHypothesis,
+    addMissingEvidenceToHypothesis,
+    dispatchWorkOrderFromMissingEvidence,
     createCapaAction,
     updateCapaStatus,
     recordRetest,
+    recordScientificRetest,
     signOffDoeAttestation,
     markNotificationRead,
     markAllNotificationsRead,
@@ -837,9 +1231,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     deleteDataset,
     addHypothesis,
     updateHypothesisStatus,
+    updateHypothesisState,
+    addEvidenceToHypothesis,
+    addMissingEvidenceToHypothesis,
+    dispatchWorkOrderFromMissingEvidence,
     createCapaAction,
     updateCapaStatus,
     recordRetest,
+    recordScientificRetest,
     signOffDoeAttestation,
     markNotificationRead,
     markAllNotificationsRead,
