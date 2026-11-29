@@ -14,7 +14,8 @@ import { Input, SearchInput, Select } from "@/components/ui/input";
 import { Tabs } from "@/components/ui/tabs";
 import { Modal } from "@/components/ui/modal";
 import { Drawer } from "@/components/ui/drawer";
-import { SensorRow } from "@/types";
+import { Pagination } from "@/components/ui/pagination";
+import { SensorRow, BenchLog } from "@/types";
 import {
   Database,
   Plus,
@@ -47,6 +48,13 @@ export default function DataStudioPage() {
   const [isVerificationOpen, setIsVerificationOpen] = React.useState(false);
   const [isUploadOpen, setIsUploadOpen] = React.useState(false);
   const [selectedSensor, setSelectedSensor] = React.useState<SensorRow | null>(null);
+  const [selectedBenchLog, setSelectedBenchLog] = React.useState<BenchLog | null>(null);
+
+  // Pagination states
+  const [sensorPage, setSensorPage] = React.useState(1);
+  const [sensorPageSize, setSensorPageSize] = React.useState(8);
+  const [benchPage, setBenchPage] = React.useState(1);
+  const [benchPageSize, setBenchPageSize] = React.useState(8);
 
   // Verification Form State
   const [selectedTag, setSelectedTag] = React.useState("AIT-601");
@@ -61,23 +69,41 @@ export default function DataStudioPage() {
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   // Filter Sensors
-  const filteredSensors = sensors.filter((s) => {
-    const matchesSearch =
-      s.parameter.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.tag.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.location.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStage = stageFilter === "all" || s.stageId === stageFilter;
-    return matchesSearch && matchesStage;
-  });
+  const filteredSensors = React.useMemo(() => {
+    return sensors.filter((s) => {
+      const matchesSearch =
+        s.parameter.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        s.tag.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        s.location.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesStage = stageFilter === "all" || s.stageId === stageFilter;
+      return matchesSearch && matchesStage;
+    });
+  }, [sensors, searchQuery, stageFilter]);
+
+  const safeSensorPage = Math.min(sensorPage, Math.max(1, Math.ceil(filteredSensors.length / sensorPageSize)));
+
+  const paginatedSensors = React.useMemo(() => {
+    const start = (safeSensorPage - 1) * sensorPageSize;
+    return filteredSensors.slice(start, start + sensorPageSize);
+  }, [filteredSensors, safeSensorPage, sensorPageSize]);
 
   // Filter Bench Logs
-  const filteredLogs = benchLogs.filter((log) => {
-    return (
-      log.parameter.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      log.sensorTag.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      log.chemist.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  });
+  const filteredLogs = React.useMemo(() => {
+    return benchLogs.filter((log) => {
+      return (
+        log.parameter.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        log.sensorTag.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        log.chemist.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    });
+  }, [benchLogs, searchQuery]);
+
+  const safeBenchPage = Math.min(benchPage, Math.max(1, Math.ceil(filteredLogs.length / benchPageSize)));
+
+  const paginatedBenchLogs = React.useMemo(() => {
+    const start = (safeBenchPage - 1) * benchPageSize;
+    return filteredLogs.slice(start, start + benchPageSize);
+  }, [filteredLogs, safeBenchPage, benchPageSize]);
 
   // Filter Datasets
   const filteredDatasets = uploadedDatasets.filter((ds) => {
@@ -303,50 +329,68 @@ export default function DataStudioPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredSensors.map((row) => (
-                <TableRow
-                  key={row.tag}
-                  className="hover:bg-[#F6F9F8]/70 cursor-pointer transition-colors"
-                  onClick={() => setSelectedSensor(row)}
-                >
-                  <TableCell className="font-mono text-[#174F49] font-semibold">
-                    {row.tag}
-                  </TableCell>
-                  <TableCell className="font-medium text-[#263B38]">
-                    {row.parameter}
-                  </TableCell>
-                  <TableCell className="text-[#71847E] text-xs">
-                    {row.location}
-                  </TableCell>
-                  <TableCell className="font-mono text-xs font-bold text-[#263B38]">
-                    {row.currentValue}
-                  </TableCell>
-                  <TableCell className="font-mono text-xs text-[#71847E]">
-                    {row.targetStandard}
-                  </TableCell>
-                  <TableCell>
-                    {row.driftStatus === "calibrated" ? (
-                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-[#EDF7F2] text-[#27845F] border border-[#C5E6D6] font-medium">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#27845F]" />
-                        Calibrated
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-[#FEF9EE] text-[#D69A36] border border-[#F6E2B3] font-medium">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#D69A36]" />
-                        Minor Drift
-                      </span>
-                    )}
-                  </TableCell>
-                  <TableCell className="font-mono text-[11px] text-[#71847E]">
-                    {row.signalType}
-                  </TableCell>
-                  <TableCell className="text-right font-mono text-[11px] text-[#71847E]">
-                    {row.lastCalibration}
+              {filteredSensors.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="text-center py-8 text-xs text-[#71847E]">
+                    No online transmitters found matching current filter.
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                paginatedSensors.map((row) => (
+                  <TableRow
+                    key={row.tag}
+                    className="hover:bg-[#F6F9F8] cursor-pointer transition-colors"
+                    onClick={() => setSelectedSensor(row)}
+                  >
+                    <TableCell className="font-mono text-[#174F49] font-bold">
+                      {row.tag}
+                    </TableCell>
+                    <TableCell className="font-medium text-[#263B38]">
+                      {row.parameter}
+                    </TableCell>
+                    <TableCell className="text-[#71847E] text-xs">
+                      {row.location}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs font-bold text-[#263B38]">
+                      {row.currentValue}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs text-[#71847E]">
+                      {row.targetStandard}
+                    </TableCell>
+                    <TableCell>
+                      {row.driftStatus === "calibrated" ? (
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-[#EDF7F2] text-[#27845F] border border-[#C5E6D6] font-medium">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#27845F]" />
+                          Calibrated
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-[#FEF9EE] text-[#D69A36] border border-[#F6E2B3] font-medium">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#D69A36]" />
+                          Minor Drift
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell className="font-mono text-[11px] text-[#71847E]">
+                      {row.signalType}
+                    </TableCell>
+                    <TableCell className="text-right font-mono text-[11px] text-[#71847E]">
+                      {row.lastCalibration}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
+
+          <Pagination
+            currentPage={safeSensorPage}
+            totalItems={filteredSensors.length}
+            pageSize={sensorPageSize}
+            onPageChange={setSensorPage}
+            onPageSizeChange={setSensorPageSize}
+            pageSizeOptions={[6, 8, 12, 24]}
+            itemLabel="transmitters"
+          />
         </div>
       )}
 
@@ -368,43 +412,65 @@ export default function DataStudioPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredLogs.map((log) => (
-                <TableRow key={log.id}>
-                  <TableCell className="font-mono text-[11px] text-[#71847E]">
-                    {log.testDate}
-                  </TableCell>
-                  <TableCell className="font-mono text-xs font-bold text-[#174F49]">
-                    {log.sensorTag}
-                  </TableCell>
-                  <TableCell className="font-medium text-[#263B38]">
-                    {log.parameter}
-                  </TableCell>
-                  <TableCell className="font-mono text-xs text-[#71847E]">
-                    {log.onlineValue} {log.unit}
-                  </TableCell>
-                  <TableCell className="font-mono text-xs font-bold text-[#263B38]">
-                    {log.labValue} {log.unit}
-                  </TableCell>
-                  <TableCell className="font-mono text-xs font-semibold">
-                    <span className={log.driftDelta > 0 ? "text-[#D69A36]" : "text-[#27845F]"}>
-                      {log.driftDelta > 0 ? `+${log.driftDelta}` : log.driftDelta} {log.unit}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-[11px] text-[#71847E]">
-                    {log.method}
-                  </TableCell>
-                  <TableCell className="text-xs text-[#263B38]">
-                    {log.chemist}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[#27845F] bg-[#EDF7F2] border border-[#C5E6D6] px-2 py-0.5 rounded">
-                      <CheckCircle2 className="h-3 w-3" /> Verified
-                    </span>
+              {filteredLogs.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={9} className="text-center py-8 text-xs text-[#71847E]">
+                    No wet-lab verification records found.
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                paginatedBenchLogs.map((log) => (
+                  <TableRow
+                    key={log.id}
+                    className="hover:bg-[#F6F9F8] cursor-pointer transition-colors"
+                    onClick={() => setSelectedBenchLog(log)}
+                  >
+                    <TableCell className="font-mono text-[11px] text-[#71847E]">
+                      {log.testDate}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs font-bold text-[#174F49]">
+                      {log.sensorTag}
+                    </TableCell>
+                    <TableCell className="font-medium text-[#263B38]">
+                      {log.parameter}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs text-[#71847E]">
+                      {log.onlineValue} {log.unit}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs font-bold text-[#263B38]">
+                      {log.labValue} {log.unit}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs font-semibold">
+                      <span className={log.driftDelta > 0 ? "text-[#D69A36]" : "text-[#27845F]"}>
+                        {log.driftDelta > 0 ? `+${log.driftDelta}` : log.driftDelta} {log.unit}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-[11px] text-[#71847E]">
+                      {log.method}
+                    </TableCell>
+                    <TableCell className="text-xs text-[#263B38]">
+                      {log.chemist}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[#27845F] bg-[#EDF7F2] border border-[#C5E6D6] px-2 py-0.5 rounded">
+                        <CheckCircle2 className="h-3 w-3" /> Verified
+                      </span>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
+
+          <Pagination
+            currentPage={safeBenchPage}
+            totalItems={filteredLogs.length}
+            pageSize={benchPageSize}
+            onPageChange={setBenchPage}
+            onPageSizeChange={setBenchPageSize}
+            pageSizeOptions={[5, 8, 15]}
+            itemLabel="lab records"
+          />
         </div>
       )}
 
@@ -677,6 +743,86 @@ export default function DataStudioPage() {
               <div className="flex justify-between font-mono text-[11px]">
                 <span className="text-[#71847E]">Probe Method:</span>
                 <span className="text-[#263B38]">Optical / Electrochemical</span>
+              </div>
+            </div>
+          </div>
+        </Drawer>
+      )}
+
+      {/* Selected Wet-Lab Verification Benchmark Certificate Drawer */}
+      {selectedBenchLog && (
+        <Drawer
+          isOpen={!!selectedBenchLog}
+          onClose={() => setSelectedBenchLog(null)}
+          title={`Wet-Lab Verification: ${selectedBenchLog.sensorTag}`}
+          subtitle={`${selectedBenchLog.parameter} • Test Certificate Log #${selectedBenchLog.id}`}
+          badge={{
+            label: "VERIFIED BENCHMARK",
+            variant: "success",
+          }}
+          size="lg"
+          footer={
+            <div className="flex items-center justify-between w-full">
+              <span className="text-[10px] font-mono text-[#71847E]">
+                Certified by Department of Environment (DoE) Standard Protocol
+              </span>
+              <Button variant="secondary" size="sm" onClick={() => setSelectedBenchLog(null)}>
+                Close
+              </Button>
+            </div>
+          }
+        >
+          <div className="space-y-4 text-xs">
+            {/* Value comparison 2-column cards */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-xl border border-[#E1EAE6] bg-[#F6F9F8] p-3.5 shadow-2xs">
+                <span className="text-[10px] uppercase font-mono text-[#71847E] block mb-1">
+                  Online SCADA Probe Readout
+                </span>
+                <span className="text-xl font-bold font-mono text-[#263B38]">
+                  {selectedBenchLog.onlineValue} {selectedBenchLog.unit}
+                </span>
+                <span className="text-[10px] text-[#71847E] font-mono block mt-0.5">
+                  Automated continuous telemetry
+                </span>
+              </div>
+
+              <div className="rounded-xl border border-[#C5E6D6] bg-[#EDF7F2]/60 p-3.5 shadow-2xs">
+                <span className="text-[10px] uppercase font-mono text-[#27845F] block mb-1">
+                  Certified Lab Benchtop Value
+                </span>
+                <span className="text-xl font-bold font-mono text-[#27845F]">
+                  {selectedBenchLog.labValue} {selectedBenchLog.unit}
+                </span>
+                <span className="text-[10px] text-[#27845F] font-mono block mt-0.5 font-semibold">
+                  Wet-chemistry verified
+                </span>
+              </div>
+            </div>
+
+            {/* Drift Variance Analysis Card */}
+            <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-2xs space-y-3 font-mono text-xs">
+              <div className="flex justify-between items-center border-b border-[#E1EAE6] pb-2">
+                <span className="text-[#71847E]">Probe Drift Delta:</span>
+                <span className="font-bold text-sm text-[#174F49]">
+                  {selectedBenchLog.driftDelta > 0 ? `+${selectedBenchLog.driftDelta}` : selectedBenchLog.driftDelta} {selectedBenchLog.unit}
+                </span>
+              </div>
+              <div className="flex justify-between items-center border-b border-[#E1EAE6] pb-2">
+                <span className="text-[#71847E]">Standard Method Reference:</span>
+                <span className="font-medium text-[#263B38] text-[11px] text-right">
+                  {selectedBenchLog.method}
+                </span>
+              </div>
+              <div className="flex justify-between items-center border-b border-[#E1EAE6] pb-2">
+                <span className="text-[#71847E]">Verified Lead Chemist:</span>
+                <span className="font-bold text-[#174F49]">
+                  {selectedBenchLog.chemist}
+                </span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-[#71847E]">Verification Timestamp:</span>
+                <span className="text-[#263B38]">{selectedBenchLog.testDate} BST</span>
               </div>
             </div>
           </div>

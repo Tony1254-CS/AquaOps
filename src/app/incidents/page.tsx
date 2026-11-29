@@ -16,7 +16,9 @@ import { Input, SearchInput, Select } from "@/components/ui/input";
 import { Tabs } from "@/components/ui/tabs";
 import { Modal } from "@/components/ui/modal";
 import { Drawer } from "@/components/ui/drawer";
+import { Pagination } from "@/components/ui/pagination";
 import { IncidentRecord, IncidentSeverity } from "@/types";
+import { cn } from "@/lib/utils";
 import {
   AlertTriangle,
   ShieldAlert,
@@ -25,6 +27,9 @@ import {
   Wrench,
   Disc,
   History,
+  Activity,
+  CheckCircle2,
+  Gauge,
 } from "lucide-react";
 import { useAppStore } from "@/lib/store/app-store";
 
@@ -45,6 +50,9 @@ export default function IncidentCenterPage() {
   const [severityFilter, setSeverityFilter] = React.useState("all");
   const [trainFilter, setTrainFilter] = React.useState("all");
   const [sortBy, setSortBy] = React.useState<"date_desc" | "date_asc" | "severity">("date_desc");
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(5);
+  const [drawerTab, setDrawerTab] = React.useState<"overview" | "telemetry" | "timeline">("overview");
 
   const [activeIncidentId, setActiveIncidentId] = React.useState<string | null>(null);
   const currentIncidentId = activeIncidentId ?? selectedIncidentId;
@@ -104,6 +112,13 @@ export default function IncidentCenterPage() {
         return 0;
       });
   }, [incidents, searchQuery, activeTab, severityFilter, trainFilter, sortBy]);
+
+  const safeCurrentPage = Math.min(currentPage, Math.max(1, Math.ceil(filteredIncidents.length / pageSize)));
+
+  const paginatedIncidents = React.useMemo(() => {
+    const start = (safeCurrentPage - 1) * pageSize;
+    return filteredIncidents.slice(start, start + pageSize);
+  }, [filteredIncidents, safeCurrentPage, pageSize]);
 
   // Handle Create Incident Form Submission
   const handleCreateSubmit = (e: React.FormEvent) => {
@@ -276,27 +291,22 @@ export default function IncidentCenterPage() {
                 </TableCell>
               </TableRow>
             ) : (
-              filteredIncidents.map((inc) => (
-                <TableRow key={inc.id} className="group">
-                  <TableCell
-                    onClick={() => {
-                      setSelectedIncident(inc);
-                      setSelectedIncidentId(inc.id);
-                    }}
-                    className="font-mono text-[#174F49] font-bold cursor-pointer hover:underline"
-                  >
+              paginatedIncidents.map((inc) => (
+                <TableRow
+                  key={inc.id}
+                  onClick={() => {
+                    setSelectedIncident(inc);
+                    setSelectedIncidentId(inc.id);
+                  }}
+                  className="group cursor-pointer hover:bg-[#F6F9F8] transition-colors"
+                >
+                  <TableCell className="font-mono text-[#174F49] font-bold">
                     {inc.incidentCode}
                   </TableCell>
                   <TableCell>
                     <SeverityBadge severity={inc.severity} />
                   </TableCell>
-                  <TableCell
-                    onClick={() => {
-                      setSelectedIncident(inc);
-                      setSelectedIncidentId(inc.id);
-                    }}
-                    className="cursor-pointer"
-                  >
+                  <TableCell>
                     <div className="font-semibold text-[#263B38] group-hover:text-[#174F49] transition-colors">
                       {inc.title}
                     </div>
@@ -325,7 +335,8 @@ export default function IncidentCenterPage() {
                     <Button
                       variant="outline"
                       size="xs"
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.stopPropagation();
                         setSelectedIncident(inc);
                         setSelectedIncidentId(inc.id);
                       }}
@@ -338,9 +349,20 @@ export default function IncidentCenterPage() {
             )}
           </TableBody>
         </Table>
+
+        {/* Modern Interactive Pagination */}
+        <Pagination
+          currentPage={safeCurrentPage}
+          totalItems={filteredIncidents.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+          pageSizeOptions={[5, 10, 20]}
+          itemLabel="incidents"
+        />
       </div>
 
-      {/* Selected Incident Triage Dossier Drawer */}
+      {/* Selected Incident Triage Dossier Drawer (Enterprise Modernized) */}
       {selectedIncident && (
         <Drawer
           isOpen={!!selectedIncident}
@@ -356,9 +378,9 @@ export default function IncidentCenterPage() {
                 ? "warning"
                 : "info",
           }}
-          size="lg"
+          size="xl"
           footer={
-            <div className="flex w-full items-center justify-between">
+            <div className="flex flex-col sm:flex-row w-full items-stretch sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <Button
                   variant="outline"
@@ -386,7 +408,7 @@ export default function IncidentCenterPage() {
                 </Button>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 self-end sm:self-auto">
                 {selectedIncident.status !== "resolved" && selectedIncident.status !== "verified" && (
                   <Button variant="primary" size="sm" onClick={handleDispatchCapa}>
                     <Wrench className="h-3.5 w-3.5 mr-1" />
@@ -400,86 +422,241 @@ export default function IncidentCenterPage() {
             </div>
           }
         >
-          <div className="space-y-4 text-xs">
-            {/* Header info pills */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-              <div className="rounded-xl border border-[#E1EAE6] bg-[#F6F9F8] p-3 shadow-2xs">
-                <span className="text-[10px] text-[#71847E] block uppercase font-mono">Severity</span>
-                <span className="font-bold text-[#D45F5F] uppercase font-mono text-sm">{selectedIncident.severity}</span>
-              </div>
-              <div className="rounded-xl border border-[#E1EAE6] bg-[#F6F9F8] p-3 shadow-2xs">
-                <span className="text-[10px] text-[#71847E] block uppercase font-mono">Breach Parameter</span>
-                <span className="font-bold text-[#263B38] truncate block text-sm">{selectedIncident.parameterBreached}</span>
-              </div>
-              <div className="rounded-xl border border-[#E1EAE6] bg-[#F6F9F8] p-3 shadow-2xs">
-                <span className="text-[10px] text-[#71847E] block uppercase font-mono">Recorded Level</span>
-                <span className="font-bold text-[#D45F5F] font-mono text-sm">{selectedIncident.recordedValue}</span>
-              </div>
-              <div className="rounded-xl border border-[#E1EAE6] bg-[#F6F9F8] p-3 shadow-2xs">
-                <span className="text-[10px] text-[#71847E] block uppercase font-mono">DoE Statutory Standard</span>
-                <span className="font-bold text-[#263B38] font-mono text-sm">{selectedIncident.thresholdLimit}</span>
-              </div>
+          <div className="space-y-4">
+            {/* Drawer Sub-Navigation Tabs */}
+            <div className="flex items-center gap-1 border-b border-[#E1EAE6] pb-2 text-xs font-medium text-[#71847E]">
+              <button
+                onClick={() => setDrawerTab("overview")}
+                className={cn(
+                  "flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors font-medium",
+                  drawerTab === "overview"
+                    ? "bg-[#174F49] text-[#FFFFFF] shadow-2xs font-semibold"
+                    : "hover:bg-[#EAF2EF] hover:text-[#174F49]"
+                )}
+              >
+                <Activity className="h-3.5 w-3.5" />
+                <span>Overview & Containment</span>
+              </button>
+
+              <button
+                onClick={() => setDrawerTab("telemetry")}
+                className={cn(
+                  "flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors font-medium",
+                  drawerTab === "telemetry"
+                    ? "bg-[#174F49] text-[#FFFFFF] shadow-2xs font-semibold"
+                    : "hover:bg-[#EAF2EF] hover:text-[#174F49]"
+                )}
+              >
+                <Gauge className="h-3.5 w-3.5" />
+                <span>Sensor Telemetry & Limits</span>
+              </button>
+
+              <button
+                onClick={() => setDrawerTab("timeline")}
+                className={cn(
+                  "flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors font-medium",
+                  drawerTab === "timeline"
+                    ? "bg-[#174F49] text-[#FFFFFF] shadow-2xs font-semibold"
+                    : "hover:bg-[#EAF2EF] hover:text-[#174F49]"
+                )}
+              >
+                <History className="h-3.5 w-3.5" />
+                <span>Audit Trail ({selectedIncident.history?.length || 0})</span>
+              </button>
             </div>
 
-            {/* Status & Assignment Row */}
-            <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] shadow-2xs">
-              <div>
-                <span className="text-[10px] font-mono text-[#71847E] uppercase block">Assigned Engineer:</span>
-                <span className="font-semibold text-[#174F49] text-xs">{selectedIncident.assignedEngineer}</span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                {selectedIncident.status === "detected" && (
-                  <Button
-                    size="xs"
-                    variant="primary"
-                    onClick={() => {
-                      updateIncidentStatus(selectedIncident.id, "containment");
-                      setSelectedIncident({ ...selectedIncident, status: "containment" });
-                    }}
-                  >
-                    Engage Containment Protocol
-                  </Button>
-                )}
-                {selectedIncident.status === "containment" && (
-                  <span className="bg-[#EDF7F2] text-[#27845F] border border-[#C5E6D6] px-2.5 py-1 rounded text-[10px] font-mono font-bold">
-                    ✓ Containment Measures Active
-                  </span>
-                )}
-                {selectedIncident.retestStatus && (
-                  <span className="bg-[#EFF6FA] text-[#438BB5] border border-[#BFDCED] px-2 py-0.5 rounded text-[10px] font-mono">
-                    Retest: {selectedIncident.retestStatus.toUpperCase()}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Active Containment Protocol */}
-            <div className="rounded-xl border border-[#BFDCED] bg-[#EFF6FA]/60 p-4 shadow-2xs">
-              <div className="flex items-center gap-2 text-[#438BB5] font-bold uppercase text-[11px] mb-1">
-                <ShieldAlert className="h-4 w-4" />
-                <span>Active Containment Measures:</span>
-              </div>
-              <p className="text-[#263B38] text-xs font-sans leading-relaxed">
-                {selectedIncident.containmentAction}
-              </p>
-            </div>
-
-            {/* Audit History Log */}
-            <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-2xs">
-              <div className="flex items-center gap-2 text-[#174F49] font-bold uppercase text-[10px] font-mono mb-2.5">
-                <History className="h-3.5 w-3.5 text-[#38AFA0]" />
-                <span>Operational Audit Timeline</span>
-              </div>
-              <div className="space-y-2 font-mono text-[11px]">
-                {selectedIncident.history?.map((h, i) => (
-                  <div key={i} className="flex justify-between border-b border-[#E1EAE6]/60 pb-1.5">
-                    <span className="text-[#263B38]">{h.action}</span>
-                    <span className="text-[#71847E] text-[10px] shrink-0 ml-2">{h.timestamp}</span>
+            {/* TAB 1: OVERVIEW & CONTAINMENT */}
+            {drawerTab === "overview" && (
+              <div className="space-y-4 text-xs">
+                {/* 2x2 Metric Cards (Spacious, No Truncation!) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* Card 1: Severity & Status */}
+                  <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-3.5 shadow-2xs">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#71847E] block mb-1">
+                      Breach Severity & Status
+                    </span>
+                    <div className="flex items-center gap-2 mt-1">
+                      <SeverityBadge severity={selectedIncident.severity} />
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-[#EAF2EF] text-[#174F49] border border-[#B9DED3]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#38AFA0]" />
+                        {selectedIncident.status.replace("_", " ")}
+                      </span>
+                    </div>
                   </div>
-                ))}
+
+                  {/* Card 2: Breached Parameter Full Name */}
+                  <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-3.5 shadow-2xs">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#71847E] block mb-1">
+                      Breached Parameter
+                    </span>
+                    <div className="text-sm font-bold text-[#263B38] leading-tight">
+                      {selectedIncident.parameterBreached}
+                    </div>
+                    <span className="text-[10px] text-[#71847E] font-mono block mt-1">
+                      Unit: {selectedIncident.stageName}
+                    </span>
+                  </div>
+
+                  {/* Card 3: Recorded Value with Impact Color */}
+                  <div className="rounded-xl border border-[#FAD2D2] bg-gradient-to-br from-[#FFFFFF] to-[#FDF8F8] p-3.5 shadow-2xs">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#D45F5F] block mb-1">
+                      Recorded Sensor Level
+                    </span>
+                    <div className="text-xl font-bold font-mono text-[#D45F5F] tracking-tight">
+                      {selectedIncident.recordedValue}
+                    </div>
+                    <span className="text-[10px] text-[#D45F5F] font-mono block mt-0.5 font-semibold">
+                      Violation delta active
+                    </span>
+                  </div>
+
+                  {/* Card 4: Statutory Standard */}
+                  <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-3.5 shadow-2xs">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#71847E] block mb-1">
+                      DoE Statutory Standard Limit
+                    </span>
+                    <div className="text-xl font-bold font-mono text-[#174F49] tracking-tight">
+                      {selectedIncident.thresholdLimit}
+                    </div>
+                    <span className="text-[10px] text-[#71847E] font-mono block mt-0.5">
+                      Bangladesh ECR 2023 Outfall Standard
+                    </span>
+                  </div>
+                </div>
+
+                {/* Assigned Chemist & Retest Card */}
+                <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] shadow-2xs">
+                  <div className="flex items-center gap-3">
+                    <div className="h-9 w-9 rounded-full bg-[#174F49] text-[#FFFFFF] flex items-center justify-center font-bold text-xs shadow-xs">
+                      TI
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-mono uppercase text-[#71847E] block">
+                        Assigned Lead Chemist
+                      </span>
+                      <span className="font-bold text-[#174F49] text-sm">
+                        {selectedIncident.assignedEngineer}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {selectedIncident.status === "detected" && (
+                      <Button
+                        size="xs"
+                        variant="primary"
+                        onClick={() => {
+                          updateIncidentStatus(selectedIncident.id, "containment");
+                          setSelectedIncident({ ...selectedIncident, status: "containment" });
+                        }}
+                      >
+                        Engage Containment Protocol
+                      </Button>
+                    )}
+                    {selectedIncident.status === "containment" && (
+                      <span className="bg-[#EDF7F2] text-[#27845F] border border-[#C5E6D6] px-2.5 py-1 rounded text-[10px] font-mono font-bold flex items-center gap-1">
+                        <CheckCircle2 className="h-3 w-3" />
+                        Containment Active
+                      </span>
+                    )}
+                    {selectedIncident.retestStatus && (
+                      <span className="bg-[#EFF6FA] text-[#438BB5] border border-[#BFDCED] px-2.5 py-1 rounded text-[10px] font-mono font-bold">
+                        Retest: {selectedIncident.retestStatus.toUpperCase()}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Active Containment Protocol Measures */}
+                <div className="rounded-xl border border-[#BFDCED] bg-[#EFF6FA]/70 p-4 shadow-2xs">
+                  <div className="flex items-center gap-2 text-[#438BB5] font-bold uppercase text-[11px] mb-1.5">
+                    <ShieldAlert className="h-4 w-4" />
+                    <span>Active Emergency Containment Protocol</span>
+                  </div>
+                  <p className="text-[#263B38] text-xs font-sans leading-relaxed">
+                    {selectedIncident.containmentAction}
+                  </p>
+                </div>
               </div>
-            </div>
+            )}
+
+            {/* TAB 2: SENSOR TELEMETRY & BOUNDS */}
+            {drawerTab === "telemetry" && (
+              <div className="space-y-4 text-xs">
+                <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-2xs">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="font-bold text-[#174F49] uppercase font-mono text-xs flex items-center gap-1.5">
+                      <Gauge className="h-4 w-4 text-[#38AFA0]" />
+                      SCADA Sensor Deviation Analysis
+                    </span>
+                    <span className="text-[10px] font-mono text-[#71847E]">Online Polling: 1s</span>
+                  </div>
+
+                  <div className="space-y-3 font-mono text-xs">
+                    <div className="flex justify-between items-center py-1.5 border-b border-[#E1EAE6]">
+                      <span className="text-[#71847E]">Online Transmitter Tag:</span>
+                      <span className="font-bold text-[#174F49]">AER-DO-02B</span>
+                    </div>
+                    <div className="flex justify-between items-center py-1.5 border-b border-[#E1EAE6]">
+                      <span className="text-[#71847E]">Monitored Treatment Stage:</span>
+                      <span className="font-bold text-[#263B38]">{selectedIncident.stageName}</span>
+                    </div>
+                    <div className="flex justify-between items-center py-1.5 border-b border-[#E1EAE6]">
+                      <span className="text-[#71847E]">Process Train Identifier:</span>
+                      <span className="font-bold text-[#263B38]">{selectedIncident.train}</span>
+                    </div>
+                    <div className="flex justify-between items-center py-1.5 border-b border-[#E1EAE6]">
+                      <span className="text-[#71847E]">Signal Protocol & Interface:</span>
+                      <span className="text-[#263B38]">Modbus RTU over RS-485 / 4-20mA</span>
+                    </div>
+                    <div className="flex justify-between items-center py-1.5 border-b border-[#E1EAE6]">
+                      <span className="text-[#71847E]">First SCADA Alarm Timestamp:</span>
+                      <span className="text-[#263B38]">{selectedIncident.detectedAt} BST</span>
+                    </div>
+                  </div>
+
+                  {/* Visual limit gauge bar */}
+                  <div className="mt-4 pt-3 border-t border-[#E1EAE6]">
+                    <div className="flex justify-between text-[11px] font-mono mb-1.5">
+                      <span className="text-[#D45F5F] font-bold">Recorded: {selectedIncident.recordedValue}</span>
+                      <span className="text-[#27845F] font-bold">Standard: {selectedIncident.thresholdLimit}</span>
+                    </div>
+                    <div className="h-3 w-full bg-[#EAF2EF] rounded-full overflow-hidden p-0.5 border border-[#B9DED3]">
+                      <div className="h-full bg-gradient-to-r from-[#D45F5F] to-[#D69A36] rounded-full w-[45%]" />
+                    </div>
+                    <p className="mt-2 text-[10px] text-[#71847E]">
+                      Telemetry parameter breached safe biological processing envelopes. Automated containment interlocks triggered.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 3: AUDIT TRAIL & OPERATIONAL TIMELINE */}
+            {drawerTab === "timeline" && (
+              <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-2xs">
+                <div className="flex items-center gap-2 text-[#174F49] font-bold uppercase text-[11px] font-mono mb-4">
+                  <History className="h-4 w-4 text-[#38AFA0]" />
+                  <span>Sequential Operational Audit Trail</span>
+                </div>
+
+                <div className="relative pl-6 space-y-5 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#E1EAE6]">
+                  {selectedIncident.history?.map((h, i) => (
+                    <div key={i} className="relative">
+                      {/* Step circle node */}
+                      <span className="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full border-2 border-[#FFFFFF] bg-[#38AFA0] shadow-xs" />
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                        <span className="font-semibold text-xs text-[#263B38]">{h.action}</span>
+                        <span className="text-[10px] font-mono text-[#71847E]">{h.timestamp}</span>
+                      </div>
+                      <p className="text-[11px] text-[#71847E] mt-0.5">
+                        Logged by {selectedIncident.assignedEngineer} under ISO 14001 ETP Audit Log.
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </Drawer>
       )}

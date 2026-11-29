@@ -13,6 +13,7 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { SeverityBadge } from "@/components/ui/badge";
+import { Pagination } from "@/components/ui/pagination";
 import { AlertTriangle, ChevronRight, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/lib/store/app-store";
@@ -24,6 +25,13 @@ interface RecentIncidentsTableProps {
 export function RecentIncidentsTable({ incidents }: RecentIncidentsTableProps) {
   const router = useRouter();
   const { setSelectedIncidentId } = useAppStore();
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(5);
+
+  const paginatedIncidents = React.useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return incidents.slice(start, start + pageSize);
+  }, [incidents, currentPage, pageSize]);
 
   const getStatusDisplay = (status: IncidentRecord["status"]) => {
     const config = {
@@ -66,7 +74,7 @@ export function RecentIncidentsTable({ incidents }: RecentIncidentsTableProps) {
       </div>
 
       {/* Responsive Table */}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto rounded-xl border border-[#E1EAE6]">
         <Table>
           <TableHeader>
             <TableRow>
@@ -80,14 +88,17 @@ export function RecentIncidentsTable({ incidents }: RecentIncidentsTableProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {incidents.slice(0, 5).map((inc) => {
+            {paginatedIncidents.map((inc) => {
               const statusCfg = getStatusDisplay(inc.status);
               return (
-                <TableRow key={inc.id} className="group">
+                <TableRow
+                  key={inc.id}
+                  onClick={() => handleInspect(inc.id)}
+                  className="group cursor-pointer hover:bg-[#F6F9F8] transition-colors"
+                >
                   {/* Code */}
                   <TableCell
-                    onClick={() => handleInspect(inc.id)}
-                    className="font-mono text-[#174F49] font-semibold whitespace-nowrap cursor-pointer hover:underline"
+                    className="font-mono text-[#174F49] font-semibold whitespace-nowrap hover:underline"
                   >
                     {inc.incidentCode}
                   </TableCell>
@@ -98,7 +109,7 @@ export function RecentIncidentsTable({ incidents }: RecentIncidentsTableProps) {
                   </TableCell>
 
                   {/* Title & Stage */}
-                  <TableCell onClick={() => handleInspect(inc.id)} className="cursor-pointer">
+                  <TableCell>
                     <div className="font-semibold text-[#263B38] group-hover:text-[#174F49] transition-colors">
                       {inc.title}
                     </div>
@@ -131,15 +142,18 @@ export function RecentIncidentsTable({ incidents }: RecentIncidentsTableProps) {
                   </TableCell>
 
                   {/* Assigned Engineer */}
-                  <TableCell className="text-[#263B38] text-xs">
+                  <TableCell className="text-[#263B38] text-xs font-medium">
                     {inc.assignedEngineer}
                   </TableCell>
 
                   {/* Link action */}
                   <TableCell className="text-right">
                     <button
-                      onClick={() => handleInspect(inc.id)}
-                      className="inline-flex items-center justify-center rounded p-1 text-[#71847E] hover:bg-[#F6F9F8] hover:text-[#174F49] transition-colors"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleInspect(inc.id);
+                      }}
+                      className="inline-flex items-center justify-center rounded p-1 text-[#71847E] hover:bg-[#EAF2EF] hover:text-[#174F49] transition-colors"
                       title="Inspect incident dossier"
                     >
                       <ArrowUpRight className="h-4 w-4" />
@@ -150,6 +164,16 @@ export function RecentIncidentsTable({ incidents }: RecentIncidentsTableProps) {
             })}
           </TableBody>
         </Table>
+
+        <Pagination
+          currentPage={currentPage}
+          totalItems={incidents.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+          pageSizeOptions={[5, 10]}
+          itemLabel="incidents"
+        />
       </div>
     </div>
   );

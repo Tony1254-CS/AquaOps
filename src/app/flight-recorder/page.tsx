@@ -19,7 +19,8 @@ import {
   SkipForward,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Modal } from "@/components/ui/modal";
+import { Drawer } from "@/components/ui/drawer";
+import { Pagination } from "@/components/ui/pagination";
 import { Input, Select } from "@/components/ui/input";
 import { TelemetryTrendChart } from "@/components/dashboard/telemetry-trend-chart";
 import { useAppStore } from "@/lib/store/app-store";
@@ -42,6 +43,10 @@ export default function FlightRecorderPage() {
   const [eventSearch, setEventSearch] = React.useState("");
   const [selectedEventType, setSelectedEventType] = React.useState<string>("ALL");
   const [selectedEventModal, setSelectedEventModal] = React.useState<BlackboxEvent | null>(null);
+
+  // Pagination states
+  const [eventPage, setEventPage] = React.useState(1);
+  const [eventPageSize, setEventPageSize] = React.useState(6);
 
   const activeFrames = telemetry24h.length > 0 ? telemetry24h : [];
   const safeFrameIndex = Math.min(Math.max(0, currentFrameIndex), activeFrames.length - 1);
@@ -155,6 +160,13 @@ export default function FlightRecorderPage() {
       selectedEventType === "ALL" || evt.eventType === selectedEventType;
     return matchesSearch && matchesType;
   });
+
+  const safeEventPage = Math.min(eventPage, Math.max(1, Math.ceil(filteredEvents.length / eventPageSize)));
+
+  const paginatedEvents = React.useMemo(() => {
+    const start = (safeEventPage - 1) * eventPageSize;
+    return filteredEvents.slice(start, start + eventPageSize);
+  }, [filteredEvents, safeEventPage, eventPageSize]);
 
   return (
     <div className="space-y-6">
@@ -594,10 +606,10 @@ export default function FlightRecorderPage() {
                   </td>
                 </tr>
               ) : (
-                filteredEvents.map((evt) => (
+                paginatedEvents.map((evt) => (
                   <tr
                     key={evt.id}
-                    className="hover:bg-[#F6F9F8]/60 transition-colors cursor-pointer"
+                    className="hover:bg-[#F6F9F8] transition-colors cursor-pointer"
                     onClick={() => setSelectedEventModal(evt)}
                   >
                     <td className="py-2.5 px-3 font-mono font-bold text-[#174F49] whitespace-nowrap">
@@ -655,17 +667,36 @@ export default function FlightRecorderPage() {
               )}
             </tbody>
           </table>
+
+          <Pagination
+            currentPage={safeEventPage}
+            totalItems={filteredEvents.length}
+            pageSize={eventPageSize}
+            onPageChange={setEventPage}
+            onPageSizeChange={setEventPageSize}
+            pageSizeOptions={[5, 6, 10, 20]}
+            itemLabel="events"
+          />
         </div>
       </div>
 
-      {/* Selected Blackbox Event Inspector Modal */}
+      {/* Selected Blackbox Event Inspector Drawer (Enterprise Modernized) */}
       {selectedEventModal && (
-        <Modal
+        <Drawer
           isOpen={!!selectedEventModal}
           onClose={() => setSelectedEventModal(null)}
           title={`Forensic Event: ${selectedEventModal.equipmentTag}`}
-          description={`Recorded at ${selectedEventModal.time} BST in ${selectedEventModal.stageName}`}
-          size="md"
+          subtitle={`Recorded at ${selectedEventModal.time} BST in ${selectedEventModal.stageName}`}
+          badge={{
+            label: selectedEventModal.eventType.replace("_", " "),
+            variant:
+              selectedEventModal.severity === "critical"
+                ? "critical"
+                : selectedEventModal.severity === "warning"
+                ? "warning"
+                : "info",
+          }}
+          size="lg"
           footer={
             <div className="flex items-center justify-between w-full">
               <Button
@@ -684,36 +715,53 @@ export default function FlightRecorderPage() {
             </div>
           }
         >
-          <div className="space-y-3 text-xs">
+          <div className="space-y-4 text-xs">
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-lg bg-[#F6F9F8] p-3 border border-[#E1EAE6]">
-                <span className="text-[10px] uppercase font-mono text-[#71847E] block">Event Type</span>
-                <span className="font-bold text-[#174F49] text-sm mt-0.5 block font-mono">
+              <div className="rounded-xl border border-[#E1EAE6] bg-[#F6F9F8] p-3.5 shadow-2xs">
+                <span className="text-[10px] uppercase font-mono text-[#71847E] block mb-1">Event Classification</span>
+                <span className="font-bold text-[#174F49] text-sm block font-mono">
                   {selectedEventModal.eventType.replace("_", " ")}
                 </span>
+                <span className="text-[10px] text-[#71847E] font-mono mt-0.5 block">
+                  SCADA Tag: {selectedEventModal.equipmentTag}
+                </span>
               </div>
-              <div className="rounded-lg bg-[#F6F9F8] p-3 border border-[#E1EAE6]">
-                <span className="text-[10px] uppercase font-mono text-[#71847E] block">Severity Tier</span>
-                <span className="font-bold text-sm mt-0.5 block font-mono uppercase text-[#D45F5F]">
+              <div className="rounded-xl border border-[#E1EAE6] bg-[#F6F9F8] p-3.5 shadow-2xs">
+                <span className="text-[10px] uppercase font-mono text-[#71847E] block mb-1">Severity Horizon</span>
+                <span className={cn("font-bold text-sm block font-mono uppercase", selectedEventModal.severity === "critical" ? "text-[#D45F5F]" : "text-[#D69A36]")}>
                   {selectedEventModal.severity}
+                </span>
+                <span className="text-[10px] text-[#71847E] font-mono mt-0.5 block">
+                  Recorded at {selectedEventModal.time} BST
                 </span>
               </div>
             </div>
 
-            <div className="rounded-lg bg-[#FFFFFF] p-3.5 border border-[#E1EAE6] shadow-2xs">
-              <span className="text-[10px] uppercase font-mono text-[#71847E] block font-semibold">
-                Event Description & Telemetry Delta
+            <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-2xs">
+              <span className="text-[10px] uppercase font-mono text-[#71847E] block font-semibold mb-1">
+                Telemetry Log & Incident Description
               </span>
-              <p className="text-[#263B38] text-xs mt-1 leading-relaxed">
+              <p className="text-[#263B38] text-xs leading-relaxed">
                 {selectedEventModal.description}
               </p>
             </div>
 
-            <div className="text-[11px] font-mono text-[#71847E] bg-[#F6F9F8] p-2.5 rounded-lg border border-[#E1EAE6]">
-              Logged from Modbus RTU / SCADA Bus: Tag {selectedEventModal.equipmentTag}
+            <div className="rounded-xl border border-[#E1EAE6] bg-[#F6F9F8] p-3.5 font-mono text-[11px] space-y-2">
+              <div className="flex justify-between">
+                <span className="text-[#71847E]">Monitored Unit Stage:</span>
+                <span className="font-bold text-[#263B38]">{selectedEventModal.stageName}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#71847E]">Event ID / Bus Frame:</span>
+                <span className="font-bold text-[#174F49]">FR-FRAME-{selectedEventModal.id}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#71847E]">Data Ingestion Protocol:</span>
+                <span className="text-[#263B38]">Modbus RTU / SCADA Bus Telemetry Gateway</span>
+              </div>
             </div>
           </div>
-        </Modal>
+        </Drawer>
       )}
     </div>
   );

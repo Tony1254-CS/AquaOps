@@ -23,6 +23,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { Drawer } from "@/components/ui/drawer";
+import { Pagination } from "@/components/ui/pagination";
 import { Input, Select } from "@/components/ui/input";
 import { useAppStore } from "@/lib/store/app-store";
 import { CapaAction } from "@/types";
@@ -50,6 +51,10 @@ export default function ResolutionPage() {
   const [isSignoffModalOpen, setIsSignoffModalOpen] = React.useState(false);
   const [selectedCapa, setSelectedCapa] = React.useState<CapaAction | null>(null);
   const [inspectCapa, setInspectCapa] = React.useState<CapaAction | null>(null);
+
+  // Pagination states
+  const [capaPage, setCapaPage] = React.useState(1);
+  const [capaPageSize, setCapaPageSize] = React.useState(6);
 
   // Form: Create Work Order
   const [newTitle, setNewTitle] = React.useState("");
@@ -226,6 +231,13 @@ export default function ResolutionPage() {
     return matchesSearch && matchesStatus && matchesType;
   });
 
+  const safeCapaPage = Math.min(capaPage, Math.max(1, Math.ceil(filteredActions.length / capaPageSize)));
+
+  const paginatedActions = React.useMemo(() => {
+    const start = (safeCapaPage - 1) * capaPageSize;
+    return filteredActions.slice(start, start + capaPageSize);
+  }, [filteredActions, safeCapaPage, capaPageSize]);
+
   const verifiedCount = capaActions.filter((a) => a.doeVerified).length;
   const pendingSignoffCount = capaActions.filter((a) => a.status === "Pending_Signoff").length;
 
@@ -377,14 +389,14 @@ export default function ResolutionPage() {
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredActions.map((act) => {
+                paginatedActions.map((act) => {
                   const isRetested = !!act.retestResult;
                   const isCompliant = act.retestResult?.compliant;
 
                   return (
                     <TableRow
                       key={act.id}
-                      className="hover:bg-[#F6F9F8]/60 cursor-pointer"
+                      className="hover:bg-[#F6F9F8] cursor-pointer transition-colors"
                       onClick={() => setInspectCapa(act)}
                     >
                       <TableCell className="font-mono text-[#174F49] font-bold">
@@ -444,7 +456,7 @@ export default function ResolutionPage() {
                         </span>
                       </TableCell>
 
-                      <TableCell className="text-xs text-[#263B38]">{act.owner}</TableCell>
+                      <TableCell className="text-xs text-[#263B38] font-medium">{act.owner}</TableCell>
 
                       <TableCell className="font-mono text-xs text-[#71847E]">{act.deadline}</TableCell>
 
@@ -502,6 +514,16 @@ export default function ResolutionPage() {
               )}
             </TableBody>
           </Table>
+
+          <Pagination
+            currentPage={safeCapaPage}
+            totalItems={filteredActions.length}
+            pageSize={capaPageSize}
+            onPageChange={setCapaPage}
+            onPageSizeChange={setCapaPageSize}
+            pageSizeOptions={[5, 6, 10, 20]}
+            itemLabel="work orders"
+          />
         </div>
       </div>
 
@@ -880,7 +902,7 @@ export default function ResolutionPage() {
               ? "warning"
               : "info",
           }}
-          size="lg"
+          size="xl"
           footer={
             <div className="flex items-center justify-between w-full">
               <div className="text-[11px] font-mono text-[#71847E]">
