@@ -75,7 +75,7 @@ export function RecentIncidentsTable({ incidents }: RecentIncidentsTableProps) {
 
       {/* Responsive Table */}
       <div className="overflow-x-auto rounded-xl border border-[#E1EAE6]">
-        <Table>
+        <Table className="min-w-[850px]">
           <TableHeader>
             <TableRow>
               <TableHead className="w-[110px]">Incident ID</TableHead>
@@ -109,11 +109,17 @@ export function RecentIncidentsTable({ incidents }: RecentIncidentsTableProps) {
                   </TableCell>
 
                   {/* Title & Stage */}
-                  <TableCell>
-                    <div className="font-semibold text-[#263B38] group-hover:text-[#174F49] transition-colors">
+                  <TableCell className="max-w-[260px] md:max-w-xs">
+                    <div
+                      title={inc.title}
+                      className="font-semibold text-xs text-[#263B38] group-hover:text-[#174F49] transition-colors truncate"
+                    >
                       {inc.title}
                     </div>
-                    <div className="text-[10px] text-[#71847E] font-mono mt-0.5">
+                    <div
+                      title={`Stage: ${inc.stageName} • ${inc.train}`}
+                      className="text-[10px] text-[#71847E] font-mono mt-0.5 truncate"
+                    >
                       Stage: <span className="text-[#263B38]">{inc.stageName}</span> • {inc.train}
                     </div>
                   </TableCell>

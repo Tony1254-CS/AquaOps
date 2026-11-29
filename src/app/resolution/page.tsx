@@ -366,19 +366,19 @@ export default function ResolutionPage() {
           </span>
         </div>
 
-        <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] overflow-hidden shadow-xs">
-          <Table>
+        <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] overflow-x-auto shadow-xs">
+          <Table className="min-w-[960px]">
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[120px]">CAPA ID</TableHead>
-                <TableHead className="w-[90px]">Type</TableHead>
-                <TableHead>Corrective / Preventive Mandate</TableHead>
-                <TableHead className="w-[120px]">Incident Ref</TableHead>
-                <TableHead className="w-[130px]">Status</TableHead>
-                <TableHead className="w-[140px]">Responsible</TableHead>
-                <TableHead className="w-[100px]">Due Date</TableHead>
-                <TableHead className="w-[110px]">Retest State</TableHead>
-                <TableHead className="text-right w-[130px]">Verification</TableHead>
+                <TableHead className="w-[120px] whitespace-nowrap">CAPA ID</TableHead>
+                <TableHead className="w-[90px] whitespace-nowrap">Type</TableHead>
+                <TableHead className="min-w-[240px]">Corrective / Preventive Mandate</TableHead>
+                <TableHead className="w-[120px] whitespace-nowrap">Incident Ref</TableHead>
+                <TableHead className="w-[130px] whitespace-nowrap">Status</TableHead>
+                <TableHead className="w-[140px] whitespace-nowrap">Responsible</TableHead>
+                <TableHead className="w-[100px] whitespace-nowrap">Due Date</TableHead>
+                <TableHead className="w-[110px] whitespace-nowrap">Retest State</TableHead>
+                <TableHead className="text-right w-[130px] whitespace-nowrap">Verification</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -399,11 +399,11 @@ export default function ResolutionPage() {
                       className="hover:bg-[#F6F9F8] cursor-pointer transition-colors"
                       onClick={() => setInspectCapa(act)}
                     >
-                      <TableCell className="font-mono text-[#174F49] font-bold">
+                      <TableCell className="font-mono text-[#174F49] font-bold whitespace-nowrap">
                         {act.code}
                       </TableCell>
 
-                      <TableCell>
+                      <TableCell className="whitespace-nowrap">
                         <span
                           className={cn(
                             "inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-medium uppercase",
@@ -416,14 +416,22 @@ export default function ResolutionPage() {
                         </span>
                       </TableCell>
 
-                      <TableCell>
-                        <div className="font-semibold text-[#263B38] leading-tight">{act.title}</div>
-                        <div className="text-[10px] text-[#71847E] font-mono mt-0.5">
+                      <TableCell className="max-w-[280px]">
+                        <div
+                          title={act.title}
+                          className="font-semibold text-xs text-[#263B38] leading-tight truncate"
+                        >
+                          {act.title}
+                        </div>
+                        <div
+                          title={`Target Unit: ${act.stage}`}
+                          className="text-[10px] text-[#71847E] font-mono mt-0.5 truncate"
+                        >
                           Target Unit: {act.stage}
                         </div>
                       </TableCell>
 
-                      <TableCell>
+                      <TableCell className="whitespace-nowrap">
                         <button
                           type="button"
                           onClick={(e) => {
@@ -437,7 +445,7 @@ export default function ResolutionPage() {
                         </button>
                       </TableCell>
 
-                      <TableCell>
+                      <TableCell className="whitespace-nowrap">
                         <span
                           className={cn(
                             "inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono uppercase font-medium",
@@ -456,11 +464,13 @@ export default function ResolutionPage() {
                         </span>
                       </TableCell>
 
-                      <TableCell className="text-xs text-[#263B38] font-medium">{act.owner}</TableCell>
+                      <TableCell className="text-xs text-[#263B38] font-medium max-w-[150px] truncate whitespace-nowrap" title={act.owner}>
+                        {act.owner}
+                      </TableCell>
 
-                      <TableCell className="font-mono text-xs text-[#71847E]">{act.deadline}</TableCell>
+                      <TableCell className="font-mono text-xs text-[#71847E] whitespace-nowrap">{act.deadline}</TableCell>
 
-                      <TableCell>
+                      <TableCell className="whitespace-nowrap">
                         {isRetested ? (
                           <span
                             className={cn(
@@ -480,7 +490,7 @@ export default function ResolutionPage() {
                         )}
                       </TableCell>
 
-                      <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                      <TableCell className="text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                         {act.doeVerified ? (
                           <span className="inline-flex items-center gap-1 text-[10px] text-[#27845F] font-mono font-medium bg-[#EDF7F2] px-2 py-1 rounded border border-[#C5E6D6]">
                             <CheckCircle2 className="h-3.5 w-3.5" />

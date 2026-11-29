@@ -314,8 +314,8 @@ export default function DataStudioPage() {
 
       {/* TAB 1: Online Sensor Matrix */}
       {activeTab === "sensors" && (
-        <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] overflow-hidden shadow-xs">
-          <Table>
+        <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] overflow-x-auto shadow-xs">
+          <Table className="min-w-[850px]">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-[100px]">Tag ID</TableHead>
@@ -345,10 +345,10 @@ export default function DataStudioPage() {
                     <TableCell className="font-mono text-[#174F49] font-bold">
                       {row.tag}
                     </TableCell>
-                    <TableCell className="font-medium text-[#263B38]">
+                    <TableCell className="font-medium text-[#263B38] max-w-[220px] truncate" title={row.parameter}>
                       {row.parameter}
                     </TableCell>
-                    <TableCell className="text-[#71847E] text-xs">
+                    <TableCell className="text-[#71847E] text-xs max-w-[180px] truncate" title={row.location}>
                       {row.location}
                     </TableCell>
                     <TableCell className="font-mono text-xs font-bold text-[#263B38]">
@@ -396,8 +396,8 @@ export default function DataStudioPage() {
 
       {/* TAB 2: Wet-Chemistry Bench Logs */}
       {activeTab === "wet_lab" && (
-        <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] overflow-hidden shadow-xs">
-          <Table>
+        <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] overflow-x-auto shadow-xs">
+          <Table className="min-w-[960px]">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-[140px]">Test Timestamp</TableHead>
@@ -431,7 +431,7 @@ export default function DataStudioPage() {
                     <TableCell className="font-mono text-xs font-bold text-[#174F49]">
                       {log.sensorTag}
                     </TableCell>
-                    <TableCell className="font-medium text-[#263B38]">
+                    <TableCell className="font-medium text-[#263B38] max-w-[180px] truncate" title={log.parameter}>
                       {log.parameter}
                     </TableCell>
                     <TableCell className="font-mono text-xs text-[#71847E]">
@@ -445,10 +445,10 @@ export default function DataStudioPage() {
                         {log.driftDelta > 0 ? `+${log.driftDelta}` : log.driftDelta} {log.unit}
                       </span>
                     </TableCell>
-                    <TableCell className="text-[11px] text-[#71847E]">
+                    <TableCell className="text-[11px] text-[#71847E] max-w-[220px] truncate" title={log.method}>
                       {log.method}
                     </TableCell>
-                    <TableCell className="text-xs text-[#263B38]">
+                    <TableCell className="text-xs text-[#263B38] max-w-[160px] truncate" title={log.chemist}>
                       {log.chemist}
                     </TableCell>
                     <TableCell className="text-right">

@@ -618,7 +618,9 @@ export default function FlightRecorderPage() {
                     <td className="py-2.5 px-3 font-mono font-bold text-[#263B38]">
                       {evt.equipmentTag}
                     </td>
-                    <td className="py-2.5 px-3 text-[#71847E]">{evt.stageName}</td>
+                    <td className="py-2.5 px-3 text-[#71847E] max-w-[140px] truncate" title={evt.stageName}>
+                      {evt.stageName}
+                    </td>
                     <td className="py-2.5 px-3">
                       <span
                         className={cn(
@@ -646,7 +648,7 @@ export default function FlightRecorderPage() {
                         {evt.severity}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 text-[#263B38] font-medium max-w-md truncate">
+                    <td className="py-2.5 px-3 text-[#263B38] font-medium max-w-sm truncate" title={evt.description}>
                       {evt.description}
                     </td>
                     <td className="py-2.5 px-3 text-right">

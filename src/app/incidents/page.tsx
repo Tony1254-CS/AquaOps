@@ -270,17 +270,17 @@ export default function IncidentCenterPage() {
       </div>
 
       {/* Incidents Table */}
-      <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] overflow-hidden shadow-xs">
-        <Table>
+      <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] overflow-x-auto shadow-xs">
+        <Table className="min-w-[880px]">
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[120px]">Incident Code</TableHead>
-              <TableHead className="w-[100px]">Severity</TableHead>
-              <TableHead>Event Headline & Unit Stage</TableHead>
-              <TableHead className="w-[150px]">Breached Telemetry</TableHead>
-              <TableHead className="w-[140px]">Triage State</TableHead>
-              <TableHead className="w-[140px]">Assigned Engineer</TableHead>
-              <TableHead className="text-right w-[110px]">Action</TableHead>
+              <TableHead className="w-[120px] whitespace-nowrap">Incident Code</TableHead>
+              <TableHead className="w-[100px] whitespace-nowrap">Severity</TableHead>
+              <TableHead className="min-w-[220px]">Event Headline & Unit Stage</TableHead>
+              <TableHead className="w-[150px] whitespace-nowrap">Breached Telemetry</TableHead>
+              <TableHead className="w-[140px] whitespace-nowrap">Triage State</TableHead>
+              <TableHead className="w-[140px] whitespace-nowrap">Assigned Engineer</TableHead>
+              <TableHead className="text-right w-[110px] whitespace-nowrap">Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -300,21 +300,27 @@ export default function IncidentCenterPage() {
                   }}
                   className="group cursor-pointer hover:bg-[#F6F9F8] transition-colors"
                 >
-                  <TableCell className="font-mono text-[#174F49] font-bold">
+                  <TableCell className="font-mono text-[#174F49] font-bold whitespace-nowrap">
                     {inc.incidentCode}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="whitespace-nowrap">
                     <SeverityBadge severity={inc.severity} />
                   </TableCell>
-                  <TableCell>
-                    <div className="font-semibold text-[#263B38] group-hover:text-[#174F49] transition-colors">
+                  <TableCell className="max-w-[280px]">
+                    <div
+                      title={inc.title}
+                      className="font-semibold text-xs text-[#263B38] group-hover:text-[#174F49] transition-colors truncate"
+                    >
                       {inc.title}
                     </div>
-                    <div className="text-[10px] text-[#71847E] font-mono mt-0.5">
+                    <div
+                      title={`Stage: ${inc.stageName} • ${inc.train}`}
+                      className="text-[10px] text-[#71847E] font-mono mt-0.5 truncate"
+                    >
                       Stage: <span className="text-[#263B38]">{inc.stageName}</span> • {inc.train}
                     </div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="whitespace-nowrap">
                     <div className="font-mono text-xs font-bold text-[#D45F5F]">
                       {inc.recordedValue}
                     </div>
@@ -322,16 +328,16 @@ export default function IncidentCenterPage() {
                       Limit: {inc.thresholdLimit}
                     </div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="whitespace-nowrap">
                     <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-[#EAF2EF] border border-[#B9DED3] text-[#174F49] font-medium">
                       <span className="h-1.5 w-1.5 rounded-full bg-[#38AFA0]" />
                       {inc.status.replace("_", " ")}
                     </span>
                   </TableCell>
-                  <TableCell className="text-xs text-[#263B38] font-medium">
+                  <TableCell className="text-xs text-[#263B38] font-medium whitespace-nowrap">
                     {inc.assignedEngineer}
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right whitespace-nowrap">
                     <Button
                       variant="outline"
                       size="xs"
