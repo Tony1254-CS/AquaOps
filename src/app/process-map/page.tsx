@@ -9,6 +9,8 @@ import {
   Zap,
   Droplets,
   Layers,
+  Search,
+  X,
 } from "lucide-react";
 import { StatusDot, Badge } from "@/components/ui/badge";
 import { Drawer } from "@/components/ui/drawer";
@@ -33,15 +35,150 @@ export default function ProcessMapPage() {
   const [selectedStage, setSelectedStage] = React.useState<TreatmentStage | null>(null);
   const [searchQuery, setSearchQuery] = React.useState("");
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const stageMatchesSearch = React.useCallback(
+    (st: TreatmentStage, q: string) => {
+      if (!q) return true;
+
+      // 1. Stage names and IDs
+      if (st.name.toLowerCase().includes(q)) return true;
+      if (st.id.toLowerCase().includes(q)) return true;
+
+      // 2. Step numbers (e.g. "stage 1", "stage 01", "01", "1", "step 1")
+      const stepStr = st.stepNumber.toString();
+      const stepPadded = st.stepNumber < 10 ? `0${st.stepNumber}` : stepStr;
+      if (q === stepStr || q === stepPadded) return true;
+      if (`stage ${stepStr}`.includes(q) || `stage ${stepPadded}`.includes(q)) return true;
+      if (`stage 0${stepStr}`.includes(q) || `stage-${stepPadded}`.includes(q)) return true;
+      if (`step ${stepStr}`.includes(q) || `step 0${stepStr}`.includes(q)) return true;
+
+      // 3. Category & slug variants
+      if (st.category.toLowerCase().includes(q)) return true;
+      if (st.category.replace(/_/g, " ").toLowerCase().includes(q)) return true;
+      if (st.category.replace(/_/g, "-").toLowerCase().includes(q)) return true;
+      if (st.category.replace(/_/g, "").toLowerCase().includes(q)) return true;
+
+      // 4. Train
+      if (st.train.toLowerCase().includes(q)) return true;
+
+      // 5. Status & Status message
+      if (st.status.toLowerCase().includes(q)) return true;
+      if (st.statusMessage?.toLowerCase().includes(q)) return true;
+
+      // 6. Metrics labels & values
+      if (st.keyMetricLabel.toLowerCase().includes(q)) return true;
+      if (st.keyMetricValue.toLowerCase().includes(q)) return true;
+
+      // 7. Pumps & Actuator tags/states
+      if (
+        st.pumps?.some((p) => {
+          const tagMatch = p.tag.toLowerCase().includes(q);
+          const stateMatch = p.state.toLowerCase().includes(q);
+          const powerMatch = p.powerKw ? `${p.powerKw}kw`.includes(q) : false;
+          return tagMatch || stateMatch || powerMatch;
+        })
+      ) {
+        return true;
+      }
+
+      // 8. Generic equipment keyword aliases
+      if (q.includes("blower") && st.pumps?.some((p) => p.tag.startsWith("BL-"))) return true;
+      if (
+        q.includes("pump") &&
+        st.pumps?.some(
+          (p) =>
+            p.tag.startsWith("P-") ||
+            p.tag.startsWith("SP-") ||
+            p.tag.startsWith("DP-") ||
+            p.tag.startsWith("RAS-") ||
+            p.tag.startsWith("WAS-")
+        )
+      ) {
+        return true;
+      }
+      if (q.includes("mixer") && st.pumps?.some((p) => p.tag.startsWith("M-"))) return true;
+      if (q.includes("scraper") && st.pumps?.some((p) => p.tag.startsWith("SK-") || p.tag.startsWith("SP-"))) {
+        return true;
+      }
+
+      // 9. Scientific parameter synonyms & aliases
+      if (
+        (q.includes("dissolved oxygen") || q === "do") &&
+        (st.keyMetricLabel.toLowerCase().includes("do") || st.name.toLowerCase().includes("aeration"))
+      ) {
+        return true;
+      }
+      if (
+        (q.includes("ph") || q.includes("alkali") || q.includes("acid")) &&
+        (st.keyMetricValue.toLowerCase().includes("ph") || st.name.toLowerCase().includes("equalization"))
+      ) {
+        return true;
+      }
+      if (
+        (q.includes("sludge") ||
+          q.includes("mlss") ||
+          q.includes("svi") ||
+          q.includes("ras") ||
+          q.includes("was")) &&
+        (st.name.toLowerCase().includes("clarifier") ||
+          st.name.toLowerCase().includes("aeration") ||
+          st.keyMetricLabel.toLowerCase().includes("sludge") ||
+          st.keyMetricLabel.toLowerCase().includes("mlss") ||
+          st.keyMetricLabel.toLowerCase().includes("ras"))
+      ) {
+        return true;
+      }
+      if (
+        q.includes("cod") &&
+        (st.name.toLowerCase().includes("outfall") || st.name.toLowerCase().includes("equalization"))
+      ) {
+        return true;
+      }
+      if (
+        q.includes("bod") &&
+        (st.name.toLowerCase().includes("aeration") || st.name.toLowerCase().includes("outfall"))
+      ) {
+        return true;
+      }
+      if (q.includes("pac") && st.name.toLowerCase().includes("coagulation")) return true;
+
+      // 10. Associated incident
+      const relatedInc = incidents.find(
+        (inc) => inc.stageName.includes(st.name) || st.name.includes(inc.stageName)
+      );
+      if (relatedInc) {
+        if (relatedInc.title.toLowerCase().includes(q)) return true;
+        if (relatedInc.incidentCode.toLowerCase().includes(q)) return true;
+        if (relatedInc.parameterBreached.toLowerCase().includes(q)) return true;
+      }
+
+      return false;
+    },
+    [incidents]
+  );
+
+  const matchesTrainFilter = React.useCallback(
+    (st: TreatmentStage) => {
+      return activeTrain === "All" || st.train === activeTrain || st.train === "Both";
+    },
+    [activeTrain]
+  );
+
   // Filter stages by train and search
-  const filteredStages = stages.filter((st) => {
-    const matchesTrain = activeTrain === "All" || st.train === activeTrain || st.train === "Both";
-    const matchesSearch =
-      st.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      st.keyMetricLabel.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      st.category.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesTrain && matchesSearch;
-  });
+  const filteredStages = React.useMemo(() => {
+    return stages.filter((st) => {
+      const matchesSearch = stageMatchesSearch(st, normalizedQuery);
+      const matchesTrain = matchesTrainFilter(st);
+      return matchesSearch && matchesTrain;
+    });
+  }, [stages, stageMatchesSearch, normalizedQuery, matchesTrainFilter]);
+
+  // Check if matches exist outside the current train filter
+  const otherTrainMatchesCount = React.useMemo(() => {
+    if (!normalizedQuery || activeTrain === "All") return 0;
+    return stages.filter((st) => stageMatchesSearch(st, normalizedQuery) && !matchesTrainFilter(st)).length;
+  }, [stages, stageMatchesSearch, normalizedQuery, activeTrain, matchesTrainFilter]);
 
   const getRelatedIncident = (stageName: string) => {
     return incidents.find((inc) => inc.stageName.includes(stageName) || stageName.includes(inc.stageName));
@@ -89,15 +226,42 @@ export default function ProcessMapPage() {
 
       {/* Search & Status Bar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#FFFFFF] p-3.5 rounded-xl border border-[#E1EAE6] shadow-xs">
-        <div className="w-full sm:w-80">
-          <SearchInput
-            placeholder="Search equipment, stage, or unit process..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
+        <div className="w-full sm:w-96 flex items-center gap-2">
+          <div className="relative w-full">
+            <SearchInput
+              placeholder="Search stage (e.g. Aeration), equipment (BL-403), metric (DO, pH)..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pr-8"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#71847E] hover:text-[#263B38] p-0.5 rounded-full hover:bg-[#EAF2EF] transition-colors"
+                title="Clear search"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+          {searchQuery.trim() && (
+            <Badge variant="neutral" className="whitespace-nowrap text-[11px] font-mono bg-[#EBF7F5] text-[#174F49]">
+              {filteredStages.length} found
+            </Badge>
+          )}
         </div>
 
-        <div className="flex items-center gap-3 text-xs font-mono">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+          {otherTrainMatchesCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setActiveTrain("All")}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-sans font-medium bg-[#FEF9EE] border border-[#F6E2B3] text-[#B45309] hover:bg-[#FDF4DC] transition-colors"
+            >
+              +{otherTrainMatchesCount} more match in other train • <span className="underline font-semibold">Show All</span>
+            </button>
+          )}
           <span className="text-[#27845F] flex items-center gap-1.5 bg-[#EDF7F2] border border-[#C5E6D6] px-2.5 py-1 rounded-lg font-medium">
             <span className="h-2 w-2 rounded-full bg-[#27845F] animate-pulse" />
             Hydraulic Balancing: Steady State (168.4 m³/h)
@@ -289,97 +453,131 @@ export default function ProcessMapPage() {
           </div>
 
           {/* Process Flow Cards */}
-          <div className="grid grid-cols-3 gap-6">
-            {filteredStages.map((st) => {
-              const isCrit = st.status === "critical";
-              const isWarn = st.status === "warning";
-              const levelPercent = st.basinLevelPercent || 75;
-
-              return (
-                <div
-                  key={st.id}
-                  onClick={() => setSelectedStage(st)}
-                  className={cn(
-                    "cursor-pointer rounded-xl border p-4 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md relative select-none",
-                    isCrit
-                      ? "border-l-4 border-l-[#D45F5F] border-t border-r border-b border-[#F5C2C2] bg-[#FDF2F2]"
-                      : isWarn
-                      ? "border-l-4 border-l-[#D69A36] border-t border-r border-b border-[#F6E2B3] bg-[#FEF9EE]"
-                      : "border-l-4 border-l-[#27845F] border-t border-r border-b border-[#E1EAE6] bg-[#F6F9F8] hover:border-[#38AFA0]"
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredStages.length === 0 ? (
+              <div className="col-span-full text-center py-12 px-4 rounded-xl border border-dashed border-[#B9DED3] bg-[#F6F9F8]">
+                <div className="h-10 w-10 rounded-full bg-[#EAF2EF] text-[#174F49] flex items-center justify-center mx-auto mb-3">
+                  <Search className="h-5 w-5" />
+                </div>
+                <h4 className="text-sm font-bold text-[#174F49]">
+                  No unit stages found matching &ldquo;{searchQuery}&rdquo;
+                </h4>
+                <p className="text-xs text-[#71847E] mt-1 max-w-md mx-auto">
+                  {otherTrainMatchesCount > 0
+                    ? `Found ${otherTrainMatchesCount} matching stage(s) in other trains outside ${activeTrain}.`
+                    : "Try searching by stage number (e.g. 'Stage 01', '04'), equipment tag ('BL-403', 'P-101'), metric ('DO', 'pH', 'MLSS'), or alarm state ('Trip', 'Critical')."}
+                </p>
+                <div className="mt-4 flex items-center justify-center gap-2">
+                  {otherTrainMatchesCount > 0 && (
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => setActiveTrain("All")}
+                    >
+                      Switch to Both Trains (A+B)
+                    </Button>
                   )}
-                >
-                  {/* Top Bar */}
-                  <div className="flex items-center justify-between border-b border-[#E1EAE6] pb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-[#174F49] bg-[#FFFFFF] px-1.5 py-0.5 rounded border border-[#E1EAE6]">
-                        STAGE 0{st.stepNumber}
-                      </span>
-                      <span className="text-[10px] text-[#71847E] font-mono uppercase">
-                        {st.train}
-                      </span>
-                    </div>
-                    <StatusDot status={st.status} pulse={isCrit} />
-                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setSearchQuery("")}
+                  >
+                    Clear Search Query
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              filteredStages.map((st) => {
+                const isCrit = st.status === "critical";
+                const isWarn = st.status === "warning";
+                const levelPercent = st.basinLevelPercent || 75;
 
-                  {/* Title */}
-                  <h3 className="mt-3 text-xs font-bold text-[#174F49] min-h-[32px] flex items-center">
-                    {st.name}
-                  </h3>
-
-                  {/* Level Indicator Bar */}
-                  <div className="mt-2.5">
-                    <div className="flex justify-between text-[10px] font-mono text-[#71847E] mb-1">
-                      <span>Basin Sump Capacity</span>
-                      <span className="text-[#263B38] font-semibold">{levelPercent}%</span>
+                return (
+                  <div
+                    key={st.id}
+                    onClick={() => setSelectedStage(st)}
+                    className={cn(
+                      "cursor-pointer rounded-xl border p-4 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md relative select-none",
+                      isCrit
+                        ? "border-l-4 border-l-[#D45F5F] border-t border-r border-b border-[#F5C2C2] bg-[#FDF2F2]"
+                        : isWarn
+                        ? "border-l-4 border-l-[#D69A36] border-t border-r border-b border-[#F6E2B3] bg-[#FEF9EE]"
+                        : "border-l-4 border-l-[#27845F] border-t border-r border-b border-[#E1EAE6] bg-[#F6F9F8] hover:border-[#38AFA0]"
+                    )}
+                  >
+                    {/* Top Bar */}
+                    <div className="flex items-center justify-between border-b border-[#E1EAE6] pb-2">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xs font-bold text-[#174F49] bg-[#FFFFFF] px-1.5 py-0.5 rounded border border-[#E1EAE6]">
+                          STAGE 0{st.stepNumber}
+                        </span>
+                        <span className="text-[10px] text-[#71847E] font-mono uppercase">
+                          {st.train}
+                        </span>
+                      </div>
+                      <StatusDot status={st.status} pulse={isCrit} />
                     </div>
-                    <div className="h-1.5 w-full bg-[#EAF2EF] rounded-full overflow-hidden">
+
+                    {/* Title */}
+                    <h3 className="mt-3 text-xs font-bold text-[#174F49] min-h-[32px] flex items-center">
+                      {st.name}
+                    </h3>
+
+                    {/* Level Indicator Bar */}
+                    <div className="mt-2.5">
+                      <div className="flex justify-between text-[10px] font-mono text-[#71847E] mb-1">
+                        <span>Basin Sump Capacity</span>
+                        <span className="text-[#263B38] font-semibold">{levelPercent}%</span>
+                      </div>
+                      <div className="h-1.5 w-full bg-[#EAF2EF] rounded-full overflow-hidden">
+                        <div
+                          className={cn(
+                            "h-full rounded-full transition-all",
+                            levelPercent > 90 ? "bg-[#D69A36]" : "bg-[#38AFA0]"
+                          )}
+                          style={{ width: `${levelPercent}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Primary Key Metric Readout */}
+                    <div className="mt-3 rounded-md bg-[#FFFFFF] p-2 border border-[#E1EAE6] text-xs font-mono">
+                      <div className="text-[9px] uppercase tracking-wider text-[#71847E]">
+                        {st.keyMetricLabel}
+                      </div>
                       <div
                         className={cn(
-                          "h-full rounded-full transition-all",
-                          levelPercent > 90 ? "bg-[#D69A36]" : "bg-[#38AFA0]"
+                          "font-bold mt-0.5",
+                          isCrit ? "text-[#D45F5F]" : isWarn ? "text-[#D69A36]" : "text-[#263B38]"
                         )}
-                        style={{ width: `${levelPercent}%` }}
-                      />
+                      >
+                        {st.keyMetricValue}
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Primary Key Metric Readout */}
-                  <div className="mt-3 rounded-md bg-[#FFFFFF] p-2 border border-[#E1EAE6] text-xs font-mono">
-                    <div className="text-[9px] uppercase tracking-wider text-[#71847E]">
-                      {st.keyMetricLabel}
-                    </div>
-                    <div
-                      className={cn(
-                        "font-bold mt-0.5",
-                        isCrit ? "text-[#D45F5F]" : isWarn ? "text-[#D69A36]" : "text-[#263B38]"
-                      )}
-                    >
-                      {st.keyMetricValue}
-                    </div>
-                  </div>
-
-                  {/* Pumps Actuator Row */}
-                  <div className="mt-3 flex items-center justify-between border-t border-[#E1EAE6] pt-2 text-[10px] font-mono">
-                    <span className="text-[#71847E]">Pumps:</span>
-                    <div className="flex items-center gap-1.5">
-                      {st.pumps?.map((pump) => (
-                        <span
-                          key={pump.tag}
-                          className={cn(
-                            "px-1.5 py-0.5 rounded font-medium",
-                            pump.state === "RUNNING" && "bg-[#EDF7F2] text-[#27845F] border border-[#C5E6D6]",
-                            pump.state === "STANDBY" && "bg-[#FFFFFF] text-[#71847E] border border-[#E1EAE6]",
-                            pump.state === "TRIP" && "bg-[#FDF2F2] text-[#D45F5F] border border-[#F5C2C2] animate-pulse font-bold"
-                          )}
-                        >
-                          {pump.tag}
-                        </span>
-                      ))}
+                    {/* Pumps Actuator Row */}
+                    <div className="mt-3 flex items-center justify-between border-t border-[#E1EAE6] pt-2 text-[10px] font-mono">
+                      <span className="text-[#71847E]">Pumps:</span>
+                      <div className="flex items-center gap-1.5">
+                        {st.pumps?.map((pump) => (
+                          <span
+                            key={pump.tag}
+                            className={cn(
+                              "px-1.5 py-0.5 rounded font-medium",
+                              pump.state === "RUNNING" && "bg-[#EDF7F2] text-[#27845F] border border-[#C5E6D6]",
+                              pump.state === "STANDBY" && "bg-[#FFFFFF] text-[#71847E] border border-[#E1EAE6]",
+                              pump.state === "TRIP" && "bg-[#FDF2F2] text-[#D45F5F] border border-[#F5C2C2] animate-pulse font-bold"
+                            )}
+                          >
+                            {pump.tag}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
         </div>
       </div>
