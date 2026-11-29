@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# graphify local state/cache
+graphify-out/.graphify_python
+graphify-out/.graphify_root
+graphify-out/cache/
+
