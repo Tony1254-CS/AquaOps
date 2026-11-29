@@ -314,17 +314,6 @@ npm run start
 ```
 
 ---
-
-## 🗺️ Product Roadmap
-
-- [x] **Phase 1: PureFlow™ Light-First Design System** (Teal/Aqua industrial design language).
-- [x] **Phase 2: 7 Connected Operational Pillars** (Command, Data Studio, Process Map, Incidents, Flight Recorder, Investigation, Resolution).
-- [x] **Phase 3: High Data-Density UX** (Compact 48px table rows, multi-tab slide-over drawers, enterprise pagination).
-- [x] **Phase 4: Zero-Flicker Pre-Hydration Sanitization** (Neutralized browser-extension attribute conflicts).
-- [ ] **Phase 5: Native OPC-UA / MQTT Gateway Driver** (Direct hardware PLC bidirectional bridge).
-- [ ] **Phase 6: Edge AI Neural Upset Prediction** (12-hour forward forecast for biological aeration collapse).
-- [ ] **Phase 7: Mobile PWA Companion** (Real-time chemical dosing adjustments for floor operators).
-
 ---
 
 ## 📄 License
