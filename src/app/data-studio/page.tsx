@@ -16,6 +16,7 @@ import { Modal } from "@/components/ui/modal";
 import { Drawer } from "@/components/ui/drawer";
 import { Pagination } from "@/components/ui/pagination";
 import { SensorRow, BenchLog } from "@/types";
+import { EvidenceGateView } from "@/components/data-studio/evidence-gate-view";
 import {
   Database,
   Plus,
@@ -40,7 +41,7 @@ export default function DataStudioPage() {
     addToast,
   } = useAppStore();
 
-  const [activeTab, setActiveTab] = React.useState<"sensors" | "wet_lab" | "datasets">("sensors");
+  const [activeTab, setActiveTab] = React.useState<"sensors" | "wet_lab" | "datasets" | "evidence_gate">("sensors");
   const [searchQuery, setSearchQuery] = React.useState("");
   const [stageFilter, setStageFilter] = React.useState("all");
 
@@ -255,62 +256,65 @@ export default function DataStudioPage() {
           { id: "sensors", label: "Online Sensor Stream", badge: sensors.length },
           { id: "wet_lab", label: "Wet-Chemistry Bench Logs", badge: `${benchLogs.length} Tests` },
           { id: "datasets", label: "Imported Datasets & Audit Files", badge: `${uploadedDatasets.length} Files` },
+          { id: "evidence_gate", label: "Evidence Gate & Plausibility Engine", badge: "Screen 02" },
         ]}
         activeTab={activeTab}
-        onChange={(tabId) => setActiveTab(tabId as "sensors" | "wet_lab" | "datasets")}
+        onChange={(tabId) => setActiveTab(tabId as "sensors" | "wet_lab" | "datasets" | "evidence_gate")}
       />
 
       {/* Controls Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#FFFFFF] p-3.5 rounded-xl border border-[#E1EAE6] shadow-xs">
-        <div className="w-full sm:w-72">
-          <SearchInput
-            placeholder={
-              activeTab === "sensors"
-                ? "Filter tag (e.g. AIT-601, DO, pH)..."
-                : activeTab === "wet_lab"
-                ? "Search bench test, method, chemist..."
-                : "Search dataset filename..."
-            }
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
+      {activeTab !== "evidence_gate" && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#FFFFFF] p-3.5 rounded-xl border border-[#E1EAE6] shadow-xs">
+          <div className="w-full sm:w-72">
+            <SearchInput
+              placeholder={
+                activeTab === "sensors"
+                  ? "Filter tag (e.g. AIT-601, DO, pH)..."
+                  : activeTab === "wet_lab"
+                  ? "Search bench test, method, chemist..."
+                  : "Search dataset filename..."
+              }
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          {activeTab === "sensors" && (
-            <>
-              <span className="text-[11px] text-[#71847E] font-mono whitespace-nowrap hidden md:inline">
-                Showing {filteredSensors.length} active transmitters
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            {activeTab === "sensors" && (
+              <>
+                <span className="text-[11px] text-[#71847E] font-mono whitespace-nowrap hidden md:inline">
+                  Showing {filteredSensors.length} active transmitters
+                </span>
+                <Select
+                  value={stageFilter}
+                  onChange={(e) => setStageFilter(e.target.value)}
+                  className="w-full sm:w-44 text-xs"
+                >
+                  <option value="all">All Treatment Stages</option>
+                  <option value="stage-01">Stage 01: Equalization</option>
+                  <option value="stage-02">Stage 02: Coagulation</option>
+                  <option value="stage-03">Stage 03: Primary Lamella</option>
+                  <option value="stage-04">Stage 04: Aeration Basins</option>
+                  <option value="stage-05">Stage 05: Secondary Clarifier</option>
+                  <option value="stage-06">Stage 06: Tertiary Outfall</option>
+                </Select>
+              </>
+            )}
+
+            {activeTab === "wet_lab" && (
+              <span className="text-[11px] text-[#71847E] font-mono">
+                {filteredLogs.length} Laboratory Titrations on Record
               </span>
-              <Select
-                value={stageFilter}
-                onChange={(e) => setStageFilter(e.target.value)}
-                className="w-full sm:w-44 text-xs"
-              >
-                <option value="all">All Treatment Stages</option>
-                <option value="stage-01">Stage 01: Equalization</option>
-                <option value="stage-02">Stage 02: Coagulation</option>
-                <option value="stage-03">Stage 03: Primary Lamella</option>
-                <option value="stage-04">Stage 04: Aeration Basins</option>
-                <option value="stage-05">Stage 05: Secondary Clarifier</option>
-                <option value="stage-06">Stage 06: Tertiary Outfall</option>
-              </Select>
-            </>
-          )}
+            )}
 
-          {activeTab === "wet_lab" && (
-            <span className="text-[11px] text-[#71847E] font-mono">
-              {filteredLogs.length} Laboratory Titrations on Record
-            </span>
-          )}
-
-          {activeTab === "datasets" && (
-            <span className="text-[11px] text-[#71847E] font-mono">
-              {filteredDatasets.length} Verified Composite Archives
-            </span>
-          )}
+            {activeTab === "datasets" && (
+              <span className="text-[11px] text-[#71847E] font-mono">
+                {filteredDatasets.length} Verified Composite Archives
+              </span>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* TAB 1: Online Sensor Matrix */}
       {activeTab === "sensors" && (
@@ -568,6 +572,9 @@ export default function DataStudioPage() {
           </div>
         </div>
       )}
+
+      {/* TAB 4: Evidence Gate & Plausibility Engine (Screen 02 Demo) */}
+      {activeTab === "evidence_gate" && <EvidenceGateView />}
 
       {/* Manual Verification Modal Dialog */}
       <Modal

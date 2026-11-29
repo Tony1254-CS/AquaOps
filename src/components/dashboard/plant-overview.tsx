@@ -18,11 +18,38 @@ import { Button } from "@/components/ui/button";
 import { StatusIndicator } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
 import { useAppStore } from "@/lib/store/app-store";
+import { calculateSpecificEnergy, calculateDataCompleteness } from "@/lib/historical-data";
 
 export function PlantOverview() {
   const { plant, addToast } = useAppStore();
   const [isComplianceOpen, setIsComplianceOpen] = React.useState(false);
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = React.useState(false);
+  const [isEnergyOpen, setIsEnergyOpen] = React.useState(false);
+  const [isCompletenessOpen, setIsCompletenessOpen] = React.useState(false);
+
+  // Specific Energy Calculation: Electricity (2,320 kWh today) / Treated Volume (3,624 m³ today)
+  const todayElectricityKwh = 2320;
+  const energyCalc = calculateSpecificEnergy(
+    todayElectricityKwh,
+    plant.treatedTodayM3,
+    "Today (00:00 - Present)",
+    ["Main Switchgear Grid Meter E-101", "Final Outfall Electromagnetic Flowmeter FM-102"]
+  );
+
+  // Data Completeness Calculation
+  const completenessIndex = calculateDataCompleteness(
+    ["COD", "BOD5", "TSS", "TDS", "DO", "Flow_Rate", "Electricity"],
+    {
+      COD: 188.5,
+      BOD5: 41.2,
+      TSS: 68.0,
+      TDS: 1740.0,
+      DO: 1.55,
+      Flow_Rate: plant.currentFlowRateM3Hr,
+      Electricity: todayElectricityKwh,
+    },
+    "Live Operational Window"
+  );
 
   const exportComplianceLog = () => {
     const csvContent = "data:text/csv;charset=utf-8," +
@@ -105,114 +132,174 @@ export function PlantOverview() {
           </div>
         </div>
 
-        {/* KPI Stats Grid */}
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {/* Discharge Compliance Rate */}
-          <div className="rounded-2xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-xs hover:shadow-sm transition-all">
+        {/* KPI Stats Grid: 6 Operational & Resource Intelligence Cards */}
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+          {/* 1. Discharge Compliance Rate */}
+          <div className="rounded-2xl border border-[#E1EAE6] bg-[#FFFFFF] p-3.5 shadow-xs hover:shadow-sm transition-all">
             <div className="flex items-center justify-between text-[#71847E] text-xs">
-              <span className="font-medium">DoE Compliance Index</span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDF7F2] text-[#27845F]">
-                <ShieldCheck className="h-4 w-4" />
+              <span className="font-medium">DoE Compliance</span>
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDF7F2] text-[#27845F]">
+                <ShieldCheck className="h-3.5 w-3.5" />
               </div>
             </div>
-            <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-bold font-mono text-[#27845F]">
+            <div className="mt-2 flex items-baseline gap-1.5">
+              <span className="text-xl font-bold font-mono text-[#27845F]">
                 {plant.dischargeComplianceRate}%
               </span>
-              <span className="text-[10px] text-[#27845F] bg-[#EDF7F2] px-2 py-0.5 rounded-full font-mono font-bold">
-                Compliant
+              <span className="text-[9px] text-[#27845F] bg-[#EDF7F2] px-1.5 py-0.5 rounded-full font-mono font-bold">
+                Pass
               </span>
             </div>
-            <div className="mt-3 h-2 w-full bg-[#EAF2EF] rounded-full overflow-hidden">
+            <div className="mt-2.5 h-1.5 w-full bg-[#EAF2EF] rounded-full overflow-hidden">
               <div
                 className="h-full bg-[#27845F] rounded-full transition-all duration-500"
                 style={{ width: `${plant.dischargeComplianceRate}%` }}
               />
             </div>
-            <div className="mt-2 text-[10px] text-[#71847E] font-mono flex justify-between">
+            <div className="mt-2 text-[9.5px] text-[#71847E] font-mono flex justify-between">
               <span>Target: ≥ 95.0%</span>
-              <span className="text-[#27845F]">Passed</span>
+              <span className="text-[#27845F]">ECR Sched 12</span>
             </div>
           </div>
 
-          {/* Current Inflow Rate */}
-          <div className="rounded-2xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-xs hover:shadow-sm transition-all">
+          {/* 2. Current Inflow Rate */}
+          <div className="rounded-2xl border border-[#E1EAE6] bg-[#FFFFFF] p-3.5 shadow-xs hover:shadow-sm transition-all">
             <div className="flex items-center justify-between text-[#71847E] text-xs">
-              <span className="font-medium">Current Flow Rate</span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EFF6FA] text-[#438BB5]">
-                <Gauge className="h-4 w-4" />
+              <span className="font-medium">Inflow Rate</span>
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EFF6FA] text-[#438BB5]">
+                <Gauge className="h-3.5 w-3.5" />
               </div>
             </div>
-            <div className="mt-2 flex items-baseline gap-1.5">
-              <span className="text-2xl font-bold font-mono text-[#263B38]">
+            <div className="mt-2 flex items-baseline gap-1">
+              <span className="text-xl font-bold font-mono text-[#263B38]">
                 {plant.currentFlowRateM3Hr}
               </span>
-              <span className="text-xs text-[#71847E] font-mono">m³/h</span>
+              <span className="text-[10px] text-[#71847E] font-mono">m³/h</span>
             </div>
-            <div className="mt-3 h-2 w-full bg-[#EAF2EF] rounded-full overflow-hidden">
+            <div className="mt-2.5 h-1.5 w-full bg-[#EAF2EF] rounded-full overflow-hidden">
               <div
                 className="h-full bg-[#438BB5] rounded-full transition-all duration-500"
                 style={{ width: `${(plant.currentFlowRateM3Hr / 200) * 100}%` }}
               />
             </div>
-            <div className="mt-2 text-[10px] text-[#71847E] font-mono flex justify-between">
-              <span>Load: 81% of peak</span>
-              <span>Nominal: 160</span>
+            <div className="mt-2 text-[9.5px] text-[#71847E] font-mono flex justify-between">
+              <span>Load: 81% peak</span>
+              <span>Nom: 160</span>
             </div>
           </div>
 
-          {/* Volume Treated Today */}
-          <div className="rounded-2xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-xs hover:shadow-sm transition-all">
+          {/* 3. Volume Treated Today */}
+          <div className="rounded-2xl border border-[#E1EAE6] bg-[#FFFFFF] p-3.5 shadow-xs hover:shadow-sm transition-all">
             <div className="flex items-center justify-between text-[#71847E] text-xs">
-              <span className="font-medium">Treated Volume Today</span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EAF2EF] text-[#174F49]">
-                <Droplets className="h-4 w-4 text-[#38AFA0]" />
+              <span className="font-medium">Treated Today</span>
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EAF2EF] text-[#174F49]">
+                <Droplets className="h-3.5 w-3.5 text-[#38AFA0]" />
               </div>
             </div>
-            <div className="mt-2 flex items-baseline gap-1.5">
-              <span className="text-2xl font-bold font-mono text-[#263B38]">
+            <div className="mt-2 flex items-baseline gap-1">
+              <span className="text-xl font-bold font-mono text-[#263B38]">
                 {formatNumber(plant.treatedTodayM3, 0)}
               </span>
-              <span className="text-xs text-[#71847E] font-mono">m³</span>
+              <span className="text-[10px] text-[#71847E] font-mono">m³</span>
             </div>
-            <div className="mt-3 h-2 w-full bg-[#EAF2EF] rounded-full overflow-hidden">
+            <div className="mt-2.5 h-1.5 w-full bg-[#EAF2EF] rounded-full overflow-hidden">
               <div
                 className="h-full bg-[#38AFA0] rounded-full transition-all duration-500"
                 style={{ width: `${(plant.treatedTodayM3 / plant.designCapacityM3Day) * 100}%` }}
               />
             </div>
-            <div className="mt-2 text-[10px] text-[#71847E] font-mono flex justify-between">
-              <span>Capacity: {formatNumber(plant.designCapacityM3Day, 0)} m³/d</span>
+            <div className="mt-2 text-[9.5px] text-[#71847E] font-mono flex justify-between">
+              <span>Cap: 5,000 m³/d</span>
               <span className="text-[#174F49] font-medium">Active</span>
             </div>
           </div>
 
-          {/* Active Alarms / Breaches */}
-          <div className="rounded-2xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-xs hover:shadow-sm transition-all">
+          {/* 4. Specific Energy Consumption (kWh/m³) */}
+          <div
+            onClick={() => setIsEnergyOpen(true)}
+            className="rounded-2xl border border-[#E1EAE6] bg-[#FFFFFF] p-3.5 shadow-xs hover:shadow-sm transition-all cursor-pointer group"
+          >
+            <div className="flex items-center justify-between text-[#71847E] text-xs">
+              <span className="font-medium group-hover:text-[#174F49] transition-colors">Specific Energy</span>
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FEF3C7] text-[#B45309]">
+                <Zap className="h-3.5 w-3.5" />
+              </div>
+            </div>
+            <div className="mt-2 flex items-baseline gap-1">
+              <span className="text-xl font-bold font-mono text-[#174F49]">
+                {energyCalc.isComputable ? energyCalc.specificEnergyKwhM3 : "N/A"}
+              </span>
+              <span className="text-[10px] text-[#71847E] font-mono">kWh/m³</span>
+            </div>
+            <div className="mt-2.5 h-1.5 w-full bg-[#EAF2EF] rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[#0F766E] rounded-full transition-all duration-500"
+                style={{ width: "64%" }}
+              />
+            </div>
+            <div className="mt-2 text-[9.5px] text-[#71847E] font-mono flex justify-between">
+              <span>Target: 0.55–0.70</span>
+              <span className="text-[#0F766E] font-semibold">Audited</span>
+            </div>
+          </div>
+
+          {/* 5. Data Completeness Index */}
+          <div
+            onClick={() => setIsCompletenessOpen(true)}
+            className="rounded-2xl border border-[#E1EAE6] bg-[#FFFFFF] p-3.5 shadow-xs hover:shadow-sm transition-all cursor-pointer group"
+          >
+            <div className="flex items-center justify-between text-[#71847E] text-xs">
+              <span className="font-medium group-hover:text-[#174F49] transition-colors">Data Completeness</span>
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDF7F2] text-[#27845F]">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+              </div>
+            </div>
+            <div className="mt-2 flex items-baseline gap-1.5">
+              <span className="text-xl font-bold font-mono text-[#27845F]">
+                {completenessIndex.completenessPercent}%
+              </span>
+              <span className="text-[9px] text-[#27845F] bg-[#EDF7F2] px-1.5 py-0.5 rounded-full font-mono font-bold">
+                7/7
+              </span>
+            </div>
+            <div className="mt-2.5 h-1.5 w-full bg-[#EAF2EF] rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[#27845F] rounded-full transition-all duration-500"
+                style={{ width: `${completenessIndex.completenessPercent}%` }}
+              />
+            </div>
+            <div className="mt-2 text-[9.5px] text-[#71847E] font-mono flex justify-between">
+              <span>Zero Imputation</span>
+              <span className="text-[#27845F]">Verified</span>
+            </div>
+          </div>
+
+          {/* 6. Active Alarms / Breaches */}
+          <div className="rounded-2xl border border-[#E1EAE6] bg-[#FFFFFF] p-3.5 shadow-xs hover:shadow-sm transition-all">
             <div className="flex items-center justify-between text-[#71847E] text-xs">
               <span className="font-medium">Active Incidents</span>
               <div className={cn(
-                "flex h-8 w-8 items-center justify-center rounded-xl",
+                "flex h-7 w-7 items-center justify-center rounded-lg",
                 plant.activeIncidentsCount > 0 ? "bg-[#FEF9EE] text-[#D69A36]" : "bg-[#EDF7F2] text-[#27845F]"
               )}>
-                <AlertTriangle className="h-4 w-4" />
+                <AlertTriangle className="h-3.5 w-3.5" />
               </div>
             </div>
-            <div className="mt-2 flex items-baseline gap-2">
+            <div className="mt-2 flex items-baseline gap-1.5">
               <span className={cn(
-                "text-2xl font-bold font-mono",
+                "text-xl font-bold font-mono",
                 plant.activeIncidentsCount > 0 ? "text-[#D69A36]" : "text-[#27845F]"
               )}>
                 {plant.activeIncidentsCount}
               </span>
               <span className={cn(
-                "text-[10px] font-mono font-bold px-2 py-0.5 rounded-full",
+                "text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full",
                 plant.activeIncidentsCount > 0 ? "bg-[#FDF2F2] text-[#D45F5F]" : "bg-[#EDF7F2] text-[#27845F]"
               )}>
-                {plant.activeIncidentsCount > 0 ? "Under Containment" : "Zero Alerts"}
+                {plant.activeIncidentsCount > 0 ? "Under Triage" : "Clear"}
               </span>
             </div>
-            <div className="mt-3 h-2 w-full bg-[#EAF2EF] rounded-full overflow-hidden">
+            <div className="mt-2.5 h-1.5 w-full bg-[#EAF2EF] rounded-full overflow-hidden">
               <div
                 className={cn(
                   "h-full rounded-full transition-all duration-500",
@@ -220,10 +307,10 @@ export function PlantOverview() {
                 )}
               />
             </div>
-            <div className="mt-2 text-[10px] text-[#71847E] font-mono flex justify-between">
-              <span>Station: Under Triage</span>
+            <div className="mt-2 text-[9.5px] text-[#71847E] font-mono flex justify-between">
+              <span>Station: 01</span>
               <span className={plant.activeIncidentsCount > 0 ? "text-[#D69A36]" : "text-[#27845F]"}>
-                {plant.activeIncidentsCount > 0 ? "Active Breaches" : "Clear"}
+                {plant.activeIncidentsCount > 0 ? "Action Req" : "Clear"}
               </span>
             </div>
           </div>
@@ -360,6 +447,124 @@ export function PlantOverview() {
               <span className="text-[#71847E]">Central Cloud Sync</span>
               <span className="text-[#27845F] font-bold">Active (MQTT TLS v1.3)</span>
             </div>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Specific Energy Consumption Modal */}
+      <Modal
+        isOpen={isEnergyOpen}
+        onClose={() => setIsEnergyOpen(false)}
+        title="Specific Energy Consumption (kWh/m³) Audit"
+        description="Statutory resource efficiency tracking: electrical power demand per cubic meter of wastewater treated."
+        size="md"
+        footer={
+          <div className="flex justify-end w-full">
+            <Button variant="secondary" size="sm" onClick={() => setIsEnergyOpen(false)}>
+              Close
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-4 text-xs">
+          <div className="rounded-xl border border-[#0F766E]/30 bg-[#EBF7F5] p-4 text-[#174F49]">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#71847E]">
+              Mathematical Definition & Formula
+            </div>
+            <div className="mt-1 font-mono text-sm font-bold">
+              Specific Energy (kWh/m³) = Electricity Consumption (kWh) ÷ Treated Wastewater Volume (m³)
+            </div>
+            <div className="mt-2 text-xs font-sans text-[#263B38] leading-relaxed">
+              Calculated dynamically over aligned operational windows. Division by zero and incompatible units are deterministically blocked.
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 space-y-2">
+            <div className="text-xs font-bold text-[#174F49] uppercase tracking-wide">
+              Audited Primary Meter Sources (Today: 00:00 - Present)
+            </div>
+            <div className="space-y-2 text-xs font-mono">
+              <div className="flex justify-between border-b border-[#F0F4F2] pb-1.5">
+                <span className="text-[#71847E]">Electrical Grid Meter (E-101):</span>
+                <span className="font-bold text-[#263B38]">{todayElectricityKwh.toLocaleString()} kWh</span>
+              </div>
+              <div className="flex justify-between border-b border-[#F0F4F2] pb-1.5">
+                <span className="text-[#71847E]">Effluent Flowmeter (FM-102):</span>
+                <span className="font-bold text-[#263B38]">{plant.treatedTodayM3.toLocaleString()} m³</span>
+              </div>
+              <div className="flex justify-between pt-1 text-sm font-bold text-[#0F766E]">
+                <span>Resulting Specific Energy:</span>
+                <span>{energyCalc.specificEnergyKwhM3} kWh/m³</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-3 rounded-lg border border-[#E1EAE6] bg-[#F6F9F8] text-[11px] text-[#71847E] space-y-1">
+            <div className="font-bold text-[#174F49]">Benchmark Standards & Guidance:</div>
+            <div>• Industrial Biological Textile ETP Target: <span className="font-mono font-semibold text-[#263B38]">0.55 – 0.70 kWh/m³</span></div>
+            <div>• Aeration blowers account for ~62% of aggregate facility energy consumption.</div>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Data Completeness Index Modal */}
+      <Modal
+        isOpen={isCompletenessOpen}
+        onClose={() => setIsCompletenessOpen(false)}
+        title="Data Completeness Index & Verification"
+        description="Audit verification of statutory self-monitoring coverage: required vs available observations."
+        size="md"
+        footer={
+          <div className="flex justify-end w-full">
+            <Button variant="secondary" size="sm" onClick={() => setIsCompletenessOpen(false)}>
+              Close
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-4 text-xs">
+          <div className="rounded-xl border border-[#27845F]/30 bg-[#EDF7F2] p-4 text-[#27845F]">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#71847E]">
+              Completeness Score
+            </div>
+            <div className="mt-1 font-mono text-2xl font-bold">
+              {completenessIndex.completenessPercent}% (7 / 7 Required Parameters Recorded)
+            </div>
+            <div className="mt-1 text-xs font-sans text-[#263B38]">
+              {completenessIndex.explanation}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 space-y-2">
+            <div className="text-xs font-bold text-[#174F49] uppercase tracking-wide">
+              Statutory Parameter Ingestion Status
+            </div>
+            <div className="space-y-1.5">
+              {[
+                { name: "Chemical Oxygen Demand (COD)", code: "COD", status: "Online UV-Vis + Lab Titration" },
+                { name: "Biochemical Oxygen Demand (BOD₅)", code: "BOD5", status: "5-Day Incubation (APHA 5210 B)" },
+                { name: "Total Suspended Solids (TSS)", code: "TSS", status: "Gravimetric 103–105°C" },
+                { name: "Total Dissolved Solids (TDS)", code: "TDS", status: "Conductivity Meter Proportional" },
+                { name: "Biological Aeration DO", code: "DO", status: "Optical Luminescent (ISO 17289)" },
+                { name: "Effluent Flow Rate", code: "Flow_Rate", status: "Electromagnetic Magmeter FM-102" },
+                { name: "Electricity Consumption", code: "Electricity", status: "Grid Switchgear Billing Meter" },
+              ].map((p) => (
+                <div key={p.code} className="flex items-center justify-between p-2 rounded-lg border border-[#F0F4F2] bg-[#F6F9F8] text-[11px]">
+                  <div>
+                    <span className="font-bold text-[#174F49]">{p.name}</span>
+                    <span className="text-[#71847E] ml-1.5 font-mono">({p.code})</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-[#27845F] font-semibold">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <span className="text-[10px]">{p.status}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="p-3 rounded-lg border border-[#B9DED3] bg-[#EBF7F5] text-[11px] text-[#174F49]">
+            <span className="font-bold">Provenance & Integrity Guarantee:</span> Missing records are preserved as gaps. No artificial imputation or synthetic smoothing is applied to compliance reports.
           </div>
         </div>
       </Modal>

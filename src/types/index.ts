@@ -197,6 +197,12 @@ export type InvestigationState =
   | "CONTRADICTED_BY_PROCESS_DATA";
 
 export type EvidenceProvenance =
+  | "REAL DATA"
+  | "ILLUSTRATIVE DATA"
+  | "SYNTHETIC EVENT DATA"
+  | "SIMULATED EXTRACTION"
+  | "UNVERIFIED"
+  | "INCOMPLETE EVIDENCE"
   | "VERIFIED_BENCH"
   | "TELEMETRY_LOG"
   | "PLC_REGISTER"
@@ -340,3 +346,120 @@ export interface ToastMessage {
   type: "success" | "warning" | "error" | "info";
   timestamp?: number;
 }
+
+// 48-Month Historical Explorer & Resource Analytics (Prompt 03)
+export interface HistoricalClosureMarker {
+  type: "EID_UL_FITR" | "EID_UL_ADHA" | "SCHEDULED_MAINTENANCE";
+  label: string;
+  shutdownDays: number;
+  dates: string;
+  provenance: "ILLUSTRATIVE CLOSURE RECORD" | "VERIFIED PLANT LOG";
+  note: string;
+}
+
+export interface HistoricalMonthRecord {
+  month: string; // "2022-01"
+  monthLabel: string; // "Jan 2022"
+  year: number;
+  monthIndex: number;
+  cod: number | null;
+  bod5: number | null;
+  tds: number | null;
+  tss: number | null;
+  do: number | null;
+  svi: number | null;
+  mlss: number | null;
+  influentFlow: number | null; // m3/day avg
+  treatedVolumeM3Month: number | null; // m3/month
+  electricityKwhMonth: number | null; // kWh/month
+  specificEnergyKwhM3: number | null;
+  dataCompletenessScore: number; // 0-100%
+  isMissing: boolean;
+  missingReason?: string;
+  closureMarker?: HistoricalClosureMarker;
+  provenance: EvidenceProvenance;
+}
+
+export interface SpecificEnergyCalculation {
+  electricityKwh: number;
+  treatedVolumeM3: number;
+  specificEnergyKwhM3: number | null;
+  periodLabel: string;
+  sourceRecords: string[];
+  isComputable: boolean;
+  reason?: string;
+}
+
+export interface StageRemovalEfficiency {
+  parameter: string;
+  influentValue: number;
+  effluentValue: number;
+  unit: string;
+  stageFrom: string;
+  stageTo: string;
+  removalEfficiencyPercent: number | null;
+  canCompare: boolean;
+  statusLabel: "COMPARABLE" | "Cannot Compare Yet";
+  failureReason?: string;
+}
+
+export interface DataCompletenessIndex {
+  requiredFields: string[];
+  availableFields: string[];
+  missingFields: string[];
+  completenessPercent: number;
+  reportingPeriod: string;
+  explanation: string;
+}
+
+export interface PollutantLoadSummary {
+  parameter: string;
+  monthlyMeanMgL: number;
+  dailyFlowM3Day: number;
+  loadKgDay: number | null;
+  periodLabel: string;
+  provenance: EvidenceProvenance;
+  isComputable: boolean;
+  reason?: string;
+}
+
+export interface GizEvidencePack {
+  facilityName: string;
+  facilityUnit: string;
+  doeStationId: string;
+  reportingPeriod: string;
+  generatedAt: string;
+  provenance: EvidenceProvenance;
+  parameters: {
+    parameter: string;
+    doeStandard: string;
+    monthlyMean: number | null;
+    stdDev: number | null;
+    sampleCount: number;
+    unit: string;
+    samplingLocation: string;
+    analyticalMethod: string;
+    complianceStatus: "COMPLIANT" | "EXCEEDANCE" | "DATA_GAP";
+    pollutantLoadKgDay: number | null;
+  }[];
+  energyBalance: {
+    totalElectricityKwh: number;
+    totalTreatedM3: number;
+    specificEnergyKwhM3: number | null;
+  };
+  completeness: DataCompletenessIndex;
+  openGapsCount: number;
+  correctiveActionsCount: number;
+  retestsCount: number;
+  doeSignoffStatus: "SIGNED_OFF" | "PENDING_VERIFICATION" | "BLOCKED";
+}
+
+export interface CopilotKnowledgeItem {
+  id: string;
+  source: string;
+  clause: string;
+  title: string;
+  content: string;
+  tags: string[];
+}
+

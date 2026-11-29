@@ -10,9 +10,11 @@ import {
   Radio,
   ChevronDown,
   Search,
+  Sparkles,
 } from "lucide-react";
 import { NotificationPanel } from "./notification-panel";
 import { UserProfileModal } from "./user-profile-modal";
+import { GroundedCopilotDrawer } from "@/components/copilot/grounded-copilot-drawer";
 import { useAppStore } from "@/lib/store/app-store";
 
 interface TopNavProps {
@@ -27,6 +29,7 @@ export function TopNav({ onMobileMenuOpen }: TopNavProps) {
   const [dateStr, setDateStr] = React.useState<string>("");
   const [isNotifOpen, setIsNotifOpen] = React.useState<boolean>(false);
   const [isProfileOpen, setIsProfileOpen] = React.useState<boolean>(false);
+  const [isCopilotOpen, setIsCopilotOpen] = React.useState<boolean>(false);
 
   // Hydration safety flag
   const isMounted = React.useSyncExternalStore(
@@ -188,6 +191,16 @@ export function TopNav({ onMobileMenuOpen }: TopNavProps) {
             />
           </div>
 
+          {/* Grounded Technical Copilot Button */}
+          <button
+            onClick={() => setIsCopilotOpen(true)}
+            className="flex h-9 items-center gap-1.5 rounded-xl border border-[#38AFA0] bg-[#EBF7F5] px-3 text-xs font-semibold text-[#174F49] hover:bg-[#B9DED3]/40 shadow-2xs transition-colors shrink-0"
+            title="Grounded Technical Copilot (ECR 2023 & SOP Citing)"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[#38AFA0]" />
+            <span className="hidden sm:inline">Grounded Copilot</span>
+          </button>
+
           {/* User Profile Area — Guaranteed Never to Wrap */}
           <button
             onClick={() => setIsProfileOpen(true)}
@@ -214,6 +227,12 @@ export function TopNav({ onMobileMenuOpen }: TopNavProps) {
       <UserProfileModal
         isOpen={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}
+      />
+
+      {/* Grounded Technical Copilot Assistant Drawer */}
+      <GroundedCopilotDrawer
+        isOpen={isCopilotOpen}
+        onClose={() => setIsCopilotOpen(false)}
       />
     </>
   );

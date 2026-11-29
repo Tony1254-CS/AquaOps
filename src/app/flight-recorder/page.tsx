@@ -17,12 +17,15 @@ import {
   ChevronRight,
   SkipBack,
   SkipForward,
+  Calendar,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/drawer";
 import { Pagination } from "@/components/ui/pagination";
 import { Input, Select } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { TelemetryTrendChart } from "@/components/dashboard/telemetry-trend-chart";
+import { HistoricalExplorer } from "@/components/flight-recorder/historical-explorer";
 import { useAppStore } from "@/lib/store/app-store";
 import { BlackboxEvent } from "@/types";
 import { cn } from "@/lib/utils";
@@ -37,6 +40,7 @@ export default function FlightRecorderPage() {
     addToast,
   } = useAppStore();
 
+  const [activeTab, setActiveTab] = React.useState<"scrubber" | "macro_historical">("scrubber");
   const [isPlaying, setIsPlaying] = React.useState(false);
   const [currentFrameIndex, setCurrentFrameIndex] = React.useState(6); // 11:00 surge peak
   const [playbackSpeed, setPlaybackSpeed] = React.useState<"1x" | "4x" | "16x">("1x");
@@ -190,7 +194,42 @@ export default function FlightRecorderPage() {
         </div>
       </div>
 
-      {/* Incident Synchronizer Banner */}
+      {/* Mode Navigation Tabs */}
+      <div className="flex items-center gap-1 border-b border-[#E1EAE6]">
+        <button
+          onClick={() => setActiveTab("scrubber")}
+          className={cn(
+            "px-4 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition-all flex items-center gap-2",
+            activeTab === "scrubber"
+              ? "border-[#174F49] text-[#174F49] bg-[#EBF7F5]/50 font-semibold"
+              : "border-transparent text-[#71847E] hover:text-[#263B38]"
+          )}
+        >
+          <Disc className="h-4 w-4 text-[#38AFA0]" />
+          24-Hour Blackbox Event Scrubber
+        </button>
+        <button
+          onClick={() => setActiveTab("macro_historical")}
+          className={cn(
+            "px-4 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition-all flex items-center gap-2",
+            activeTab === "macro_historical"
+              ? "border-[#174F49] text-[#174F49] bg-[#EBF7F5]/50 font-semibold"
+              : "border-transparent text-[#71847E] hover:text-[#263B38]"
+          )}
+        >
+          <Calendar className="h-4 w-4 text-[#38AFA0]" />
+          48-Month Macro Historical Explorer
+          <Badge variant="neutral" className="bg-[#174F49] text-white border-none text-[9px] px-1.5 py-0 font-mono">
+            2022–2025
+          </Badge>
+        </button>
+      </div>
+
+      {activeTab === "macro_historical" ? (
+        <HistoricalExplorer />
+      ) : (
+        <>
+          {/* Incident Synchronizer Banner */}
       <div className="rounded-xl border border-[#B9DED3] bg-[#EAF2EF] p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
         <div className="flex items-center gap-3">
           <div className="h-9 w-9 rounded-lg bg-[#FFFFFF] border border-[#B9DED3] flex items-center justify-center text-[#174F49] shrink-0 shadow-2xs">
@@ -764,6 +803,8 @@ export default function FlightRecorderPage() {
             </div>
           </div>
         </Drawer>
+      )}
+        </>
       )}
     </div>
   );

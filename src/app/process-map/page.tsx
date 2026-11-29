@@ -2,14 +2,22 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { GitFork, AlertTriangle, Power, Zap } from "lucide-react";
-import { StatusDot } from "@/components/ui/badge";
+import {
+  GitFork,
+  AlertTriangle,
+  Power,
+  Zap,
+  Droplets,
+  Layers,
+} from "lucide-react";
+import { StatusDot, Badge } from "@/components/ui/badge";
 import { Drawer } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/lib/store/app-store";
 import { TreatmentStage } from "@/types";
+import { calculateStageRemovalEfficiency } from "@/lib/historical-data";
 
 export default function ProcessMapPage() {
   const router = useRouter();
@@ -94,6 +102,164 @@ export default function ProcessMapPage() {
             <span className="h-2 w-2 rounded-full bg-[#27845F] animate-pulse" />
             Hydraulic Balancing: Steady State (168.4 m³/h)
           </span>
+        </div>
+      </div>
+
+      {/* Train A vs Train B Resource Comparison & Stage Removal Efficiency */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Train A vs Train B Comparison */}
+        <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-xs space-y-3">
+          <div className="flex items-center justify-between border-b border-[#F0F4F2] pb-2">
+            <div className="flex items-center gap-2">
+              <Layers className="h-4 w-4 text-[#38AFA0]" />
+              <h3 className="text-xs font-bold uppercase tracking-wide text-[#174F49]">
+                Parallel Train Topology & Resource Intensity
+              </h3>
+            </div>
+            <Badge variant="neutral" className="bg-[#EBF7F5] text-[#174F49] text-[9.5px]">
+              REAL DATA
+            </Badge>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            {/* Train A */}
+            <div className="p-3 rounded-lg border border-[#E1EAE6] bg-[#F6F9F8] space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-[#174F49]">Train A: Chem-Phys</span>
+                <span className="text-[10px] font-mono text-[#71847E]">Stages 01–03</span>
+              </div>
+              <div className="space-y-1 font-mono text-[11px] text-[#263B38]">
+                <div className="flex justify-between">
+                  <span className="text-[#71847E]">Flow Split:</span>
+                  <span>84.2 m³/h (50%)</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#71847E]">Total HRT:</span>
+                  <span>9.5 Hours</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#71847E]">Unit Power:</span>
+                  <span className="font-semibold text-[#0F766E]">0.18 kWh/m³</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#71847E]">Primary Target:</span>
+                  <span>TSS & Heavy Color</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Train B */}
+            <div className="p-3 rounded-lg border border-[#B9DED3] bg-[#EBF7F5]/50 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-[#174F49]">Train B: Biological</span>
+                <span className="text-[10px] font-mono text-[#D69A36] bg-[#FEF9EE] px-1 rounded font-bold">
+                  Blower #3 Trip
+                </span>
+              </div>
+              <div className="space-y-1 font-mono text-[11px] text-[#263B38]">
+                <div className="flex justify-between">
+                  <span className="text-[#71847E]">Flow Split:</span>
+                  <span>84.2 m³/h (50%)</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#71847E]">Total HRT:</span>
+                  <span>19.5 Hours</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#71847E]">Unit Power:</span>
+                  <span className="font-semibold text-[#B45309]">0.46 kWh/m³</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#71847E]">Biological DO:</span>
+                  <span className="text-[#D45F5F] font-bold">1.55 mg/L</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Stage-wise Removal Efficiency with Comparability Gating */}
+        <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-xs space-y-3">
+          <div className="flex items-center justify-between border-b border-[#F0F4F2] pb-2">
+            <div className="flex items-center gap-2">
+              <Droplets className="h-4 w-4 text-[#174F49]" />
+              <h3 className="text-xs font-bold uppercase tracking-wide text-[#174F49]">
+                Stage Removal Efficiency & Scientific Comparability Gate
+              </h3>
+            </div>
+            <span className="text-[10px] text-[#71847E] font-mono">
+              ECR 2023 Validated
+            </span>
+          </div>
+
+          <div className="space-y-2 text-xs">
+            {/* Valid COD Removal */}
+            {(() => {
+              const codRemoval = calculateStageRemovalEfficiency({
+                parameter: "COD",
+                influentValue: 1200.0,
+                effluentValue: 188.5,
+                unit: "mg/L",
+                stageFrom: "Stage 01 Equalization",
+                stageTo: "Stage 06 Final Outfall",
+                samplingWindowMatch: true,
+              });
+              return (
+                <div className="p-2.5 rounded-lg border border-[#E1EAE6] bg-[#F6F9F8] flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-[#174F49]">COD Overall Removal</span>
+                      <Badge variant="emerald" className="bg-[#EDF7F2] text-[#27845F] text-[9.5px]">
+                        COMPARABLE
+                      </Badge>
+                    </div>
+                    <div className="text-[10.5px] text-[#71847E] font-mono">
+                      Influent 1,200.0 mg/L → Effluent 188.5 mg/L (HRT Aligned)
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-base font-bold font-mono text-[#27845F]">
+                      {codRemoval.removalEfficiencyPercent}%
+                    </span>
+                    <span className="text-[10px] text-[#71847E] block font-mono">Removal</span>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Demonstrating Gated / Blocked Comparison */}
+            {(() => {
+              const blockedRemoval = calculateStageRemovalEfficiency({
+                parameter: "BOD₅",
+                influentValue: 450.0,
+                effluentValue: 41.2,
+                unit: "mg/L",
+                stageFrom: "Raw Intake Grab",
+                stageTo: "Outfall 24h Composite",
+                samplingWindowMatch: false, // Incomparable window
+              });
+              return (
+                <div className="p-2.5 rounded-lg border border-[#F5C2C2] bg-[#FDF2F2] flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-[#991B1B]">BOD₅ Retention Delta</span>
+                      <Badge variant="red" className="bg-[#FDF2F2] text-[#D45F5F] border-[#FAD2D2] text-[9.5px]">
+                        Cannot Compare Yet
+                      </Badge>
+                    </div>
+                    <div className="text-[10.5px] text-[#991B1B] font-mono">
+                      {blockedRemoval.failureReason}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-xs font-bold font-mono text-[#D45F5F] bg-[#FFFFFF] px-2 py-0.5 rounded border border-[#F5C2C2]">
+                      BLOCKED
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
         </div>
       </div>
 

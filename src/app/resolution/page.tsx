@@ -19,6 +19,7 @@ import {
   GitBranch,
   ShieldAlert,
   FileCheck,
+  FileText,
 } from "lucide-react";
 import {
   Table,
@@ -33,6 +34,7 @@ import { Modal } from "@/components/ui/modal";
 import { Drawer } from "@/components/ui/drawer";
 import { Pagination } from "@/components/ui/pagination";
 import { Input, Select } from "@/components/ui/input";
+import { GizEvidencePackModal } from "@/components/evidence/giz-evidence-pack-modal";
 import { useAppStore } from "@/lib/store/app-store";
 import { CapaAction, ScientificResolutionState, EvidenceProvenance } from "@/types";
 import { cn } from "@/lib/utils";
@@ -58,6 +60,7 @@ export default function ResolutionPage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = React.useState(false);
   const [isRetestModalOpen, setIsRetestModalOpen] = React.useState(false);
   const [isSignoffModalOpen, setIsSignoffModalOpen] = React.useState(false);
+  const [isEvidencePackOpen, setIsEvidencePackOpen] = React.useState(false);
   const [selectedCapa, setSelectedCapa] = React.useState<CapaAction | null>(null);
   const [inspectCapa, setInspectCapa] = React.useState<CapaAction | null>(null);
 
@@ -312,6 +315,16 @@ export default function ResolutionPage() {
         </div>
 
         <div className="flex items-center gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setIsEvidencePackOpen(true)}
+            className="border border-[#38AFA0] text-[#174F49] bg-[#EBF7F5] hover:bg-[#B9DED3]/30 text-xs h-8 font-semibold"
+          >
+            <FileText className="h-3.5 w-3.5 mr-1 text-[#38AFA0]" />
+            GIZ Evidence Pack
+          </Button>
+
           <Button
             variant="outline"
             size="sm"
@@ -1256,6 +1269,12 @@ export default function ResolutionPage() {
           </div>
         </Drawer>
       )}
+
+      {/* GIZ-Style Self-Monitoring Evidence Pack Modal */}
+      <GizEvidencePackModal
+        isOpen={isEvidencePackOpen}
+        onClose={() => setIsEvidencePackOpen(false)}
+      />
     </div>
   );
 }

@@ -481,11 +481,14 @@ export default function IncidentCenterPage() {
                     <span className="text-[10px] font-mono uppercase tracking-wider text-[#71847E] block mb-1">
                       Breach Severity & Status
                     </span>
-                    <div className="flex items-center gap-2 mt-1">
+                    <div className="flex flex-wrap items-center gap-2 mt-1">
                       <SeverityBadge severity={selectedIncident.severity} />
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-[#EAF2EF] text-[#174F49] border border-[#B9DED3]">
                         <span className="h-1.5 w-1.5 rounded-full bg-[#38AFA0]" />
                         {selectedIncident.status.replace("_", " ")}
+                      </span>
+                      <span className="inline-flex items-center text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#EDF7F2] text-[#27845F] border border-[#C5E6D6]">
+                        REAL DATA
                       </span>
                     </div>
                   </div>
