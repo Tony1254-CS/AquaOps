@@ -315,23 +315,24 @@ export default function DataStudioPage() {
       {/* TAB 1: Online Sensor Matrix */}
       {activeTab === "sensors" && (
         <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] overflow-x-auto shadow-xs">
-          <Table className="min-w-[850px]">
+          <Table className="min-w-[960px]">
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[100px]">Tag ID</TableHead>
-                <TableHead>Parameter & Transmitter</TableHead>
-                <TableHead>Location Unit</TableHead>
-                <TableHead>Current Readout</TableHead>
-                <TableHead>Target Bounds</TableHead>
-                <TableHead>Calibration Health</TableHead>
-                <TableHead>Signal Interface</TableHead>
-                <TableHead className="text-right">Last Calibrated</TableHead>
+                <TableHead className="w-[110px] whitespace-nowrap">Tag ID</TableHead>
+                <TableHead className="min-w-[200px]">Parameter & Transmitter</TableHead>
+                <TableHead className="min-w-[160px]">Location Unit</TableHead>
+                <TableHead className="w-[130px] whitespace-nowrap">Current Readout</TableHead>
+                <TableHead className="w-[120px] whitespace-nowrap">Target Bounds</TableHead>
+                <TableHead className="w-[140px] whitespace-nowrap">Calibration Health</TableHead>
+                <TableHead className="w-[150px] whitespace-nowrap">Signal Interface</TableHead>
+                <TableHead className="w-[120px] whitespace-nowrap">Last Calibrated</TableHead>
+                <TableHead className="text-right w-[110px] whitespace-nowrap">Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredSensors.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-8 text-xs text-[#71847E]">
+                  <TableCell colSpan={9} className="text-center py-8 text-xs text-[#71847E]">
                     No online transmitters found matching current filter.
                   </TableCell>
                 </TableRow>
@@ -342,22 +343,22 @@ export default function DataStudioPage() {
                     className="hover:bg-[#F6F9F8] cursor-pointer transition-colors"
                     onClick={() => setSelectedSensor(row)}
                   >
-                    <TableCell className="font-mono text-[#174F49] font-bold">
+                    <TableCell className="font-mono text-[#174F49] font-bold whitespace-nowrap">
                       {row.tag}
                     </TableCell>
-                    <TableCell className="font-medium text-[#263B38] max-w-[220px] truncate" title={row.parameter}>
+                    <TableCell className="font-semibold text-xs text-[#263B38] max-w-[220px] truncate" title={row.parameter}>
                       {row.parameter}
                     </TableCell>
                     <TableCell className="text-[#71847E] text-xs max-w-[180px] truncate" title={row.location}>
                       {row.location}
                     </TableCell>
-                    <TableCell className="font-mono text-xs font-bold text-[#263B38]">
+                    <TableCell className="font-mono text-xs font-bold text-[#263B38] whitespace-nowrap">
                       {row.currentValue}
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-[#71847E]">
+                    <TableCell className="font-mono text-xs text-[#71847E] whitespace-nowrap">
                       {row.targetStandard}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="whitespace-nowrap">
                       {row.driftStatus === "calibrated" ? (
                         <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-[#EDF7F2] text-[#27845F] border border-[#C5E6D6] font-medium">
                           <span className="h-1.5 w-1.5 rounded-full bg-[#27845F]" />
@@ -370,11 +371,23 @@ export default function DataStudioPage() {
                         </span>
                       )}
                     </TableCell>
-                    <TableCell className="font-mono text-[11px] text-[#71847E]">
+                    <TableCell className="font-mono text-[11px] text-[#71847E] whitespace-nowrap">
                       {row.signalType}
                     </TableCell>
-                    <TableCell className="text-right font-mono text-[11px] text-[#71847E]">
+                    <TableCell className="font-mono text-[11px] text-[#71847E] whitespace-nowrap">
                       {row.lastCalibration}
+                    </TableCell>
+                    <TableCell className="text-right whitespace-nowrap">
+                      <Button
+                        variant="outline"
+                        size="xs"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedSensor(row);
+                        }}
+                      >
+                        Inspect Probe
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))
@@ -397,24 +410,25 @@ export default function DataStudioPage() {
       {/* TAB 2: Wet-Chemistry Bench Logs */}
       {activeTab === "wet_lab" && (
         <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] overflow-x-auto shadow-xs">
-          <Table className="min-w-[960px]">
+          <Table className="min-w-[1050px]">
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[140px]">Test Timestamp</TableHead>
-                <TableHead className="w-[100px]">Sensor Tag</TableHead>
-                <TableHead>Chemical Parameter</TableHead>
-                <TableHead>Online Readout</TableHead>
-                <TableHead>Lab Bench Value</TableHead>
-                <TableHead>Drift Delta</TableHead>
-                <TableHead>Standard Reference Method</TableHead>
-                <TableHead>Analyst / Chemist</TableHead>
-                <TableHead className="text-right">Status</TableHead>
+                <TableHead className="w-[140px] whitespace-nowrap">Test Timestamp</TableHead>
+                <TableHead className="w-[110px] whitespace-nowrap">Sensor Tag</TableHead>
+                <TableHead className="min-w-[180px]">Chemical Parameter</TableHead>
+                <TableHead className="w-[120px] whitespace-nowrap">Online Readout</TableHead>
+                <TableHead className="w-[120px] whitespace-nowrap">Lab Bench Value</TableHead>
+                <TableHead className="w-[110px] whitespace-nowrap">Drift Delta</TableHead>
+                <TableHead className="min-w-[200px]">Standard Reference Method</TableHead>
+                <TableHead className="w-[140px] whitespace-nowrap">Analyst / Chemist</TableHead>
+                <TableHead className="w-[110px] whitespace-nowrap">Status</TableHead>
+                <TableHead className="text-right w-[110px] whitespace-nowrap">Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredLogs.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-8 text-xs text-[#71847E]">
+                  <TableCell colSpan={10} className="text-center py-8 text-xs text-[#71847E]">
                     No wet-lab verification records found.
                   </TableCell>
                 </TableRow>
@@ -425,22 +439,22 @@ export default function DataStudioPage() {
                     className="hover:bg-[#F6F9F8] cursor-pointer transition-colors"
                     onClick={() => setSelectedBenchLog(log)}
                   >
-                    <TableCell className="font-mono text-[11px] text-[#71847E]">
+                    <TableCell className="font-mono text-[11px] text-[#71847E] whitespace-nowrap">
                       {log.testDate}
                     </TableCell>
-                    <TableCell className="font-mono text-xs font-bold text-[#174F49]">
+                    <TableCell className="font-mono text-xs font-bold text-[#174F49] whitespace-nowrap">
                       {log.sensorTag}
                     </TableCell>
-                    <TableCell className="font-medium text-[#263B38] max-w-[180px] truncate" title={log.parameter}>
+                    <TableCell className="font-medium text-xs text-[#263B38] max-w-[180px] truncate" title={log.parameter}>
                       {log.parameter}
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-[#71847E]">
+                    <TableCell className="font-mono text-xs text-[#71847E] whitespace-nowrap">
                       {log.onlineValue} {log.unit}
                     </TableCell>
-                    <TableCell className="font-mono text-xs font-bold text-[#263B38]">
+                    <TableCell className="font-mono text-xs font-bold text-[#263B38] whitespace-nowrap">
                       {log.labValue} {log.unit}
                     </TableCell>
-                    <TableCell className="font-mono text-xs font-semibold">
+                    <TableCell className="font-mono text-xs font-semibold whitespace-nowrap">
                       <span className={log.driftDelta > 0 ? "text-[#D69A36]" : "text-[#27845F]"}>
                         {log.driftDelta > 0 ? `+${log.driftDelta}` : log.driftDelta} {log.unit}
                       </span>
@@ -448,13 +462,25 @@ export default function DataStudioPage() {
                     <TableCell className="text-[11px] text-[#71847E] max-w-[220px] truncate" title={log.method}>
                       {log.method}
                     </TableCell>
-                    <TableCell className="text-xs text-[#263B38] max-w-[160px] truncate" title={log.chemist}>
+                    <TableCell className="text-xs text-[#263B38] max-w-[160px] truncate whitespace-nowrap" title={log.chemist}>
                       {log.chemist}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="whitespace-nowrap">
                       <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[#27845F] bg-[#EDF7F2] border border-[#C5E6D6] px-2 py-0.5 rounded">
                         <CheckCircle2 className="h-3 w-3" /> Verified
                       </span>
+                    </TableCell>
+                    <TableCell className="text-right whitespace-nowrap">
+                      <Button
+                        variant="outline"
+                        size="xs"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedBenchLog(log);
+                        }}
+                      >
+                        Inspect Dossier
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))
