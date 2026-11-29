@@ -1,5 +1,5 @@
-import { CommandCenterView } from "@/components/dashboard/command-center-view";
+import { OverviewScreen } from "@/components/aquaops/prototype-screens";
 
-export default function CommandCenterPage() {
-  return <CommandCenterView />;
+export default function CommandCenterAlias() {
+  return <OverviewScreen />;
 }

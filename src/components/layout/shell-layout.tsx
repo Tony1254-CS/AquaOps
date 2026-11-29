@@ -1,65 +1,107 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  ArrowUpRight,
+  Beaker,
+  Check,
+  ChevronRight,
+  CircleHelp,
+  ClipboardCheck,
+  Droplets,
+  FlaskConical,
+  Layers3,
+  Menu,
+  Microscope,
+  Search,
+  Waves,
+  X,
+} from "lucide-react";
 import * as React from "react";
-import { Sidebar } from "./sidebar";
-import { TopNav } from "./top-nav";
-import { Breadcrumbs } from "./breadcrumbs";
+import { cn } from "@/lib/utils";
 import { AppProvider } from "@/lib/store/app-store";
-import { GlobalSearchModal } from "./global-search-modal";
-import { ToastContainer } from "@/components/ui/toast-container";
 
-interface ShellLayoutProps {
-  children: React.ReactNode;
+const steps = [
+  { href: "/", label: "Plant overview", icon: Layers3 },
+  { href: "/data-studio", label: "Evidence gate", icon: FlaskConical },
+  { href: "/investigation", label: "Investigation", icon: Microscope },
+  { href: "/resolution", label: "Retest & review", icon: ClipboardCheck },
+];
+
+function isCurrent(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" || pathname === "/command-center" : pathname.startsWith(href);
 }
 
-export function ShellLayout({ children }: ShellLayoutProps) {
-  const [isMobileOpen, setIsMobileOpen] = React.useState<boolean>(false);
-  const [isCollapsed, setIsCollapsed] = React.useState<boolean>(false);
+export function ShellLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [aboutOpen, setAboutOpen] = React.useState(false);
+  const active = Math.max(0, steps.findIndex((step) => isCurrent(pathname, step.href)));
 
   return (
     <AppProvider>
-      <div
-        className="flex h-screen w-screen overflow-hidden bg-[#F6F9F8] text-[#263B38]"
-        suppressHydrationWarning
-      >
-        {/* Sidebar */}
-        <Sidebar
-          isMobileOpen={isMobileOpen}
-          onMobileClose={() => setIsMobileOpen(false)}
-          isCollapsed={isCollapsed}
-          onToggleCollapse={() => setIsCollapsed(!isCollapsed)}
-        />
+    <div className="aqua-app min-h-screen">
+      <header className="app-topbar">
+        <Link href="/" className="brand-lockup" aria-label="AquaOps home">
+          <span className="brand-mark"><Waves size={19} strokeWidth={1.7} /></span>
+          <span className="brand-name">aqua<span>ops</span></span>
+          <span className="brand-divider" />
+          <span className="brand-context">ETP intelligence</span>
+        </Link>
 
-        {/* Main Content Area */}
-        <div className="flex flex-1 flex-col overflow-hidden">
-          {/* Top Navigation */}
-          <TopNav onMobileMenuOpen={() => setIsMobileOpen(true)} />
-
-          {/* Sub-header with Breadcrumbs & Telemetry Status */}
-          <div className="flex h-10 shrink-0 items-center justify-between border-b border-[#E1EAE6] bg-[#FFFFFF] px-4 sm:px-6 select-none whitespace-nowrap gap-4">
-            <Breadcrumbs />
-            <div className="hidden md:flex items-center gap-3 text-[11px] font-mono text-[#71847E] whitespace-nowrap shrink-0">
-              <span className="flex items-center gap-1.5 whitespace-nowrap">
-                <span className="h-2 w-2 rounded-full bg-[#27845F] shrink-0" />
-                DoE Station ID: GAZ-ETP-002
-              </span>
-              <span>•</span>
-              <span className="whitespace-nowrap">Sampling: Continuous Online</span>
-            </div>
-          </div>
-
-          {/* Scrollable Workspace */}
-          <main className="flex-1 overflow-y-auto overflow-x-hidden bg-[#F6F9F8] bg-environmental-pattern p-4 sm:p-6 lg:p-8">
-            <div className="mx-auto max-w-7xl space-y-6">
-              {children}
-            </div>
-          </main>
+        <div className="topbar-right">
+          <span className="prototype-chip"><span className="prototype-dot" /> Prototype workspace</span>
+          <button className="icon-button help-button" onClick={() => setAboutOpen((open) => !open)} aria-label="About this prototype" aria-expanded={aboutOpen} title="About this prototype">
+            <CircleHelp size={17} strokeWidth={1.7} />
+          </button>
+          <button className="icon-button mobile-menu-button" onClick={() => setMobileOpen((open) => !open)} aria-label={mobileOpen ? "Close navigation" : "Open navigation"}>
+            {mobileOpen ? <X size={19} /> : <Menu size={19} />}
+          </button>
         </div>
+        {aboutOpen && <div className="about-popover"><strong>About this prototype</strong><p>The public research, illustrative scenario and sample actions are kept distinct. This interface is not connected to a live factory or regulator.</p><button onClick={() => setAboutOpen(false)} aria-label="Close about panel"><X size={13} /></button></div>}
+      </header>
 
-        {/* Global Floating Modals & Feedback Container */}
-        <GlobalSearchModal />
-        <ToastContainer />
+      <aside className={cn("app-sidebar", mobileOpen && "sidebar-open")}>
+        <div className="sidebar-label">THE WORKFLOW</div>
+        <nav aria-label="Product workflow" className="workflow-nav">
+          {steps.map((step, index) => {
+            const Icon = step.icon;
+            const current = isCurrent(pathname, step.href);
+            const visited = index < active;
+            return (
+              <Link href={step.href} key={step.href} aria-current={current ? "page" : undefined} onClick={() => setMobileOpen(false)} className={cn("workflow-link", current && "workflow-link-active", visited && "workflow-link-visited")}>
+                <span className="workflow-icon">{visited ? <Check size={15} /> : <Icon size={16} strokeWidth={1.7} />}</span>
+                <span>{step.label}</span>
+                {current && <ChevronRight className="workflow-chevron" size={15} />}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="sidebar-bottom">
+          <div className="sidebar-bottom-icon"><Droplets size={16} /></div>
+          <p>Evidence before explanation.</p>
+          <span>A human-reviewed workspace for textile ETP investigations.</span>
+          <a href="https://aethermind.bracucc.org/" target="_blank" rel="noreferrer">AetherMind Round 1 <ArrowUpRight size={13} /></a>
+        </div>
+      </aside>
+
+      {mobileOpen && <button className="mobile-scrim" onClick={() => setMobileOpen(false)} aria-label="Close navigation" />}
+
+      <div className="app-main">
+        <div className="demo-ribbon">
+          <span className="demo-ribbon-mark"><Beaker size={13} /></span>
+          <span><strong>Demonstration data</strong> · Sample records and case actions are illustrative; no live plant is connected.</span>
+          <span className="demo-ribbon-right"><Search size={13} /> Source-labelled</span>
+        </div>
+        <main className="app-content">{children}</main>
+        <footer className="app-footer">
+          <span>AquaOps <i>·</i> Round 1 concept prototype</span>
+          <span>Investigation support <i>·</i> not a compliance certificate</span>
+        </footer>
       </div>
+    </div>
     </AppProvider>
   );
 }
