@@ -1,0 +1,505 @@
+{
+  "question_a_electricity": {
+    "Biological": {
+      "n": 48,
+      "specific_electricity_kwh_m3": {
+        "mean": 1.878,
+        "std": 0.068,
+        "median": 1.872,
+        "iqr": 0.087
+      },
+      "correlations": {
+        "effluent_cod": {
+          "spearman_rho": 0.454,
+          "spearman_p": 0.0012,
+          "pearson_r": 0.523,
+          "pearson_p": 0.0001
+        },
+        "effluent_bod": {
+          "spearman_rho": 0.304,
+          "spearman_p": 0.0358,
+          "pearson_r": 0.421,
+          "pearson_p": 0.0028
+        },
+        "effluent_tss": {
+          "spearman_rho": 0.116,
+          "spearman_p": 0.4319,
+          "pearson_r": 0.097,
+          "pearson_p": 0.512
+        }
+      }
+    },
+    "CAS": {
+      "n": 48,
+      "specific_electricity_kwh_m3": {
+        "mean": 2.109,
+        "std": 0.082,
+        "median": 2.102,
+        "iqr": 0.127
+      },
+      "correlations": {
+        "effluent_cod": {
+          "spearman_rho": 0.496,
+          "spearman_p": 0.0003,
+          "pearson_r": 0.578,
+          "pearson_p": 0.0
+        },
+        "effluent_bod": {
+          "spearman_rho": 0.505,
+          "spearman_p": 0.0003,
+          "pearson_r": 0.572,
+          "pearson_p": 0.0
+        },
+        "effluent_tss": {
+          "spearman_rho": 0.074,
+          "spearman_p": 0.6155,
+          "pearson_r": 0.121,
+          "pearson_p": 0.4144
+        }
+      }
+    },
+    "MBR-RO": {
+      "n": 48,
+      "specific_electricity_kwh_m3": {
+        "mean": 2.586,
+        "std": 0.081,
+        "median": 2.592,
+        "iqr": 0.115
+      },
+      "correlations": {
+        "effluent_cod": {
+          "spearman_rho": 0.154,
+          "spearman_p": 0.2974,
+          "pearson_r": 0.312,
+          "pearson_p": 0.031
+        },
+        "effluent_bod": {
+          "spearman_rho": 0.019,
+          "spearman_p": 0.8988,
+          "pearson_r": 0.089,
+          "pearson_p": 0.548
+        },
+        "effluent_tss": {
+          "spearman_rho": 0.187,
+          "spearman_p": 0.2032,
+          "pearson_r": 0.187,
+          "pearson_p": 0.204
+        }
+      }
+    }
+  },
+  "question_b_svi_tss": {
+    "Biological": {
+      "n": 48,
+      "svi_stats": {
+        "mean": 130.65,
+        "std": 34.38,
+        "min": 70.89,
+        "median": 134.16,
+        "max": 182.14,
+        "high_svi_months_count": 19
+      },
+      "effluent_tss_stats": {
+        "mean": 30.88,
+        "std": 4.97,
+        "min": 23.0,
+        "median": 32.5,
+        "max": 37.0
+      },
+      "correlation_svi_vs_tss": {
+        "spearman_rho": -0.123,
+        "spearman_p": 0.4065,
+        "pearson_r": -0.092,
+        "pearson_p": 0.5355
+      },
+      "tss_mean_when_svi_high": 29.79,
+      "tss_mean_when_svi_normal": 31.59
+    },
+    "CAS": {
+      "n": 48,
+      "svi_stats": {
+        "mean": 242.7,
+        "std": 42.98,
+        "min": 157.21,
+        "median": 249.24,
+        "max": 313.72,
+        "high_svi_months_count": 48
+      },
+      "effluent_tss_stats": {
+        "mean": 47.85,
+        "std": 7.17,
+        "min": 36.0,
+        "median": 47.0,
+        "max": 62.0
+      },
+      "correlation_svi_vs_tss": {
+        "spearman_rho": -0.003,
+        "spearman_p": 0.9827,
+        "pearson_r": 0.013,
+        "pearson_p": 0.9306
+      },
+      "tss_mean_when_svi_high": 47.85,
+      "tss_mean_when_svi_normal": NaN
+    },
+    "MBR-RO": {
+      "n": 48,
+      "svi_stats": {
+        "mean": 120.31,
+        "std": 31.89,
+        "min": 66.17,
+        "median": 127.69,
+        "max": 169.27,
+        "high_svi_months_count": 10
+      },
+      "effluent_tss_stats": {
+        "mean": 2.94,
+        "std": 0.48,
+        "min": 2.0,
+        "median": 3.0,
+        "max": 4.0
+      },
+      "correlation_svi_vs_tss": {
+        "spearman_rho": 0.182,
+        "spearman_p": 0.2158,
+        "pearson_r": 0.168,
+        "pearson_p": 0.2533
+      },
+      "tss_mean_when_svi_high": 3.1,
+      "tss_mean_when_svi_normal": 2.89
+    }
+  },
+  "question_c_eid_closure": {
+    "Biological": {
+      "eid_months_n": 9,
+      "noneid_months_n": 39,
+      "inflow_m3_month": {
+        "eid_mean": 26285.0,
+        "eid_median": 26072.0,
+        "eid_std": 3730.31,
+        "noneid_mean": 30486.15,
+        "noneid_median": 29983.0,
+        "noneid_std": 2738.89,
+        "percent_difference": -13.78,
+        "mann_whitney_u": 46.0,
+        "mann_whitney_p": 0.0007,
+        "welch_t_p": 0.0096,
+        "statistically_significant_05": true
+      },
+      "electricity_kwh_whole_plant": {
+        "eid_mean": 50627.89,
+        "eid_median": 49673.0,
+        "eid_std": 5104.32,
+        "noneid_mean": 56807.87,
+        "noneid_median": 57032.0,
+        "noneid_std": 4920.08,
+        "percent_difference": -10.88,
+        "mann_whitney_u": 59.0,
+        "mann_whitney_p": 0.0022,
+        "welch_t_p": 0.0066,
+        "statistically_significant_05": true
+      },
+      "specific_electricity_kwh_m3": {
+        "eid_mean": 1.93,
+        "eid_median": 1.99,
+        "eid_std": 0.08,
+        "noneid_mean": 1.86,
+        "noneid_median": 1.86,
+        "noneid_std": 0.06,
+        "percent_difference": 3.77,
+        "mann_whitney_u": 272.0,
+        "mann_whitney_p": 0.0112,
+        "welch_t_p": 0.0339,
+        "statistically_significant_05": true
+      },
+      "effluent_cod_mg_l": {
+        "eid_mean": 108.22,
+        "eid_median": 109.0,
+        "eid_std": 9.19,
+        "noneid_mean": 107.26,
+        "noneid_median": 106.0,
+        "noneid_std": 9.83,
+        "percent_difference": 0.9,
+        "mann_whitney_u": 200.5,
+        "mann_whitney_p": 0.5168,
+        "welch_t_p": 0.7837,
+        "statistically_significant_05": false
+      },
+      "basin_do_mg_l": {
+        "eid_mean": 2.16,
+        "eid_median": 1.98,
+        "eid_std": 0.57,
+        "noneid_mean": 2.86,
+        "noneid_median": 2.94,
+        "noneid_std": 0.85,
+        "percent_difference": -24.62,
+        "mann_whitney_u": 89.5,
+        "mann_whitney_p": 0.0239,
+        "welch_t_p": 0.0076,
+        "statistically_significant_05": true
+      }
+    },
+    "CAS": {
+      "eid_months_n": 9,
+      "noneid_months_n": 39,
+      "inflow_m3_month": {
+        "eid_mean": 28457.56,
+        "eid_median": 28189.0,
+        "eid_std": 3570.99,
+        "noneid_mean": 33073.28,
+        "noneid_median": 32716.0,
+        "noneid_std": 2814.13,
+        "percent_difference": -13.96,
+        "mann_whitney_u": 48.0,
+        "mann_whitney_p": 0.0008,
+        "welch_t_p": 0.0043,
+        "statistically_significant_05": true
+      },
+      "electricity_kwh_whole_plant": {
+        "eid_mean": 61931.67,
+        "eid_median": 61208.0,
+        "eid_std": 6340.53,
+        "noneid_mean": 69178.36,
+        "noneid_median": 68025.0,
+        "noneid_std": 6031.59,
+        "percent_difference": -10.48,
+        "mann_whitney_u": 58.0,
+        "mann_whitney_p": 0.002,
+        "welch_t_p": 0.0092,
+        "statistically_significant_05": true
+      },
+      "specific_electricity_kwh_m3": {
+        "eid_mean": 2.18,
+        "eid_median": 2.22,
+        "eid_std": 0.06,
+        "noneid_mean": 2.09,
+        "noneid_median": 2.08,
+        "noneid_std": 0.08,
+        "percent_difference": 4.23,
+        "mann_whitney_u": 283.0,
+        "mann_whitney_p": 0.0047,
+        "welch_t_p": 0.0024,
+        "statistically_significant_05": true
+      },
+      "effluent_cod_mg_l": {
+        "eid_mean": 165.0,
+        "eid_median": 165.0,
+        "eid_std": 12.2,
+        "noneid_mean": 153.51,
+        "noneid_median": 151.0,
+        "noneid_std": 11.34,
+        "percent_difference": 7.48,
+        "mann_whitney_u": 274.0,
+        "mann_whitney_p": 0.0096,
+        "welch_t_p": 0.0249,
+        "statistically_significant_05": true
+      },
+      "basin_do_mg_l": {
+        "eid_mean": 0.92,
+        "eid_median": 1.03,
+        "eid_std": 0.33,
+        "noneid_mean": 1.32,
+        "noneid_median": 1.38,
+        "noneid_std": 0.47,
+        "percent_difference": -30.52,
+        "mann_whitney_u": 86.5,
+        "mann_whitney_p": 0.0194,
+        "welch_t_p": 0.0079,
+        "statistically_significant_05": true
+      }
+    },
+    "MBR-RO": {
+      "eid_months_n": 9,
+      "noneid_months_n": 39,
+      "inflow_m3_month": {
+        "eid_mean": 37294.78,
+        "eid_median": 36304.0,
+        "eid_std": 4848.5,
+        "noneid_mean": 42926.18,
+        "noneid_median": 42780.0,
+        "noneid_std": 3781.39,
+        "percent_difference": -13.12,
+        "mann_whitney_u": 53.0,
+        "mann_whitney_p": 0.0013,
+        "welch_t_p": 0.0082,
+        "statistically_significant_05": true
+      },
+      "electricity_kwh_whole_plant": {
+        "eid_mean": 98419.22,
+        "eid_median": 95668.0,
+        "eid_std": 10389.76,
+        "noneid_mean": 110399.05,
+        "noneid_median": 108989.0,
+        "noneid_std": 9977.79,
+        "percent_difference": -10.85,
+        "mann_whitney_u": 63.0,
+        "mann_whitney_p": 0.0031,
+        "welch_t_p": 0.0088,
+        "statistically_significant_05": true
+      },
+      "specific_electricity_kwh_m3": {
+        "eid_mean": 2.65,
+        "eid_median": 2.66,
+        "eid_std": 0.07,
+        "noneid_mean": 2.57,
+        "noneid_median": 2.58,
+        "noneid_std": 0.08,
+        "percent_difference": 2.85,
+        "mann_whitney_u": 270.0,
+        "mann_whitney_p": 0.013,
+        "welch_t_p": 0.0194,
+        "statistically_significant_05": true
+      },
+      "effluent_cod_mg_l": {
+        "eid_mean": 59.22,
+        "eid_median": 59.0,
+        "eid_std": 8.97,
+        "noneid_mean": 56.46,
+        "noneid_median": 56.0,
+        "noneid_std": 7.0,
+        "percent_difference": 4.89,
+        "mann_whitney_u": 209.0,
+        "mann_whitney_p": 0.3827,
+        "welch_t_p": 0.4068,
+        "statistically_significant_05": false
+      },
+      "basin_do_mg_l": {
+        "eid_mean": 3.52,
+        "eid_median": 3.26,
+        "eid_std": 0.5,
+        "noneid_mean": 4.11,
+        "noneid_median": 4.16,
+        "noneid_std": 0.71,
+        "percent_difference": -14.46,
+        "mann_whitney_u": 80.5,
+        "mann_whitney_p": 0.0125,
+        "welch_t_p": 0.0095,
+        "statistically_significant_05": true
+      }
+    }
+  },
+  "question_d_cod_bod": {
+    "Biological": {
+      "n": 48,
+      "cod_summary": {
+        "influent_mean": 771.96,
+        "influent_median": 765.5,
+        "influent_std": 30.23,
+        "effluent_mean": 107.44,
+        "effluent_median": 106.5,
+        "effluent_std": 9.62,
+        "removal_efficiency_mean_pct": 86.09,
+        "removal_efficiency_median_pct": 86.11
+      },
+      "bod_summary": {
+        "influent_mean": 295.27,
+        "influent_median": 297.0,
+        "influent_std": 13.68,
+        "effluent_mean": 18.65,
+        "effluent_median": 18.0,
+        "effluent_std": 2.27,
+        "removal_efficiency_mean_pct": 93.69,
+        "removal_efficiency_median_pct": 93.77
+      },
+      "temperature_covariation_spearman": {
+        "mlt_vs_basin_do": {
+          "rho": -0.977,
+          "p": 0.0
+        },
+        "mlt_vs_basin_svi": {
+          "rho": 0.993,
+          "p": 0.0
+        },
+        "mlt_vs_effluent_cod": {
+          "rho": 0.272,
+          "p": 0.0614
+        },
+        "mlt_vs_effluent_bod": {
+          "rho": 0.13,
+          "p": 0.38
+        }
+      }
+    },
+    "CAS": {
+      "n": 48,
+      "cod_summary": {
+        "influent_mean": 834.04,
+        "influent_median": 830.5,
+        "influent_std": 34.06,
+        "effluent_mean": 155.67,
+        "effluent_median": 155.0,
+        "effluent_std": 12.24,
+        "removal_efficiency_mean_pct": 81.34,
+        "removal_efficiency_median_pct": 81.28
+      },
+      "bod_summary": {
+        "influent_mean": 319.56,
+        "influent_median": 321.5,
+        "influent_std": 14.21,
+        "effluent_mean": 25.29,
+        "effluent_median": 25.0,
+        "effluent_std": 2.78,
+        "removal_efficiency_mean_pct": 92.09,
+        "removal_efficiency_median_pct": 92.11
+      },
+      "temperature_covariation_spearman": {
+        "mlt_vs_basin_do": {
+          "rho": -0.907,
+          "p": 0.0
+        },
+        "mlt_vs_basin_svi": {
+          "rho": 0.964,
+          "p": 0.0
+        },
+        "mlt_vs_effluent_cod": {
+          "rho": 0.505,
+          "p": 0.0003
+        },
+        "mlt_vs_effluent_bod": {
+          "rho": 0.457,
+          "p": 0.0011
+        }
+      }
+    },
+    "MBR-RO": {
+      "n": 48,
+      "cod_summary": {
+        "influent_mean": 745.77,
+        "influent_median": 747.0,
+        "influent_std": 28.36,
+        "effluent_mean": 56.98,
+        "effluent_median": 56.5,
+        "effluent_std": 7.38,
+        "removal_efficiency_mean_pct": 92.36,
+        "removal_efficiency_median_pct": 92.33
+      },
+      "bod_summary": {
+        "influent_mean": 279.23,
+        "influent_median": 278.0,
+        "influent_std": 10.31,
+        "effluent_mean": 9.04,
+        "effluent_median": 9.0,
+        "effluent_std": 1.52,
+        "removal_efficiency_mean_pct": 96.76,
+        "removal_efficiency_median_pct": 96.75
+      },
+      "temperature_covariation_spearman": {
+        "mlt_vs_basin_do": {
+          "rho": -0.985,
+          "p": 0.0
+        },
+        "mlt_vs_basin_svi": {
+          "rho": 0.991,
+          "p": 0.0
+        },
+        "mlt_vs_effluent_cod": {
+          "rho": -0.088,
+          "p": 0.55
+        },
+        "mlt_vs_effluent_bod": {
+          "rho": 0.033,
+          "p": 0.8248
+        }
+      }
+    }
+  }
+}

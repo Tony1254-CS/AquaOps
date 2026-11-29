@@ -23,6 +23,7 @@ import {
   EvidenceProvenance,
   ScientificResolutionState,
   ComparabilityCheckResult,
+  PlantKey,
 } from "@/types";
 import {
   MOCK_PLANT,
@@ -55,12 +56,16 @@ interface AppContextType {
   capaActions: CapaAction[];
   toasts: ToastMessage[];
   selectedIncidentId: string | null;
+  selectedPlantId: PlantKey;
+  selectedFindingId: string | null;
   activeTrain: "All" | "Train A" | "Train B";
   isGlobalSearchOpen: boolean;
 
   // Actions
   setIsGlobalSearchOpen: (open: boolean) => void;
   setSelectedIncidentId: (id: string | null) => void;
+  setSelectedPlantId: (plantId: PlantKey) => void;
+  setSelectedFindingId: (findingId: string | null) => void;
   setActiveTrain: (train: "All" | "Train A" | "Train B") => void;
   addToast: (toast: Omit<ToastMessage, "id">) => void;
   removeToast: (id: string) => void;
@@ -156,6 +161,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   
   const [toasts, setToasts] = React.useState<ToastMessage[]>([]);
   const [selectedIncidentId, setSelectedIncidentId] = React.useState<string | null>(null);
+  const [selectedPlantId, setSelectedPlantId] = React.useState<PlantKey>("Biological");
+  const [selectedFindingId, setSelectedFindingId] = React.useState<string | null>("finding-do-temp-collapse");
   const [activeTrain, setActiveTrain] = React.useState<"All" | "Train A" | "Train B">("All");
   const [isGlobalSearchOpen, setIsGlobalSearchOpen] = React.useState<boolean>(false);
 
@@ -200,6 +207,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
         const storedCapa = loadStorage("capaActions", null);
         if (storedCapa) setCapaActions(storedCapa);
+
+        const storedPlantId = loadStorage("selectedPlantId", null);
+        if (storedPlantId && (storedPlantId === "Biological" || storedPlantId === "CAS" || storedPlantId === "MBR-RO")) {
+          setSelectedPlantId(storedPlantId);
+        }
+
+        const storedFindingId = loadStorage("selectedFindingId", null);
+        if (storedFindingId) setSelectedFindingId(storedFindingId);
       } catch {
         // Fallback to defaults
       } finally {
@@ -211,6 +226,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Synchronize state changes to localStorage only AFTER hydration has occurred
+  React.useEffect(() => { if (hasHydratedRef.current) saveStorage("selectedPlantId", selectedPlantId); }, [selectedPlantId]);
+  React.useEffect(() => { if (hasHydratedRef.current) saveStorage("selectedFindingId", selectedFindingId); }, [selectedFindingId]);
   React.useEffect(() => { if (hasHydratedRef.current) saveStorage("plant", plant); }, [plant]);
   React.useEffect(() => { if (hasHydratedRef.current) saveStorage("kpis", kpis); }, [kpis]);
   React.useEffect(() => { if (hasHydratedRef.current) saveStorage("stages", stages); }, [stages]);
@@ -1172,10 +1189,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     capaActions,
     toasts,
     selectedIncidentId,
+    selectedPlantId,
+    selectedFindingId,
     activeTrain,
     isGlobalSearchOpen,
     setIsGlobalSearchOpen,
     setSelectedIncidentId,
+    setSelectedPlantId,
+    setSelectedFindingId,
     setActiveTrain,
     addToast,
     removeToast,
@@ -1217,6 +1238,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     capaActions,
     toasts,
     selectedIncidentId,
+    selectedPlantId,
+    selectedFindingId,
     activeTrain,
     isGlobalSearchOpen,
     addToast,

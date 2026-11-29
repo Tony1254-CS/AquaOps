@@ -99,6 +99,16 @@ export default function InvestigationPage() {
   // Active focused incident
   const focusedIncident = incidents.find((i) => i.id === selectedIncidentId) || incidents[0];
 
+  React.useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const inc = params.get("incidentId");
+      if (inc && incidents.some((i) => i.id === inc)) {
+        setSelectedIncidentId(inc);
+      }
+    }
+  }, [incidents, setSelectedIncidentId]);
+
   // Hypotheses matching current incident & filters
   const incidentHypotheses = hypotheses.filter((h) => {
     const matchesIncident = !h.incidentId || h.incidentId === focusedIncident?.id;
@@ -220,6 +230,12 @@ export default function InvestigationPage() {
       owner: dispatchOwner,
       priority: dispatchPriority,
       deadline: dispatchDeadline,
+    });
+
+    addToast({
+      title: "Work Order Dispatched to Screen 04",
+      description: "Locked into Retest Ledger with linked evidence requirement. Navigate to Retest Ledger to complete action and validate retest.",
+      type: "success",
     });
 
     setIsDispatchModalOpen(false);

@@ -347,7 +347,42 @@ export interface ToastMessage {
   timestamp?: number;
 }
 
-// 48-Month Historical Explorer & Resource Analytics (Prompt 03)
+// 48-Month Historical Explorer & Resource Analytics (Prompt 03 & Phase 02)
+export type PlantKey = "Biological" | "CAS" | "MBR-RO";
+
+export interface PlantMetadata {
+  id: PlantKey;
+  name: string;
+  shortName: string;
+  technology: string;
+  location: string;
+  designCapacityM3Day: number;
+  reportingPeriod: string;
+  totalRecords: number;
+  provenance: EvidenceProvenance;
+  description: string;
+  effluentComplianceRate: number;
+  meanSpecificEnergy: number;
+}
+
+export interface VerifiedCandidateFinding {
+  id: string;
+  findingCode: string;
+  title: string;
+  plantId: PlantKey;
+  period: string;
+  observedValues: string;
+  formula: string;
+  sampleCount: number;
+  sourceReference: string;
+  limitations: string;
+  investigationQuestion: string;
+  targetMetric: string;
+  badge: string;
+  correlationStatistic?: string;
+  significanceP?: string;
+}
+
 export interface HistoricalClosureMarker {
   type: "EID_UL_FITR" | "EID_UL_ADHA" | "SCHEDULED_MAINTENANCE";
   label: string;
@@ -362,6 +397,7 @@ export interface HistoricalMonthRecord {
   monthLabel: string; // "Jan 2022"
   year: number;
   monthIndex: number;
+  plantId?: PlantKey;
   cod: number | null;
   bod5: number | null;
   tds: number | null;
@@ -378,6 +414,13 @@ export interface HistoricalMonthRecord {
   missingReason?: string;
   closureMarker?: HistoricalClosureMarker;
   provenance: EvidenceProvenance;
+  influentCod?: number | null;
+  influentBod?: number | null;
+  influentTds?: number | null;
+  influentPh?: number | null;
+  basinPh?: number | null;
+  mltC?: number | null;
+  effluentColour?: number | null;
 }
 
 export interface SpecificEnergyCalculation {

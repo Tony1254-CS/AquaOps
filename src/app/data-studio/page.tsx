@@ -41,7 +41,16 @@ export default function DataStudioPage() {
     addToast,
   } = useAppStore();
 
-  const [activeTab, setActiveTab] = React.useState<"sensors" | "wet_lab" | "datasets" | "evidence_gate">("sensors");
+  const [activeTab, setActiveTab] = React.useState<"sensors" | "wet_lab" | "datasets" | "evidence_gate">(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get("tab");
+      if (tab === "evidence_gate" || tab === "sensors" || tab === "wet_lab" || tab === "datasets") {
+        return tab;
+      }
+    }
+    return "sensors";
+  });
   const [searchQuery, setSearchQuery] = React.useState("");
   const [stageFilter, setStageFilter] = React.useState("all");
 

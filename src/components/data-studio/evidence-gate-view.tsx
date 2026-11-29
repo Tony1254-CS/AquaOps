@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   ShieldAlert,
   ShieldCheck,
@@ -9,6 +10,7 @@ import {
   Scale,
   FlaskConical,
   Activity,
+  ArrowRight,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { evaluateComparison } from "@/lib/evidence/comparability";
@@ -22,11 +24,20 @@ import {
   SamplingPointId,
   SampleType,
   ParameterCode,
+  MeasurementMethodId,
 } from "@/lib/evidence/types";
 import { cn } from "@/lib/utils";
 
+type GateScenario =
+  | "valid_drift"
+  | "summer_do"
+  | "period_mismatch"
+  | "uncompensated_tds"
+  | "frozen_sensor"
+  | "flow_overload";
+
 export function EvidenceGateView() {
-  const [scenario, setScenario] = React.useState<"valid_drift" | "period_mismatch" | "frozen_sensor" | "flow_overload">("period_mismatch");
+  const [scenario, setScenario] = React.useState<GateScenario>("period_mismatch");
 
   // Dynamic parameters
   const [paramCode, setParamCode] = React.useState<ParameterCode>("COD");
@@ -35,11 +46,15 @@ export function EvidenceGateView() {
   const [samplingPointB, setSamplingPointB] = React.useState<SamplingPointId>("FINAL_OUTFALL");
   const [sampleTypeA, setSampleTypeA] = React.useState<SampleType>("GRAB");
   const [sampleTypeB, setSampleTypeB] = React.useState<SampleType>("COMPOSITE_24H");
+  const [methodA, setMethodA] = React.useState<MeasurementMethodId>("ONLINE_UV_VIS_COD");
+  const [methodB, setMethodB] = React.useState<MeasurementMethodId>("LAB_SM5220D_COD");
+  const [valA, setValA] = React.useState<number>(1200.0);
+  const [valB, setValB] = React.useState<number>(185.0);
   const [consecutiveValues, setConsecutiveValues] = React.useState<string>("1200.0, 1180.0, 1220.0");
   const [provenanceTag, setProvenanceTag] = React.useState<"REAL DATA" | "ILLUSTRATIVE DATA" | "SYNTHETIC EVENT DATA" | "SIMULATED EXTRACTION">("REAL DATA");
 
   // Load Preset Scenarios
-  const handleSelectScenario = (scen: "valid_drift" | "period_mismatch" | "frozen_sensor" | "flow_overload") => {
+  const handleSelectScenario = (scen: GateScenario) => {
     setScenario(scen);
     if (scen === "valid_drift") {
       setParamCode("COD");
@@ -48,7 +63,37 @@ export function EvidenceGateView() {
       setSamplingPointB("FINAL_OUTFALL");
       setSampleTypeA("COMPOSITE_24H");
       setSampleTypeB("COMPOSITE_24H");
+      setMethodA("ONLINE_UV_VIS_COD");
+      setMethodB("LAB_SM5220D_COD");
+      setValA(188.5);
+      setValB(185.0);
       setConsecutiveValues("188.5, 182.1, 184.0");
+      setProvenanceTag("REAL DATA");
+    } else if (scen === "summer_do") {
+      setParamCode("DO");
+      setHoursLag(0.25); // 15 minutes lag
+      setSamplingPointA("AERATION_BASIN");
+      setSamplingPointB("AERATION_BASIN");
+      setSampleTypeA("GRAB");
+      setSampleTypeB("GRAB");
+      setMethodA("ONLINE_OPTICAL_DO");
+      setMethodB("LAB_WINKLER_DO");
+      setValA(1.18);
+      setValB(1.25);
+      setConsecutiveValues("1.18, 1.20, 1.16, 1.19");
+      setProvenanceTag("REAL DATA");
+    } else if (scen === "uncompensated_tds") {
+      setParamCode("TDS");
+      setHoursLag(1.0);
+      setSamplingPointA("FINAL_OUTFALL");
+      setSamplingPointB("FINAL_OUTFALL");
+      setSampleTypeA("COMPOSITE_24H");
+      setSampleTypeB("COMPOSITE_24H");
+      setMethodA("ONLINE_IR_TSS");
+      setMethodB("LAB_SM2540D_TSS");
+      setValA(2210.0);
+      setValB(1740.0);
+      setConsecutiveValues("2190.0, 2210.0, 2205.0");
       setProvenanceTag("REAL DATA");
     } else if (scen === "period_mismatch") {
       setParamCode("COD");
@@ -57,6 +102,10 @@ export function EvidenceGateView() {
       setSamplingPointB("FINAL_OUTFALL");
       setSampleTypeA("GRAB");
       setSampleTypeB("COMPOSITE_24H");
+      setMethodA("ONLINE_UV_VIS_COD");
+      setMethodB("LAB_SM5220D_COD");
+      setValA(1200.0);
+      setValB(185.0);
       setConsecutiveValues("1200.0, 1180.0, 1220.0");
       setProvenanceTag("REAL DATA");
     } else if (scen === "frozen_sensor") {
@@ -66,6 +115,10 @@ export function EvidenceGateView() {
       setSamplingPointB("FINAL_OUTFALL");
       setSampleTypeA("COMPOSITE_24H");
       setSampleTypeB("COMPOSITE_24H");
+      setMethodA("ONLINE_UV_VIS_COD");
+      setMethodB("LAB_SM5220D_COD");
+      setValA(188.5);
+      setValB(188.5);
       setConsecutiveValues("188.5, 188.5, 188.5"); // Frozen identical values
       setProvenanceTag("SYNTHETIC EVENT DATA");
     } else if (scen === "flow_overload") {
@@ -73,22 +126,29 @@ export function EvidenceGateView() {
       setHoursLag(1.0);
       setSamplingPointA("EQ_INLET");
       setSamplingPointB("FINAL_OUTFALL");
+      setSampleTypeA("GRAB");
+      setSampleTypeB("COMPOSITE_24H");
+      setMethodA("ONLINE_UV_VIS_COD");
+      setMethodB("LAB_SM5220D_COD");
+      setValA(1250.0);
+      setValB(190.0);
       setConsecutiveValues("245.0, 252.0, 248.0"); // Exceeds nominal 208 m3/h
       setProvenanceTag("ILLUSTRATIVE DATA");
     }
   };
 
   // Run Comparability Check
+  const currentUnit = paramCode === "PH" ? "pH" : paramCode === "COLOR" ? "Pt-Co" : "mg/L";
   const obsA: MeasurementRecord = {
     id: "obs-a",
     role: "ONLINE_SENSOR",
     parameter: paramCode,
-    unit: "mg/L",
-    value: samplingPointA === "EQ_INLET" ? 1200.0 : 188.5,
+    unit: currentUnit,
+    value: valA,
     samplingPoint: samplingPointA,
-    streamRole: samplingPointA === "EQ_INLET" ? "INFLUENT" : "EFFLUENT",
+    streamRole: samplingPointA === "EQ_INLET" ? "INFLUENT" : samplingPointA === "AERATION_BASIN" ? "INTERMEDIATE" : "EFFLUENT",
     sampleType: sampleTypeA,
-    method: "ONLINE_UV_VIS_COD",
+    method: methodA,
     collectedAt: "2026-11-29T10:00:00Z",
     analystId: null,
     labAccreditation: null,
@@ -101,12 +161,12 @@ export function EvidenceGateView() {
     id: "obs-b",
     role: "LAB_BENCH",
     parameter: paramCode,
-    unit: "mg/L",
-    value: 185.0,
+    unit: currentUnit,
+    value: valB,
     samplingPoint: samplingPointB,
-    streamRole: samplingPointB === "EQ_INLET" ? "INFLUENT" : "EFFLUENT",
+    streamRole: samplingPointB === "EQ_INLET" ? "INFLUENT" : samplingPointB === "AERATION_BASIN" ? "INTERMEDIATE" : "EFFLUENT",
     sampleType: sampleTypeB,
-    method: "LAB_SM5220D_COD",
+    method: methodB,
     collectedAt: new Date(new Date("2026-11-29T10:00:00Z").getTime() + hoursLag * 3600000).toISOString(),
     analystId: "TECH-014",
     labAccreditation: "ISO/IEC 17025",
@@ -177,36 +237,50 @@ export function EvidenceGateView() {
         </div>
       </div>
 
-      {/* Preset Demonstration Scenarios */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* Preset Demonstration Scenarios (Including Phase 01 Findings) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {[
           {
+            id: "valid_drift",
+            title: "1. Valid Compliance Retest",
+            desc: "Online UV-Vis vs bench titration at outfall within 30 min window.",
+            expected: "COMPARABLE (-3.5 mg/L)",
+            variant: "emerald",
+          },
+          {
+            id: "summer_do",
+            title: "2. Finding 01: Summer DO Baseline",
+            desc: "Basin 02 optical DO vs bench Winkler titration at 36.2°C mixed liquor.",
+            expected: "COMPARABLE (-0.07 mg/L)",
+            variant: "emerald",
+          },
+          {
+            id: "uncompensated_tds",
+            title: "3. Finding 04: Uncompensated TDS",
+            desc: "Submerged TDS probe thermal drift (r > 0.997). Method unapproved.",
+            expected: "BLOCKED (R5 Method)",
+            variant: "red",
+          },
+          {
             id: "period_mismatch",
-            title: "1. Reporting Period Mismatch",
+            title: "4. Reporting Window Mismatch",
             desc: "Raw intake grab vs outfall composite outside HRT window (26.5h lag).",
             expected: "Cannot Compare Yet",
             variant: "red",
           },
           {
             id: "frozen_sensor",
-            title: "2. Plausibility Failure (P1)",
+            title: "5. Plausibility Failure (P1)",
             desc: "Repeated identical readouts (188.5, 188.5, 188.5). Frozen probe.",
             expected: "Frozen Sensor Alarm",
             variant: "amber",
           },
           {
             id: "flow_overload",
-            title: "3. Capacity Breach (P2)",
-            desc: "Hydraulic flow rate (245 m³/h) exceeds plant derived design capacity (208.3 m³/h).",
+            title: "6. Capacity Breach (P2)",
+            desc: "Hydraulic flow rate (245 m³/h) exceeds plant derived capacity (208.3 m³/h).",
             expected: "Hydraulic Surge Flag",
             variant: "amber",
-          },
-          {
-            id: "valid_drift",
-            title: "4. Valid Drift Benchmark",
-            desc: "Online UV-Vis vs bench titration at outfall within 30 min window.",
-            expected: "COMPARABLE (-3.5 mg/L)",
-            variant: "emerald",
           },
         ].map((item) => (
           <button
@@ -403,6 +477,20 @@ export function EvidenceGateView() {
                 </p>
               </div>
             )}
+
+            {/* Direct CTA into Screen 03 (Counter-Evidence Workbench) */}
+            <div className="pt-2 border-t border-[#E1EAE6]/60">
+              <Link
+                href="/investigation?incidentId=inc-01"
+                className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#174F49] text-white text-xs font-semibold hover:bg-[#1E6B60] transition-colors shadow-xs"
+              >
+                <span>Open Counter-Evidence Workbench (Screen 03)</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <p className="text-[10px] text-[#71847E] text-center mt-1.5">
+                Feeds vetted evidence into Family 01–03 hypothesis evaluation.
+              </p>
+            </div>
           </div>
 
           {/* Plausibility Verdict Card */}

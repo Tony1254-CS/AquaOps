@@ -13,12 +13,15 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useAppStore } from "@/lib/store/app-store";
 import {
-  HISTORICAL_48_MONTHS,
+  PLANTS_METADATA,
+  getHistoricalRecordsForPlant,
+  getPlantMetadata,
   calculateSpecificEnergy,
   calculatePollutantLoad,
 } from "@/lib/historical-data";
-import { HistoricalMonthRecord } from "@/types";
+import { HistoricalMonthRecord, PlantKey } from "@/types";
 import { cn } from "@/lib/utils";
 
 type ParameterKey = "cod" | "bod5" | "tds" | "tss" | "do" | "svi" | "mlss" | "influentFlow" | "electricityKwhMonth" | "specificEnergyKwhM3";
@@ -47,20 +50,27 @@ const PARAM_CONFIGS: Record<ParameterKey, ParamConfig> = {
 };
 
 export function HistoricalExplorer() {
+  const { selectedPlantId, setSelectedPlantId } = useAppStore();
   const [selectedParam, setSelectedParam] = React.useState<ParameterKey>("cod");
   const [compareParam, setCompareParam] = React.useState<ParameterKey | null>(null);
   const [yearFilter, setYearFilter] = React.useState<"ALL" | 2022 | 2023 | 2024 | 2025>("ALL");
   const [selectedRecord, setSelectedRecord] = React.useState<HistoricalMonthRecord | null>(null);
   const [showClosureOnly, setShowClosureOnly] = React.useState(false);
 
+  const plantMeta = getPlantMetadata(selectedPlantId);
+  const plantRecords = React.useMemo(
+    () => getHistoricalRecordsForPlant(selectedPlantId),
+    [selectedPlantId]
+  );
+
   // Filter records
   const filteredRecords = React.useMemo(() => {
-    return HISTORICAL_48_MONTHS.filter((rec) => {
+    return plantRecords.filter((rec) => {
       const matchYear = yearFilter === "ALL" || rec.year === yearFilter;
       const matchClosure = !showClosureOnly || !!rec.closureMarker;
       return matchYear && matchClosure;
     });
-  }, [yearFilter, showClosureOnly]);
+  }, [plantRecords, yearFilter, showClosureOnly]);
 
   const pConfig = PARAM_CONFIGS[selectedParam];
   const pCompareConfig = compareParam ? PARAM_CONFIGS[compareParam] : null;
@@ -135,7 +145,7 @@ export function HistoricalExplorer() {
     link.setAttribute("href", encodedUri);
     link.setAttribute(
       "download",
-      `AquaOps_Historical_Intelligence_${yearFilter}_${selectedParam}_${Date.now()}.csv`
+      `AquaOps_${selectedPlantId}_Historical_${yearFilter}_${selectedParam}_${Date.now()}.csv`
     );
     document.body.appendChild(link);
     link.click();
@@ -144,10 +154,10 @@ export function HistoricalExplorer() {
 
   return (
     <div className="space-y-6">
-      {/* Top Banner: Scientific Context */}
+      {/* Top Banner: Scientific Context & Plant Selector */}
       <div className="rounded-xl border border-[#B9DED3] bg-[#F6F9F8] p-4 text-xs text-[#263B38] flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="font-bold text-[#174F49] uppercase tracking-wide">
               48-Month Longitudinal ETP Dataset
             </span>
@@ -155,15 +165,47 @@ export function HistoricalExplorer() {
               Jan 2022 – Dec 2025
             </Badge>
             <Badge variant="emerald" className="bg-[#EBF7F5] text-[#27845F] border-[#27845F] text-[10px]">
-              REAL DATA (95.8% Complete)
+              REAL DATA ({selectedPlantId === "CAS" ? "100%" : selectedPlantId === "MBR-RO" ? "97.9%" : "95.8%"} Complete)
+            </Badge>
+            <Badge variant="neutral" className="bg-[#FFFFFF] border-[#638A7E] text-[#2E5C55] text-[10px]">
+              DOI: 10.17632/t48gky2cn7.1
             </Badge>
           </div>
           <p className="text-[#71847E]">
-            Apex Textile Mills Ltd Unit #02 continuous performance archive. Zero synthetic high-frequency interpolation: missing records are explicitly preserved.
+            <span className="font-semibold text-[#174F49]">{plantMeta.name}</span> ({plantMeta.technology}) • Design Capacity: {plantMeta.designCapacityM3Day.toLocaleString()} m³/day • ECR Standard COD: ≤ 200 mg/L.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-3 shrink-0 flex-wrap">
+          {/* Quick Plant Switcher */}
+          <div className="flex items-center gap-1 p-1 bg-[#FFFFFF] rounded-lg border border-[#E1EAE6]">
+            {(Object.keys(PLANTS_METADATA) as PlantKey[]).map((pKey) => {
+              const meta = PLANTS_METADATA[pKey];
+              const isPlantActive = selectedPlantId === pKey;
+              return (
+                <button
+                  key={pKey}
+                  onClick={() => {
+                    setSelectedPlantId(pKey);
+                    setSelectedRecord(null);
+                  }}
+                  className={cn(
+                    "px-2.5 py-1 rounded-md text-xs font-semibold transition-all",
+                    isPlantActive
+                      ? "bg-[#174F49] text-white shadow-xs"
+                      : "text-[#71847E] hover:text-[#174F49] hover:bg-[#F6F9F8]"
+                  )}
+                  title={meta.name}
+                >
+                  <span>{pKey}</span>
+                  <span className="hidden sm:inline text-[9.5px] ml-1 opacity-75">
+                    ({meta.technology.split(" ")[0]})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
           <Button
             variant="outline"
             size="sm"

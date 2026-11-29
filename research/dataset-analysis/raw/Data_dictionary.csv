@@ -1,0 +1,25 @@
+variable,description,unit
+plant,"Treatment train label: CAS (conventional activated sludge), Biological (improved biological train), MBR-RO (membrane bioreactor with reverse osmosis). Plant names withheld.",text
+year,Calendar year,year
+month,Calendar month (1 to 12),number
+date,"Year and month, YYYY-MM",text
+days_in_month,Days in the calendar month,days
+eid_closure_month,"1 if the month contains official Eid mill-closure days (see README), otherwise 0",flag
+mlt_c,"Mixed liquor temperature, monthly mean of daily in situ readings, mid-basin",degrees Celsius
+basin_ph,"Aeration-tank pH, monthly mean of daily in situ readings",pH units
+basin_do_mg_l,"Aeration-tank dissolved oxygen, monthly mean of daily in situ readings",mg/L
+basin_mlss_mg_l,"Aeration-tank mixed liquor suspended solids, monthly mean of weekly laboratory values",mg/L
+basin_svi_ml_g,"Sludge volume index, 30-minute settling, monthly mean of weekly values",mL/g
+basin_tds_mg_l,"Aeration-tank total dissolved solids, monthly value as recorded. Basin values follow mixed liquor temperature almost exactly and differ from influent and effluent TDS (see README, note 1)",mg/L
+inflow_m3_month,Monthly inflow from plant flow records,m3 per month
+influent_temp_c,"Influent temperature, monthly mean, plant laboratory. The measurement point within the plant is not specified in the records",degrees Celsius
+influent_cod_mg_l,"Influent COD, monthly mean, plant laboratory",mg/L
+influent_bod_mg_l,"Influent BOD, monthly mean, plant laboratory",mg/L
+influent_tds_mg_l,"Influent TDS, monthly mean, plant laboratory",mg/L
+influent_ph,"Influent pH, monthly mean, plant laboratory",pH units
+effluent_cod_mg_l,"Effluent COD, monthly mean, plant laboratory",mg/L
+effluent_bod_mg_l,"Effluent BOD, monthly mean, plant laboratory",mg/L
+effluent_tss_mg_l,"Effluent total suspended solids, monthly mean, plant laboratory",mg/L
+effluent_tds_mg_l,"Effluent TDS, monthly mean, plant laboratory. For MBR-RO this series does not describe RO permeate",mg/L
+effluent_colour_lab_scale,"Effluent colour, monthly mean, laboratory colour scale",laboratory scale
+electricity_kwh_whole_plant,"Electricity use of the whole treatment plant (not aeration alone), monthly",kWh per month

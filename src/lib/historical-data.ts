@@ -6,7 +6,24 @@ import type {
   PollutantLoadSummary,
   GizEvidencePack,
   CopilotKnowledgeItem,
+  PlantKey,
+  PlantMetadata,
+  VerifiedCandidateFinding,
 } from "../types/index.ts";
+
+export type {
+  PlantKey,
+  PlantMetadata,
+  VerifiedCandidateFinding,
+};
+
+export {
+  PLANTS_METADATA,
+  VERIFIED_PHASE_01_FINDINGS,
+  HISTORICAL_DATASETS_BY_PLANT,
+  getHistoricalRecordsForPlant,
+  getPlantMetadata,
+} from "./datasets/multi-plant-dataset.ts";
 
 // 48-Month Macro Historical Dataset (Jan 2022 – Dec 2025)
 // Apex Textile Mills Ltd — Central Biological ETP Unit #02 (Kashimpur, Gazipur)

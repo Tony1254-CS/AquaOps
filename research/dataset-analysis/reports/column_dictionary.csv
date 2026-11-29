@@ -1,0 +1,25 @@
+variable,unit,data_type,null_count,observed_range,description
+plant,text,str,0,"3 unique (Biological, CAS, MBR-RO)","Treatment train label: CAS (conventional activated sludge), Biological (improved biological train), MBR-RO (membrane bioreactor with reverse osmosis). Plant names withheld."
+year,year,int64,0,"[2022.0, 2025.0]",Calendar year
+month,number,int64,0,"[1.0, 12.0]",Calendar month (1 to 12)
+date,text,str,0,"48 unique (2022-01, 2022-02, 2022-03)","Year and month, YYYY-MM"
+days_in_month,days,int64,0,"[28.0, 31.0]",Days in the calendar month
+eid_closure_month,flag,int64,0,"[0.0, 1.0]","1 if the month contains official Eid mill-closure days (see README), otherwise 0"
+mlt_c,degrees Celsius,float64,0,"[18.51, 37.27]","Mixed liquor temperature, monthly mean of daily in situ readings, mid-basin"
+basin_ph,pH units,float64,0,"[6.0, 7.39]","Aeration-tank pH, monthly mean of daily in situ readings"
+basin_do_mg_l,mg/L,float64,0,"[0.41, 5.18]","Aeration-tank dissolved oxygen, monthly mean of daily in situ readings"
+basin_mlss_mg_l,mg/L,float64,0,"[2190.76, 5555.48]","Aeration-tank mixed liquor suspended solids, monthly mean of weekly laboratory values"
+basin_svi_ml_g,mL/g,float64,0,"[66.17, 313.72]","Sludge volume index, 30-minute settling, monthly mean of weekly values"
+basin_tds_mg_l,mg/L,float64,0,"[1060.03, 4548.57]","Aeration-tank total dissolved solids, monthly value as recorded. Basin values follow mixed liquor temperature almost exactly and differ from influent and effluent TDS (see README, note 1)"
+inflow_m3_month,m3 per month,int64,0,"[21888.0, 49626.0]",Monthly inflow from plant flow records
+influent_temp_c,degrees Celsius,float64,0,"[28.8, 37.9]","Influent temperature, monthly mean, plant laboratory. The measurement point within the plant is not specified in the records"
+influent_cod_mg_l,mg/L,int64,0,"[691.0, 901.0]","Influent COD, monthly mean, plant laboratory"
+influent_bod_mg_l,mg/L,int64,0,"[257.0, 346.0]","Influent BOD, monthly mean, plant laboratory"
+influent_tds_mg_l,mg/L,int64,0,"[1419.0, 1852.0]","Influent TDS, monthly mean, plant laboratory"
+influent_ph,pH units,float64,0,"[8.71, 9.57]","Influent pH, monthly mean, plant laboratory"
+effluent_cod_mg_l,mg/L,int64,0,"[46.0, 188.0]","Effluent COD, monthly mean, plant laboratory"
+effluent_bod_mg_l,mg/L,int64,0,"[7.0, 32.0]","Effluent BOD, monthly mean, plant laboratory"
+effluent_tss_mg_l,mg/L,int64,0,"[2.0, 62.0]","Effluent total suspended solids, monthly mean, plant laboratory"
+effluent_tds_mg_l,mg/L,int64,0,"[1421.0, 1944.0]","Effluent TDS, monthly mean, plant laboratory. For MBR-RO this series does not describe RO permeate"
+effluent_colour_lab_scale,laboratory scale,int64,0,"[33.0, 155.0]","Effluent colour, monthly mean, laboratory colour scale"
+electricity_kwh_whole_plant,kWh per month,int64,0,"[43518.0, 127498.0]","Electricity use of the whole treatment plant (not aeration alone), monthly"

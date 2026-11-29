@@ -18,22 +18,23 @@ import { Button } from "@/components/ui/button";
 import { StatusIndicator } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
 import { useAppStore } from "@/lib/store/app-store";
-import { calculateSpecificEnergy, calculateDataCompleteness } from "@/lib/historical-data";
+import { calculateSpecificEnergy, calculateDataCompleteness, PLANTS_METADATA } from "@/lib/historical-data";
 
 export function PlantOverview() {
-  const { plant, addToast } = useAppStore();
+  const { plant, selectedPlantId, addToast } = useAppStore();
+  const currentMeta = PLANTS_METADATA[selectedPlantId] || PLANTS_METADATA["Biological"];
   const [isComplianceOpen, setIsComplianceOpen] = React.useState(false);
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = React.useState(false);
   const [isEnergyOpen, setIsEnergyOpen] = React.useState(false);
   const [isCompletenessOpen, setIsCompletenessOpen] = React.useState(false);
 
   // Specific Energy Calculation: Electricity (2,320 kWh today) / Treated Volume (3,624 m³ today)
-  const todayElectricityKwh = 2320;
+  const todayElectricityKwh = selectedPlantId === "MBR-RO" ? 3120 : selectedPlantId === "CAS" ? 2540 : 2320;
   const energyCalc = calculateSpecificEnergy(
     todayElectricityKwh,
     plant.treatedTodayM3,
     "Today (00:00 - Present)",
-    ["Main Switchgear Grid Meter E-101", "Final Outfall Electromagnetic Flowmeter FM-102"]
+    [`Main Switchgear Grid Meter E-101 (${currentMeta.shortName})`, "Final Outfall Electromagnetic Flowmeter FM-102"]
   );
 
   // Data Completeness Calculation
@@ -83,23 +84,27 @@ export function PlantOverview() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="flex items-center gap-1.5 text-xs font-bold text-[#174F49] uppercase tracking-wide">
                 <Building2 className="h-4 w-4 text-[#38AFA0]" />
-                {plant.name}
+                {currentMeta.name}
               </span>
               <span className="text-[#E1EAE6]">•</span>
               <span className="text-xs font-medium text-[#263B38]">
-                {plant.unit}
+                {currentMeta.shortName}
               </span>
               <span className="text-[#E1EAE6]">•</span>
               <span className="flex items-center gap-1 text-[11px] text-[#71847E]">
                 <MapPin className="h-3 w-3 text-[#71847E]" />
-                {plant.location}
+                {currentMeta.location}
               </span>
             </div>
 
             <p className="mt-1.5 text-xs text-[#71847E] font-sans">
-              Operational Mode:{" "}
+              Technology:{" "}
               <span className="text-[#263B38] font-medium">
-                {plant.operationalMode}
+                {currentMeta.technology}
+              </span>
+              {" "}• Capacity:{" "}
+              <span className="font-mono text-[#174F49] font-bold">
+                {currentMeta.designCapacityM3Day.toLocaleString()} m³/day
               </span>
             </p>
           </div>

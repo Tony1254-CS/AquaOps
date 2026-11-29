@@ -383,6 +383,39 @@ export default function ResolutionPage() {
         </div>
       </div>
 
+      {/* Screen 04 Scientific Gatekeeper Protocol Banner */}
+      <div className="rounded-xl border border-[#38AFA0] bg-[#F6F9F8] p-4 text-xs text-[#263B38] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <ShieldAlert className="h-4 w-4 text-[#38AFA0]" />
+            <span className="font-bold text-[#174F49] uppercase tracking-wide text-xs">
+              Scientific Gatekeeper Integrity Protocol (Screen 04)
+            </span>
+            <span className="bg-[#EBF7F5] text-[#27845F] border border-[#27845F] text-[10px] font-mono px-1.5 py-0.5 rounded">
+              Zero Unverified Closures
+            </span>
+          </div>
+          <p className="text-[#71847E] text-[11px] leading-relaxed">
+            Incident closures are strictly blocked without an 8-point validated laboratory retest confirming <span className="font-semibold text-[#174F49]">VERIFIED_IMPROVEMENT</span>. Retests outside the HRT window or with unaccredited provenance are classified as <span className="font-semibold text-[#D69A36]">INCONCLUSIVE</span>.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <Link
+            href="/investigation"
+            className="text-xs font-semibold text-[#174F49] hover:underline flex items-center gap-1"
+          >
+            ← Counter-Evidence (Screen 03)
+          </Link>
+          <span className="text-[#B9DED3]">|</span>
+          <Link
+            href="/data-studio?tab=evidence_gate"
+            className="text-xs font-semibold text-[#174F49] hover:underline flex items-center gap-1"
+          >
+            Evidence Gate (Screen 02) →
+          </Link>
+        </div>
+      </div>
+
       {/* Filter and Search Bar with 5-State Selector */}
       <div className="space-y-3 bg-[#FFFFFF] p-3.5 rounded-xl border border-[#E1EAE6] shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

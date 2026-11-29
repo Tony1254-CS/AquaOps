@@ -4,6 +4,8 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { MetricCard } from "@/components/ui/metric-card";
 import { PlantOverview } from "@/components/dashboard/plant-overview";
+import { PlantSelector } from "@/components/dashboard/plant-selector";
+import { VerifiedFindingCard } from "@/components/dashboard/verified-finding-card";
 import { TreatmentTrainSummary } from "@/components/dashboard/treatment-train-summary";
 import { TelemetryTrendChart } from "@/components/dashboard/telemetry-trend-chart";
 import { RecentIncidentsTable } from "@/components/dashboard/recent-incidents-table";
@@ -44,6 +46,12 @@ export function CommandCenterView() {
 
       {/* Sensor Telemetry Freshness & Gateway Status */}
       <DataFreshnessBar />
+
+      {/* Screen 01: Facility Selection & Anonymized Plant Architecture */}
+      <PlantSelector />
+
+      {/* Screen 01: Verified Phase 01 Scientific Finding Card with Direct CTAs */}
+      <VerifiedFindingCard />
 
       {/* Section 1: Plant Overview & Capacity Status */}
       <PlantOverview />
