@@ -109,6 +109,10 @@ export default function InvestigationPage() {
     }
   }, [incidents, setSelectedIncidentId]);
 
+  // Active selected hypothesis for the master-detail workbench
+  const [selectedHypoId, setSelectedHypoId] = React.useState<string>("");
+
+
   // Hypotheses matching current incident & filters
   const incidentHypotheses = hypotheses.filter((h) => {
     const matchesIncident = !h.incidentId || h.incidentId === focusedIncident?.id;
@@ -121,6 +125,15 @@ export default function InvestigationPage() {
       h.id.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesIncident && matchesFamily && matchesState && matchesSearch;
   });
+
+  // Active selected hypothesis
+  const activeHypothesis = React.useMemo(() => {
+    if (selectedHypoId) {
+      const found = incidentHypotheses.find((h) => h.id === selectedHypoId);
+      if (found) return found;
+    }
+    return incidentHypotheses[0] || null;
+  }, [incidentHypotheses, selectedHypoId]);
 
   // Calculate qualitative summary statistics (NO FAKE AI PERCENTAGES!)
   const stateCounts = React.useMemo(() => {
@@ -287,62 +300,68 @@ export default function InvestigationPage() {
       </div>
 
       {/* Incident Target Synchronizer Banner */}
-      <div className="rounded-xl border border-[#B9DED3] bg-[#EAF2EF] p-4.5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
-        <div>
-          <div className="flex items-center gap-2 text-[#174F49] font-mono text-xs font-bold uppercase">
-            <span>Active Case File: {focusedIncident?.incidentCode || "INC-2026-1189"}</span>
-            <span>•</span>
+      <div className="rounded-2xl border border-[#B9DED3] bg-gradient-to-r from-[#EAF2EF] via-[#F6F9F8] to-[#FFFFFF] p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-mono text-xs font-bold text-[#174F49] bg-white px-2.5 py-0.5 rounded-md border border-[#B9DED3]">
+              {focusedIncident?.incidentCode || "INC-2026-1189"}
+            </span>
             <span
               className={cn(
-                focusedIncident?.severity === "critical" && "text-[#D45F5F]",
-                focusedIncident?.severity === "warning" && "text-[#D69A36]",
-                focusedIncident?.severity === "info" && "text-[#438BB5]"
+                "text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded",
+                focusedIncident?.severity === "critical" && "bg-[#FDF2F2] text-[#D45F5F] border border-[#F8D7D7]",
+                focusedIncident?.severity === "warning" && "bg-[#FEF9EE] text-[#D69A36] border border-[#F6E2B3]",
+                focusedIncident?.severity === "info" && "bg-[#EFF6FA] text-[#438BB5] border border-[#BFDCED]"
               )}
             >
               {focusedIncident?.severity.toUpperCase()} PRIORITY
             </span>
-            <span>•</span>
-            <span className="text-[#263B38]">{focusedIncident?.stageName}</span>
+            <span className="text-xs text-[#263B38] font-medium font-sans">
+              {focusedIncident?.stageName}
+            </span>
           </div>
-          <h3 className="text-sm font-bold text-[#263B38] mt-1">
+          <h3 className="text-base font-bold text-[#174F49]">
             {focusedIncident?.title}
           </h3>
-          <p className="text-xs text-[#71847E] font-sans mt-0.5">
-            Initial Detection: {focusedIncident?.detectedAt} • Telemetry Breach: {focusedIncident?.parameterBreached} recorded at {focusedIncident?.recordedValue} (Statutory Limit: {focusedIncident?.thresholdLimit})
+          <p className="text-xs text-[#71847E]">
+            Breach: <span className="font-semibold text-[#263B38]">{focusedIncident?.parameterBreached}</span> at <span className="font-mono font-bold text-[#D45F5F]">{focusedIncident?.recordedValue}</span> (Statutory Limit: {focusedIncident?.thresholdLimit}) • Initial Detection: {focusedIncident?.detectedAt}
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 text-xs font-mono shrink-0">
-          {/* Qualitative Evidence State Counters (No fake AI percentage!) */}
-          <div className="rounded-lg bg-[#FFFFFF] px-3.5 py-2 border border-[#E1EAE6] shadow-2xs">
-            <span className="text-[#71847E] text-[10px] uppercase block font-sans font-medium">Evidence Balance:</span>
-            <div className="flex items-center gap-2.5 mt-0.5 text-[11px]">
-              <span className="text-[#27845F] font-bold" title="Potentially Supported">
-                {stateCounts.supported} Supported
-              </span>
-              <span>•</span>
-              <span className="text-[#D69A36] font-bold" title="Needs Verification">
-                {stateCounts.needsVerification} Verify
-              </span>
-              <span>•</span>
-              <span className="text-[#D45F5F] font-bold" title="Contradicted by Data">
-                {stateCounts.contradicted} Refuted
-              </span>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 shrink-0">
+          {/* Qualitative Evidence State Counters */}
+          <div className="rounded-xl bg-white px-4 py-2.5 border border-[#E1EAE6] shadow-2xs flex items-center gap-3 text-xs">
+            <div className="flex items-center gap-1.5" title="Potentially Supported">
+              <span className="h-2 w-2 rounded-full bg-[#27845F]" />
+              <span className="font-bold text-[#27845F] font-mono">{stateCounts.supported}</span>
+              <span className="text-[#71847E] text-[11px]">Supported</span>
+            </div>
+            <span className="text-[#E1EAE6]">|</span>
+            <div className="flex items-center gap-1.5" title="Needs Verification">
+              <span className="h-2 w-2 rounded-full bg-[#D69A36]" />
+              <span className="font-bold text-[#D69A36] font-mono">{stateCounts.needsVerification}</span>
+              <span className="text-[#71847E] text-[11px]">Verify</span>
+            </div>
+            <span className="text-[#E1EAE6]">|</span>
+            <div className="flex items-center gap-1.5" title="Contradicted by Data">
+              <span className="h-2 w-2 rounded-full bg-[#D45F5F]" />
+              <span className="font-bold text-[#D45F5F] font-mono">{stateCounts.contradicted}</span>
+              <span className="text-[#71847E] text-[11px]">Refuted</span>
             </div>
           </div>
 
-          <div className="w-52">
-            <span className="text-[#71847E] text-[10px] uppercase font-sans font-medium block mb-1">
-              Switch Case File:
-            </span>
+          <div className="w-56">
+            <label className="text-[10px] text-[#71847E] uppercase font-mono font-bold block mb-1">
+              Active Case File:
+            </label>
             <Select
               value={selectedIncidentId || focusedIncident?.id || ""}
               onChange={(e) => setSelectedIncidentId(e.target.value)}
-              className="text-xs font-mono py-1"
+              className="text-xs font-mono h-8 bg-white"
             >
               {incidents.map((inc) => (
                 <option key={inc.id} value={inc.id}>
-                  {inc.incidentCode} ({inc.stageName})
+                  {inc.incidentCode} ({inc.stageName.split(" ")[0]})
                 </option>
               ))}
             </Select>
@@ -350,20 +369,27 @@ export default function InvestigationPage() {
         </div>
       </div>
 
-      {/* Investigation Family Tabs & Qualitative Filters */}
-      <div className="space-y-3 bg-[#FFFFFF] p-4 rounded-xl border border-[#E1EAE6] shadow-xs">
-        {/* Canonical Investigation Families */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      {/* Unified Search & Investigation Family Filter Bar */}
+      <div className="space-y-3 bg-white p-3.5 rounded-2xl border border-[#E1EAE6] shadow-xs">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="relative w-full lg:w-72 shrink-0">
+            <Search className="h-3.5 w-3.5 text-[#71847E] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Input
+              placeholder="Search evidence or hypotheses..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-8 text-xs h-8.5 rounded-xl border-[#E1EAE6]"
+            />
+          </div>
+
+          {/* Canonical Investigation Families */}
           <div className="flex items-center gap-1.5 flex-wrap text-xs">
-            <span className="text-[11px] font-mono text-[#71847E] uppercase font-semibold mr-1 flex items-center gap-1">
-              <Layers className="h-3.5 w-3.5 text-[#38AFA0]" /> Family:
-            </span>
             {(
               [
                 { id: "ALL", label: "All Families" },
-                { id: "Organic Treatment Response", label: "Organic Response (COD, BOD, DO, F/M)" },
-                { id: "Solids Separation & Clarification", label: "Solids Separation (TSS, SVI, MLSS)" },
-                { id: "Resource-Intensity & Hydraulic Deviations", label: "Resource & Energy (kWh, m³/h)" },
+                { id: "Organic Treatment Response", label: "Organic Response (COD, BOD, DO)" },
+                { id: "Solids Separation & Clarification", label: "Solids (TSS, SVI)" },
+                { id: "Resource-Intensity & Hydraulic Deviations", label: "Resource & Energy" },
                 { id: "TDS Persistence Screening", label: "TDS Screening" },
               ] as const
             ).map((tab) => (
@@ -371,50 +397,40 @@ export default function InvestigationPage() {
                 key={tab.id}
                 onClick={() => setFamilyFilter(tab.id as InvestigationFamily | "ALL")}
                 className={cn(
-                  "px-3 py-1.5 rounded-lg text-xs font-mono transition-colors",
+                  "px-3 py-1.5 rounded-xl text-xs font-medium transition-all",
                   familyFilter === tab.id
-                    ? "bg-[#174F49] text-white font-bold shadow-2xs"
-                    : "bg-[#F6F9F8] text-[#71847E] hover:text-[#263B38] border border-[#E1EAE6]"
+                    ? "bg-[#174F49] text-white font-semibold shadow-xs"
+                    : "bg-[#F6F9F8] text-[#71847E] hover:text-[#174F49] hover:bg-[#EAF2EF] border border-[#E1EAE6]"
                 )}
               >
                 {tab.label}
               </button>
             ))}
           </div>
-
-          <div className="relative w-full md:w-64">
-            <Search className="h-3.5 w-3.5 text-[#71847E] absolute left-2.5 top-1/2 -translate-y-1/2" />
-            <Input
-              placeholder="Search evidence or hypotheses..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-8 text-xs h-8"
-            />
-          </div>
         </div>
 
         {/* Qualitative State Filter Pills */}
-        <div className="flex items-center gap-2 pt-2 border-t border-[#E1EAE6] flex-wrap text-[11px] font-mono">
-          <span className="text-[#71847E] text-[10px] uppercase font-semibold mr-1 flex items-center gap-1">
-            <Filter className="h-3 w-3 text-[#71847E]" /> State Filter:
+        <div className="flex items-center gap-1.5 pt-2.5 border-t border-[#F0F4F2] flex-wrap text-xs font-mono">
+          <span className="text-[#71847E] text-[10px] uppercase font-bold mr-1 flex items-center gap-1">
+            <Filter className="h-3 w-3 text-[#71847E]" /> State:
           </span>
           {(
             [
               { label: "ALL STATES", value: "ALL" },
-              { label: "POTENTIALLY SUPPORTED", value: "POTENTIALLY_SUPPORTED" },
+              { label: "SUPPORTED", value: "POTENTIALLY_SUPPORTED" },
               { label: "NEEDS VERIFICATION", value: "NEEDS_VERIFICATION" },
-              { label: "INSUFFICIENT EVIDENCE", value: "INSUFFICIENT_EVIDENCE" },
-              { label: "CONTRADICTED BY DATA", value: "CONTRADICTED_BY_PROCESS_DATA" },
+              { label: "INSUFFICIENT", value: "INSUFFICIENT_EVIDENCE" },
+              { label: "CONTRADICTED", value: "CONTRADICTED_BY_PROCESS_DATA" },
             ] as const
           ).map((item) => (
             <button
               key={item.value}
               onClick={() => setStateFilter(item.value as InvestigationState | "ALL")}
               className={cn(
-                "px-2.5 py-1 rounded text-[10px] transition-colors border",
+                "px-2.5 py-1 rounded-lg text-[10px] transition-all border",
                 stateFilter === item.value
-                  ? "bg-[#263B38] text-white font-bold border-[#263B38]"
-                  : "bg-[#FFFFFF] text-[#71847E] border-[#E1EAE6] hover:bg-[#F6F9F8]"
+                  ? "bg-[#263B38] text-white font-bold border-[#263B38] shadow-2xs"
+                  : "bg-white text-[#71847E] border-[#E1EAE6] hover:bg-[#F6F9F8] hover:text-[#174F49]"
               )}
             >
               {item.label}
@@ -423,354 +439,449 @@ export default function InvestigationPage() {
         </div>
       </div>
 
-      {/* COUNTER-EVIDENCE MATRIX (Core Interaction) */}
-      <div className="space-y-6">
-        {incidentHypotheses.length === 0 ? (
-          <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-12 text-center text-[#71847E]">
-            <GitBranch className="h-8 w-8 mx-auto text-[#38AFA0] mb-2 opacity-50" />
-            <div className="text-xs font-semibold text-[#263B38]">No Hypotheses Match Active Filter</div>
-            <p className="text-[11px] text-[#71847E] mt-1">
-              Adjust filters or add a new causal hypothesis node to evaluate explanations for this deviation.
-            </p>
+      {/* MASTER-DETAIL SPLIT WORKBENCH (Linear / Datadog Style) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* LEFT COLUMN: Master Hypothesis Roster (4 Cols) */}
+        <div className="lg:col-span-4 xl:col-span-4 space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#174F49] flex items-center gap-1.5">
+              <GitBranch className="h-3.5 w-3.5 text-[#38AFA0]" />
+              Candidate Hypotheses ({incidentHypotheses.length})
+            </span>
+            <span className="text-[10px] text-[#71847E] font-mono">Select to inspect</span>
           </div>
-        ) : (
-          incidentHypotheses.map((hyp) => {
-            const isSupported = hyp.state === "POTENTIALLY_SUPPORTED";
-            const isContradicted = hyp.state === "CONTRADICTED_BY_PROCESS_DATA";
-            const isNeedsVerify = hyp.state === "NEEDS_VERIFICATION";
-            const isInsufficient = hyp.state === "INSUFFICIENT_EVIDENCE";
 
-            return (
-              <div
-                key={hyp.id}
-                className={cn(
-                  "rounded-xl border transition-all shadow-xs overflow-hidden",
-                  isSupported && "border-[#C5E6D6] bg-[#FFFFFF]",
-                  isContradicted && "border-[#F8D7D7] bg-[#FFFFFF]",
-                  isNeedsVerify && "border-[#F6E2B3] bg-[#FFFFFF]",
-                  isInsufficient && "border-[#E1EAE6] bg-[#FFFFFF]"
-                )}
-              >
-                {/* Hypothesis Header Bar */}
-                <div
-                  className={cn(
-                    "p-4 border-b flex flex-col md:flex-row md:items-center justify-between gap-3",
-                    isSupported && "bg-[#EDF7F2]/80 border-[#C5E6D6]",
-                    isContradicted && "bg-[#FDF2F2]/80 border-[#F8D7D7]",
-                    isNeedsVerify && "bg-[#FEF9EE]/80 border-[#F6E2B3]",
-                    isInsufficient && "bg-[#F6F9F8] border-[#E1EAE6]"
-                  )}
-                >
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <span className="text-[10px] font-mono font-bold text-[#174F49] bg-[#FFFFFF] px-2 py-0.5 rounded border border-[#E1EAE6]">
-                        {hyp.id.toUpperCase()}
-                      </span>
-                      <span className="text-[10px] font-mono text-[#263B38] font-bold bg-[#FFFFFF] px-2 py-0.5 rounded border border-[#E1EAE6]">
-                        {hyp.family}
-                      </span>
-                      <span className="text-[10px] text-[#71847E] font-sans">
-                        Investigator: <strong>{hyp.assignedInvestigator}</strong>
+          {incidentHypotheses.length === 0 ? (
+            <div className="rounded-2xl border border-[#E1EAE6] bg-white p-8 text-center text-[#71847E]">
+              <GitBranch className="h-6 w-6 mx-auto text-[#38AFA0] mb-2 opacity-50" />
+              <div className="text-xs font-semibold text-[#263B38]">No Hypotheses Found</div>
+              <p className="text-[11px] text-[#71847E] mt-1">
+                Adjust filters or add a new hypothesis node.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {incidentHypotheses.map((hyp) => {
+                const isSelected = activeHypothesis?.id === hyp.id;
+                const isSupported = hyp.state === "POTENTIALLY_SUPPORTED";
+                const isContradicted = hyp.state === "CONTRADICTED_BY_PROCESS_DATA";
+                const isNeedsVerify = hyp.state === "NEEDS_VERIFICATION";
+                const isInsufficient = hyp.state === "INSUFFICIENT_EVIDENCE";
+
+                return (
+                  <div
+                    key={hyp.id}
+                    onClick={() => setSelectedHypoId(hyp.id)}
+                    className={cn(
+                      "rounded-xl border p-3.5 cursor-pointer transition-all text-left space-y-2 relative overflow-hidden",
+                      isSelected
+                        ? "bg-white border-[#38AFA0] shadow-sm ring-2 ring-[#38AFA0]/20"
+                        : "bg-white border-[#E1EAE6] hover:border-[#38AFA0]/50 hover:bg-[#F6F9F8]",
+                      isSupported && "border-l-4 border-l-[#27845F]",
+                      isContradicted && "border-l-4 border-l-[#D45F5F]",
+                      isNeedsVerify && "border-l-4 border-l-[#D69A36]",
+                      isInsufficient && "border-l-4 border-l-[#438BB5]"
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[9.5px] font-mono font-bold text-[#174F49] bg-[#EAF2EF] px-1.5 py-0.5 rounded border border-[#B9DED3]">
+                          {hyp.id.toUpperCase()}
+                        </span>
+                        <span className="text-[10px] text-[#71847E] truncate max-w-[130px]">
+                          {hyp.family.split(" ")[0]}
+                        </span>
+                      </div>
+
+                      <span
+                        className={cn(
+                          "text-[9px] font-mono uppercase font-bold px-1.5 py-0.5 rounded flex items-center gap-1",
+                          isSupported && "bg-[#EDF7F2] text-[#27845F]",
+                          isContradicted && "bg-[#FDF2F2] text-[#D45F5F]",
+                          isNeedsVerify && "bg-[#FEF9EE] text-[#D69A36]",
+                          isInsufficient && "bg-[#EFF6FA] text-[#438BB5]"
+                        )}
+                      >
+                        {isSupported && <CheckCircle2 className="h-2.5 w-2.5" />}
+                        {isContradicted && <XCircle className="h-2.5 w-2.5" />}
+                        {isNeedsVerify && <AlertCircle className="h-2.5 w-2.5" />}
+                        {isInsufficient && <HelpCircle className="h-2.5 w-2.5" />}
+                        {hyp.state === "POTENTIALLY_SUPPORTED" ? "Supported" : hyp.state === "CONTRADICTED_BY_PROCESS_DATA" ? "Refuted" : hyp.state === "NEEDS_VERIFICATION" ? "Verify" : "Insufficient"}
                       </span>
                     </div>
-                    <h3 className="text-sm font-bold text-[#263B38] leading-snug">
+
+                    <h4 className="text-xs font-bold text-[#174F49] leading-snug line-clamp-2">
                       {hyp.title}
-                    </h3>
+                    </h4>
+
+                    {/* Evidence summary pill row */}
+                    <div className="flex items-center gap-2 pt-1 border-t border-[#F0F4F2] text-[10px] font-mono">
+                      <span className="text-[#27845F] font-bold">
+                        ✓ {hyp.supportingEvidence?.length || 0}
+                      </span>
+                      <span className="text-[#71847E]">•</span>
+                      <span className="text-[#D45F5F] font-bold">
+                        ✕ {hyp.contradictingEvidence?.length || 0}
+                      </span>
+                      <span className="text-[#71847E]">•</span>
+                      <span className="text-[#D69A36] font-bold">
+                        ! {hyp.missingEvidence?.length || 0} Missing
+                      </span>
+                      <ChevronRight className={cn("h-3 w-3 ml-auto transition-transform", isSelected ? "text-[#38AFA0] translate-x-0.5" : "text-[#71847E]")} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* RIGHT COLUMN: Deep Counter-Evidence Workbench (8 Cols) */}
+        <div className="lg:col-span-8 xl:col-span-8 space-y-4">
+          {!activeHypothesis ? (
+            <div className="rounded-2xl border border-[#E1EAE6] bg-white p-12 text-center text-[#71847E]">
+              <Layers className="h-8 w-8 mx-auto text-[#38AFA0] mb-2 opacity-50" />
+              <div className="text-sm font-semibold text-[#263B38]">Select a Hypothesis Node</div>
+              <p className="text-xs text-[#71847E] mt-1">
+                Choose any candidate hypothesis from the roster on the left to inspect its counter-evidence matrix.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {/* Active Hypothesis Focus Card */}
+              <div className="rounded-2xl border border-[#E1EAE6] bg-white p-5 shadow-xs space-y-3.5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F0F4F2] pb-3.5">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-mono font-bold text-[#174F49] bg-[#EAF2EF] px-2.5 py-1 rounded-md border border-[#B9DED3]">
+                      {activeHypothesis.id.toUpperCase()}
+                    </span>
+                    <span className="text-xs font-mono font-semibold text-[#263B38] bg-[#F6F9F8] px-2 py-1 rounded-md border border-[#E1EAE6]">
+                      {activeHypothesis.family}
+                    </span>
+                    <span className="text-xs text-[#71847E] font-sans">
+                      Lead: <strong className="text-[#263B38]">{activeHypothesis.assignedInvestigator}</strong>
+                    </span>
                   </div>
 
-                  {/* Qualitative State & Action Controls */}
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span
-                      className={cn(
-                        "text-[11px] font-mono uppercase px-3 py-1 rounded-md border font-bold flex items-center gap-1.5 shadow-2xs",
-                        isSupported && "bg-[#FFFFFF] text-[#27845F] border-[#C5E6D6]",
-                        isContradicted && "bg-[#FFFFFF] text-[#D45F5F] border-[#F8D7D7]",
-                        isNeedsVerify && "bg-[#FFFFFF] text-[#D69A36] border-[#F6E2B3]",
-                        isInsufficient && "bg-[#FFFFFF] text-[#438BB5] border-[#D1E6F3]"
-                      )}
-                    >
-                      {isSupported && <CheckCircle2 className="h-3.5 w-3.5" />}
-                      {isContradicted && <XCircle className="h-3.5 w-3.5" />}
-                      {isNeedsVerify && <AlertCircle className="h-3.5 w-3.5" />}
-                      {isInsufficient && <HelpCircle className="h-3.5 w-3.5" />}
-                      {hyp.state.replace(/_/g, " ")}
-                    </span>
-
-                    {/* Quick State Transition Selector */}
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    {/* Qualitative State Selector */}
                     <Select
-                      value={hyp.state}
-                      onChange={(e) => updateHypothesisState(hyp.id, e.target.value as InvestigationState)}
-                      className="text-[11px] font-mono py-1 w-44 h-8 bg-white"
+                      value={activeHypothesis.state}
+                      onChange={(e) => updateHypothesisState(activeHypothesis.id, e.target.value as InvestigationState)}
+                      className="text-xs font-mono h-8 w-44 bg-[#F6F9F8] font-bold"
                     >
                       <option value="POTENTIALLY_SUPPORTED">✓ Potentially Supported</option>
                       <option value="NEEDS_VERIFICATION">? Needs Verification</option>
-                      <option value="INSUFFICIENT_EVIDENCE">○ Insufficient Evidence</option>
-                      <option value="CONTRADICTED_BY_PROCESS_DATA">✗ Contradicted by Data</option>
+                      <option value="INSUFFICIENT_EVIDENCE">! Insufficient Evidence</option>
+                      <option value="CONTRADICTED_BY_PROCESS_DATA">✕ Contradicted by Data</option>
                     </Select>
 
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => setSelectedHypo(hyp)}
-                      className="text-xs h-8"
+                      onClick={() => setSelectedHypo(activeHypothesis)}
+                      className="text-xs h-8 text-[#174F49] hover:bg-[#EAF2EF]"
                     >
-                      Audit Trail <ChevronRight className="h-3.5 w-3.5 ml-1" />
+                      Audit Trail <ChevronRight className="h-3 w-3 ml-0.5" />
                     </Button>
                   </div>
                 </div>
 
-                {/* Primary Corroborating Baseline Statement */}
-                <div className="px-5 py-3 bg-[#F6F9F8] border-b border-[#E1EAE6] text-xs font-sans flex items-start gap-2">
-                  <span className="text-[10px] uppercase font-mono text-[#71847E] font-bold shrink-0 pt-0.5">
-                    Primary Baseline Deviation:
+                <div className="space-y-1">
+                  <h3 className="text-base font-bold text-[#174F49] leading-snug">
+                    {activeHypothesis.title}
+                  </h3>
+                  {/* Clean callout quote without nested boxes */}
+                  <div className="p-3 rounded-xl bg-[#F6F9F8] border-l-3 border-[#38AFA0] text-xs leading-relaxed text-[#263B38] mt-2">
+                    <span className="font-mono text-[10px] font-bold uppercase text-[#71847E] block mb-0.5">
+                      Corroborating Process Baseline:
+                    </span>
+                    {activeHypothesis.primaryEvidence}
+                  </div>
+                </div>
+
+                {/* Serialized Matrix Summary Bar */}
+                <div className="flex items-center justify-between pt-1 text-xs">
+                  <span className="text-[11px] font-mono text-[#71847E] font-bold uppercase tracking-wider">
+                    Counter-Evidence Matrix &bull; Serialized Analysis View
                   </span>
-                  <p className="text-[#263B38] text-[11px] leading-relaxed">
-                    {hyp.primaryEvidence}
-                  </p>
-                </div>
-
-                {/* THE THREE EVIDENCE COLUMNS (Side-by-Side) */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-[#E1EAE6] text-xs">
-                  {/* COLUMN A: Supporting Evidence */}
-                  <div className="p-4 bg-[#FFFFFF] flex flex-col justify-between">
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between border-b border-[#E1EAE6] pb-2">
-                        <span className="text-[11px] font-bold uppercase tracking-wide text-[#27845F] flex items-center gap-1.5">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-[#27845F]" />
-                          Supporting Evidence ({hyp.supportingEvidence?.length || 0})
-                        </span>
-                        <button
-                          onClick={() => openEvidenceModal(hyp.id, "supporting")}
-                          className="text-[10px] font-mono text-[#174F49] hover:text-[#38AFA0] flex items-center gap-0.5 font-medium"
-                        >
-                          <Plus className="h-3 w-3" /> Add Record
-                        </button>
-                      </div>
-
-                      {(!hyp.supportingEvidence || hyp.supportingEvidence.length === 0) ? (
-                        <div className="rounded-lg border border-dashed border-[#E1EAE6] p-4 text-center text-[#71847E] text-[11px]">
-                          No supporting records currently attached.
-                        </div>
-                      ) : (
-                        <div className="space-y-2.5">
-                          {hyp.supportingEvidence.map((ev) => (
-                            <div
-                              key={ev.id}
-                              className="rounded-lg border border-[#C5E6D6] bg-[#EDF7F2]/50 p-2.5 space-y-1.5 shadow-2xs"
-                            >
-                              <div className="flex items-center justify-between">
-                                <span className="text-[9px] font-mono font-bold text-[#27845F] bg-[#FFFFFF] px-1.5 py-0.5 rounded border border-[#C5E6D6]">
-                                  {ev.provenanceStatus}
-                                </span>
-                                <span className="text-[10px] font-mono text-[#71847E]">
-                                  {ev.timestamp}
-                                </span>
-                              </div>
-                              <div className="font-semibold text-[#263B38] text-xs">{ev.title}</div>
-                              {ev.value && (
-                                <div className="text-[11px] font-mono text-[#174F49] font-bold">
-                                  {ev.parameter}: {ev.value} {ev.unit}
-                                </div>
-                              )}
-                              <div className="text-[10px] text-[#71847E] font-sans flex items-center justify-between pt-1 border-t border-[#C5E6D6]/60">
-                                <span className="truncate max-w-[200px]" title={ev.samplingPoint}>
-                                  {ev.samplingPoint}
-                                </span>
-                                {ev.recordUrl && (
-                                  <Link
-                                    href={ev.recordUrl}
-                                    className="text-[#174F49] hover:underline flex items-center gap-0.5 shrink-0"
-                                  >
-                                    View <ExternalLink className="h-2.5 w-2.5" />
-                                  </Link>
-                                )}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* COLUMN B: Contradictory Evidence */}
-                  <div className="p-4 bg-[#FFFFFF] flex flex-col justify-between">
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between border-b border-[#E1EAE6] pb-2">
-                        <span className="text-[11px] font-bold uppercase tracking-wide text-[#D45F5F] flex items-center gap-1.5">
-                          <XCircle className="h-3.5 w-3.5 text-[#D45F5F]" />
-                          Contradictory Evidence ({hyp.contradictingEvidence?.length || 0})
-                        </span>
-                        <button
-                          onClick={() => openEvidenceModal(hyp.id, "contradicting")}
-                          className="text-[10px] font-mono text-[#174F49] hover:text-[#38AFA0] flex items-center gap-0.5 font-medium"
-                        >
-                          <Plus className="h-3 w-3" /> Add Record
-                        </button>
-                      </div>
-
-                      {(!hyp.contradictingEvidence || hyp.contradictingEvidence.length === 0) ? (
-                        <div className="rounded-lg border border-dashed border-[#E1EAE6] p-4 text-center text-[#71847E] text-[11px]">
-                          No contradictory physical records logged yet.
-                        </div>
-                      ) : (
-                        <div className="space-y-2.5">
-                          {hyp.contradictingEvidence.map((ev) => (
-                            <div
-                              key={ev.id}
-                              className="rounded-lg border border-[#F8D7D7] bg-[#FDF2F2]/50 p-2.5 space-y-1.5 shadow-2xs"
-                            >
-                              <div className="flex items-center justify-between">
-                                <span className="text-[9px] font-mono font-bold text-[#D45F5F] bg-[#FFFFFF] px-1.5 py-0.5 rounded border border-[#F8D7D7]">
-                                  {ev.provenanceStatus}
-                                </span>
-                                <span className="text-[10px] font-mono text-[#71847E]">
-                                  {ev.timestamp}
-                                </span>
-                              </div>
-                              <div className="font-semibold text-[#263B38] text-xs">{ev.title}</div>
-                              {ev.value && (
-                                <div className="text-[11px] font-mono text-[#D45F5F] font-bold">
-                                  {ev.parameter}: {ev.value} {ev.unit}
-                                </div>
-                              )}
-                              <div className="text-[10px] text-[#71847E] font-sans flex items-center justify-between pt-1 border-t border-[#F8D7D7]/60">
-                                <span className="truncate max-w-[200px]" title={ev.samplingPoint}>
-                                  {ev.samplingPoint}
-                                </span>
-                                {ev.recordUrl && (
-                                  <Link
-                                    href={ev.recordUrl}
-                                    className="text-[#174F49] hover:underline flex items-center gap-0.5 shrink-0"
-                                  >
-                                    View <ExternalLink className="h-2.5 w-2.5" />
-                                  </Link>
-                                )}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* COLUMN C: Missing Evidence & Matrix-to-Ledger Work Order Dispatch */}
-                  <div className="p-4 bg-[#FFFFFF] flex flex-col justify-between">
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between border-b border-[#E1EAE6] pb-2">
-                        <span className="text-[11px] font-bold uppercase tracking-wide text-[#D69A36] flex items-center gap-1.5">
-                          <AlertCircle className="h-3.5 w-3.5 text-[#D69A36]" />
-                          Missing Evidence Requirements ({hyp.missingEvidence?.length || 0})
-                        </span>
-                        <button
-                          onClick={() => openMissingModal(hyp.id)}
-                          className="text-[10px] font-mono text-[#174F49] hover:text-[#38AFA0] flex items-center gap-0.5 font-medium"
-                        >
-                          <Plus className="h-3 w-3" /> Log Missing
-                        </button>
-                      </div>
-
-                      {(!hyp.missingEvidence || hyp.missingEvidence.length === 0) ? (
-                        <div className="rounded-lg border border-dashed border-[#E1EAE6] p-4 text-center text-[#71847E] text-[11px]">
-                          All required diagnostic data fields are accounted for.
-                        </div>
-                      ) : (
-                        <div className="space-y-2.5">
-                          {hyp.missingEvidence.map((m) => {
-                            const isDispatched = Boolean(m.assignedWorkOrderId);
-                            const linkedCapa = capaActions.find((c) => c.id === m.assignedWorkOrderId);
-
-                            return (
-                              <div
-                                key={m.id}
-                                className="rounded-lg border border-[#F6E2B3] bg-[#FEF9EE]/60 p-2.5 space-y-2 shadow-2xs"
-                              >
-                                <div className="flex items-center justify-between">
-                                  <span className="text-[9px] font-mono font-bold text-[#D69A36] bg-[#FFFFFF] px-1.5 py-0.5 rounded border border-[#F6E2B3]">
-                                    MISSING METRIC
-                                  </span>
-                                  <span className="text-[10px] font-mono text-[#71847E]">
-                                    Target: {m.targetSamplingPoint}
-                                  </span>
-                                </div>
-
-                                <div>
-                                  <div className="font-bold text-[#263B38] text-xs">{m.parameter}</div>
-                                  <div className="text-[11px] text-[#71847E] font-sans mt-0.5 leading-snug">
-                                    {m.requiredRecord}
-                                  </div>
-                                </div>
-
-                                <div className="text-[10px] text-[#263B38] bg-[#FFFFFF] p-2 rounded border border-[#F6E2B3] font-sans">
-                                  <span className="font-bold block text-[9px] uppercase font-mono text-[#71847E]">Diagnostic Purpose:</span>
-                                  {m.diagnosticPurpose}
-                                </div>
-
-                                {/* Matrix-to-Ledger Dispatch Button */}
-                                <div className="pt-1 border-t border-[#F6E2B3] flex items-center justify-between">
-                                  {isDispatched ? (
-                                    <Link
-                                      href="/resolution"
-                                      className="text-[10px] font-mono text-[#27845F] font-bold flex items-center gap-1 hover:underline"
-                                    >
-                                      <CheckCircle2 className="h-3 w-3" />
-                                      {linkedCapa?.code || "Work Order Active"} → Retest Ledger
-                                    </Link>
-                                  ) : (
-                                    <Button
-                                      variant="secondary"
-                                      size="sm"
-                                      onClick={() => openDispatchModal(hyp.id, m)}
-                                      className="text-[10px] font-mono py-1 h-7 text-[#174F49] hover:bg-[#174F49] hover:text-white transition-colors"
-                                    >
-                                      <Send className="h-2.5 w-2.5 mr-1" />
-                                      Dispatch Work Order
-                                    </Button>
-                                  )}
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
+                  <div className="flex items-center gap-2.5 text-[11px] font-mono font-medium text-[#263B38]">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#EAF7EE] text-[#27845F] border border-[#C5E6D6]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#27845F]" />
+                      {activeHypothesis.supportingEvidence.length} Supporting
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#FCEDED] text-[#D45F5F] border border-[#F5C2C2]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#D45F5F]" />
+                      {activeHypothesis.contradictingEvidence.length} Contradictory
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#FEF6E9] text-[#D69A36] border border-[#F6DDB0]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#D69A36]" />
+                      {activeHypothesis.missingEvidence.length} Missing
+                    </span>
                   </div>
                 </div>
-
-                {/* NEXT USEFUL EVIDENCE RECOMMENDED (Grounded Recommendation Panel) */}
-                {hyp.nextRecommendation && (
-                  <div className="p-4 bg-[#F6F9F8] border-t border-[#E1EAE6] flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] uppercase font-mono font-bold text-[#174F49] bg-[#EAF2EF] px-2 py-0.5 rounded border border-[#B9DED3] flex items-center gap-1">
-                          <Sparkles className="h-3 w-3 text-[#38AFA0]" /> Next Useful Evidence Recommended:
-                        </span>
-                        <span className="text-[10px] font-mono text-[#D69A36] font-semibold">
-                          Urgency: {hyp.nextRecommendation.urgency}
-                        </span>
-                      </div>
-                      <p className="text-[#263B38] font-medium text-xs leading-relaxed">
-                        {hyp.nextRecommendation.recommendationText}
-                      </p>
-                      <p className="text-[11px] text-[#71847E] font-sans">
-                        <strong>Diagnostic Utility:</strong> {hyp.nextRecommendation.diagnosticUtility}
-                      </p>
-                    </div>
-
-                    <div className="shrink-0">
-                      <Link href="/resolution">
-                        <Button variant="primary" size="sm" className="text-xs">
-                          Proceed to Retest Ledger →
-                        </Button>
-                      </Link>
-                    </div>
-                  </div>
-                )}
               </div>
-            );
-          })
-        )}
-      </div>
 
+              {/* SERIALIZED HORIZONTAL EVIDENCE SECTIONS (Solution A) */}
+              <div className="space-y-4">
+                {/* 1. SUPPORTING EVIDENCE SECTION */}
+                <div className="rounded-2xl border border-[#C5E6D6] bg-white p-4.5 space-y-3 shadow-2xs">
+                  <div className="flex items-center justify-between border-b border-[#F0F4F2] pb-2.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="h-5 w-5 rounded-full bg-[#EDF7F2] text-[#27845F] flex items-center justify-center font-bold text-xs">
+                        1
+                      </span>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#174F49] flex items-center gap-1.5">
+                        <CheckCircle2 className="h-4 w-4 text-[#27845F]" />
+                        Supporting Evidence
+                      </h4>
+                      <span className="text-[10px] font-mono font-bold bg-[#EDF7F2] text-[#27845F] px-2 py-0.5 rounded-md border border-[#C5E6D6]">
+                        {activeHypothesis.supportingEvidence?.length || 0} Corroborating Records
+                      </span>
+                    </div>
+
+                    <button
+                      onClick={() => openEvidenceModal(activeHypothesis.id, "supporting")}
+                      className="text-xs font-mono text-[#174F49] hover:text-[#38AFA0] flex items-center gap-1 font-semibold bg-[#EAF2EF] px-2.5 py-1 rounded-lg hover:bg-[#B9DED3]/40 transition-colors"
+                    >
+                      <Plus className="h-3.5 w-3.5" /> Add Record
+                    </button>
+                  </div>
+
+                  {(!activeHypothesis.supportingEvidence || activeHypothesis.supportingEvidence.length === 0) ? (
+                    <div className="p-4 text-center text-xs text-[#71847E] bg-[#F6F9F8] rounded-xl border border-dashed border-[#E1EAE6]">
+                      No supporting physical evidence currently logged for this hypothesis.
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {activeHypothesis.supportingEvidence.map((ev) => (
+                        <div
+                          key={ev.id}
+                          className="rounded-xl border border-[#E1EAE6] bg-[#F6F9F8]/60 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-[#27845F]/50 hover:bg-white transition-all shadow-2xs"
+                        >
+                          <div className="flex items-start sm:items-center gap-3">
+                            <span className="font-mono text-[10px] font-bold text-[#27845F] bg-[#EDF7F2] px-2 py-0.5 rounded border border-[#C5E6D6] shrink-0">
+                              {ev.provenanceStatus}
+                            </span>
+                            <div>
+                              <div className="font-bold text-xs text-[#174F49]">{ev.title}</div>
+                              <div className="text-[11px] text-[#71847E] flex items-center gap-2 mt-0.5 flex-wrap">
+                                <span>Sampling: <strong className="text-[#263B38] font-medium">{ev.samplingPoint}</strong></span>
+                                <span>•</span>
+                                <span className="font-mono text-[10px]">{ev.timestamp}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-3 shrink-0 self-end sm:self-auto">
+                            {ev.value && (
+                              <span className="font-mono font-bold text-xs text-[#27845F] bg-white px-2.5 py-1 rounded-md border border-[#C5E6D6] shadow-2xs">
+                                {ev.parameter}: {ev.value} {ev.unit}
+                              </span>
+                            )}
+                            {ev.recordUrl && (
+                              <Link
+                                href={ev.recordUrl}
+                                className="text-xs font-semibold text-[#174F49] hover:underline flex items-center gap-1 font-mono"
+                              >
+                                View <ExternalLink className="h-3 w-3 opacity-70" />
+                              </Link>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* 2. CONTRADICTORY EVIDENCE SECTION */}
+                <div className="rounded-2xl border border-[#F8D7D7] bg-white p-4.5 space-y-3 shadow-2xs">
+                  <div className="flex items-center justify-between border-b border-[#F0F4F2] pb-2.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="h-5 w-5 rounded-full bg-[#FDF2F2] text-[#D45F5F] flex items-center justify-center font-bold text-xs">
+                        2
+                      </span>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#174F49] flex items-center gap-1.5">
+                        <XCircle className="h-4 w-4 text-[#D45F5F]" />
+                        Contradictory Evidence
+                      </h4>
+                      <span className="text-[10px] font-mono font-bold bg-[#FDF2F2] text-[#D45F5F] px-2 py-0.5 rounded-md border border-[#F8D7D7]">
+                        {activeHypothesis.contradictingEvidence?.length || 0} Conflicting Records
+                      </span>
+                    </div>
+
+                    <button
+                      onClick={() => openEvidenceModal(activeHypothesis.id, "contradicting")}
+                      className="text-xs font-mono text-[#174F49] hover:text-[#38AFA0] flex items-center gap-1 font-semibold bg-[#EAF2EF] px-2.5 py-1 rounded-lg hover:bg-[#B9DED3]/40 transition-colors"
+                    >
+                      <Plus className="h-3.5 w-3.5" /> Add Record
+                    </button>
+                  </div>
+
+                  {(!activeHypothesis.contradictingEvidence || activeHypothesis.contradictingEvidence.length === 0) ? (
+                    <div className="p-4 text-center text-xs text-[#71847E] bg-[#F6F9F8] rounded-xl border border-dashed border-[#E1EAE6]">
+                      No contradictory physical records logged yet for this hypothesis.
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {activeHypothesis.contradictingEvidence.map((ev) => (
+                        <div
+                          key={ev.id}
+                          className="rounded-xl border border-[#E1EAE6] bg-[#F6F9F8]/60 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-[#D45F5F]/50 hover:bg-white transition-all shadow-2xs"
+                        >
+                          <div className="flex items-start sm:items-center gap-3">
+                            <span className="font-mono text-[10px] font-bold text-[#D45F5F] bg-[#FDF2F2] px-2 py-0.5 rounded border border-[#F8D7D7] shrink-0">
+                              {ev.provenanceStatus}
+                            </span>
+                            <div>
+                              <div className="font-bold text-xs text-[#174F49]">{ev.title}</div>
+                              <div className="text-[11px] text-[#71847E] flex items-center gap-2 mt-0.5 flex-wrap">
+                                <span>Sampling: <strong className="text-[#263B38] font-medium">{ev.samplingPoint}</strong></span>
+                                <span>•</span>
+                                <span className="font-mono text-[10px]">{ev.timestamp}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-3 shrink-0 self-end sm:self-auto">
+                            {ev.value && (
+                              <span className="font-mono font-bold text-xs text-[#D45F5F] bg-white px-2.5 py-1 rounded-md border border-[#F8D7D7] shadow-2xs">
+                                {ev.parameter}: {ev.value} {ev.unit}
+                              </span>
+                            )}
+                            {ev.recordUrl && (
+                              <Link
+                                href={ev.recordUrl}
+                                className="text-xs font-semibold text-[#174F49] hover:underline flex items-center gap-1 font-mono"
+                              >
+                                View <ExternalLink className="h-3 w-3 opacity-70" />
+                              </Link>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* 3. MISSING EVIDENCE REQUIREMENTS SECTION */}
+                <div className="rounded-2xl border border-[#F6E2B3] bg-white p-4.5 space-y-3 shadow-2xs">
+                  <div className="flex items-center justify-between border-b border-[#F0F4F2] pb-2.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="h-5 w-5 rounded-full bg-[#FEF9EE] text-[#D69A36] flex items-center justify-center font-bold text-xs">
+                        3
+                      </span>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#174F49] flex items-center gap-1.5">
+                        <AlertCircle className="h-4 w-4 text-[#D69A36]" />
+                        Missing Diagnostic Requirements
+                      </h4>
+                      <span className="text-[10px] font-mono font-bold bg-[#FEF9EE] text-[#D69A36] px-2 py-0.5 rounded-md border border-[#F6E2B3]">
+                        {activeHypothesis.missingEvidence?.length || 0} Action Items Needed
+                      </span>
+                    </div>
+
+                    <button
+                      onClick={() => openMissingModal(activeHypothesis.id)}
+                      className="text-xs font-mono text-[#174F49] hover:text-[#38AFA0] flex items-center gap-1 font-semibold bg-[#EAF2EF] px-2.5 py-1 rounded-lg hover:bg-[#B9DED3]/40 transition-colors"
+                    >
+                      <Plus className="h-3.5 w-3.5" /> Log Requirement
+                    </button>
+                  </div>
+
+                  {(!activeHypothesis.missingEvidence || activeHypothesis.missingEvidence.length === 0) ? (
+                    <div className="p-4 text-center text-xs text-[#71847E] bg-[#F6F9F8] rounded-xl border border-dashed border-[#E1EAE6]">
+                      All required diagnostic data fields are accounted for.
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {activeHypothesis.missingEvidence.map((m) => {
+                        const isDispatched = Boolean(m.assignedWorkOrderId);
+                        const linkedCapa = capaActions.find((c) => c.id === m.assignedWorkOrderId);
+
+                        return (
+                          <div
+                            key={m.id}
+                            className="rounded-xl border border-[#E1EAE6] bg-[#F6F9F8]/60 p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-[#D69A36]/60 hover:bg-white transition-all shadow-2xs"
+                          >
+                            <div className="space-y-1">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="font-mono text-[9.5px] font-bold text-[#D69A36] bg-[#FEF9EE] px-2 py-0.5 rounded border border-[#F6E2B3]">
+                                  MISSING METRIC
+                                </span>
+                                <span className="font-bold text-xs text-[#174F49]">{m.parameter}</span>
+                                <span className="text-[#E1EAE6]">•</span>
+                                <span className="text-[11px] text-[#71847E]">Target: <strong className="font-medium text-[#263B38]">{m.targetSamplingPoint}</strong></span>
+                              </div>
+                              <p className="text-xs text-[#263B38] font-medium leading-snug">
+                                {m.requiredRecord}
+                              </p>
+                              <p className="text-[11px] text-[#71847E]">
+                                <strong className="text-[#263B38] font-medium">Diagnostic Purpose:</strong> {m.diagnosticPurpose}
+                              </p>
+                            </div>
+
+                            <div className="shrink-0 self-end md:self-auto">
+                              {isDispatched ? (
+                                <Link
+                                  href="/resolution"
+                                  className="text-xs font-mono text-[#27845F] font-bold flex items-center gap-1.5 bg-[#EDF7F2] px-3 py-1.5 rounded-lg border border-[#C5E6D6] hover:underline shadow-2xs"
+                                >
+                                  <CheckCircle2 className="h-3.5 w-3.5" />
+                                  {linkedCapa?.code || "Work Order Active"} → Retest Ledger
+                                </Link>
+                              ) : (
+                                <Button
+                                  variant="primary"
+                                  size="sm"
+                                  onClick={() => openDispatchModal(activeHypothesis.id, m)}
+                                  className="text-xs font-mono h-8 bg-[#174F49] text-white hover:bg-[#1E6B60] shadow-xs"
+                                >
+                                  <Send className="h-3 w-3 mr-1.5" />
+                                  Dispatch Work Order
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Grounded Recommendation Banner */}
+              {activeHypothesis.nextRecommendation && (
+                <div className="p-4.5 rounded-2xl bg-gradient-to-r from-[#F6F9F8] via-[#FFFFFF] to-[#EAF2EF] border border-[#B9DED3] flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs shadow-xs">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] uppercase font-mono font-bold text-[#174F49] bg-white px-2 py-0.5 rounded border border-[#B9DED3] flex items-center gap-1">
+                        <Sparkles className="h-3 w-3 text-[#38AFA0]" /> Next Useful Evidence Recommended:
+                      </span>
+                      <span className="text-[10px] font-mono text-[#D69A36] font-semibold bg-[#FEF9EE] px-2 py-0.5 rounded">
+                        Urgency: {activeHypothesis.nextRecommendation.urgency}
+                      </span>
+                    </div>
+                    <p className="text-[#263B38] font-semibold text-xs leading-relaxed">
+                      {activeHypothesis.nextRecommendation.recommendationText}
+                    </p>
+                    <p className="text-[11px] text-[#71847E]">
+                      <strong>Diagnostic Utility:</strong> {activeHypothesis.nextRecommendation.diagnosticUtility}
+                    </p>
+                  </div>
+
+                  <div className="shrink-0">
+                    <Link href="/resolution">
+                      <Button variant="primary" size="sm" className="text-xs shadow-xs">
+                        Proceed to Retest Ledger →
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
       {/* Modal 1: Add Hypothesis Modal */}
       <Modal
         isOpen={isAddHypoModalOpen}
