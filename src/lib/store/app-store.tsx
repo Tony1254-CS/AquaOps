@@ -155,7 +155,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [capaActions, setCapaActions] = React.useState<CapaAction[]>(MOCK_CAPA_ACTIONS);
   
   const [toasts, setToasts] = React.useState<ToastMessage[]>([]);
-  const [selectedIncidentId, setSelectedIncidentId] = React.useState<string | null>("inc-01");
+  const [selectedIncidentId, setSelectedIncidentId] = React.useState<string | null>(null);
   const [activeTrain, setActiveTrain] = React.useState<"All" | "Train A" | "Train B">("All");
   const [isGlobalSearchOpen, setIsGlobalSearchOpen] = React.useState<boolean>(false);
 

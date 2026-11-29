@@ -40,7 +40,6 @@ export default function IncidentCenterPage() {
     createIncident,
     updateIncidentStatus,
     createCapaAction,
-    selectedIncidentId,
     setSelectedIncidentId,
     addToast,
   } = useAppStore();
@@ -55,8 +54,7 @@ export default function IncidentCenterPage() {
   const [drawerTab, setDrawerTab] = React.useState<"overview" | "telemetry" | "timeline">("overview");
 
   const [activeIncidentId, setActiveIncidentId] = React.useState<string | null>(null);
-  const currentIncidentId = activeIncidentId ?? selectedIncidentId;
-  const selectedIncident = currentIncidentId ? incidents.find((i) => i.id === currentIncidentId) ?? null : null;
+  const selectedIncident = activeIncidentId ? incidents.find((i) => i.id === activeIncidentId) ?? null : null;
   const setSelectedIncident = React.useCallback(
     (inc: IncidentRecord | null) => {
       setActiveIncidentId(inc ? inc.id : null);
@@ -64,6 +62,20 @@ export default function IncidentCenterPage() {
     },
     [setSelectedIncidentId]
   );
+
+  // Synchronize deep-link query parameter (?id=inc-02) on client mount
+  React.useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const urlId = params.get("id");
+      if (urlId) {
+        const timer = setTimeout(() => {
+          setActiveIncidentId(urlId);
+        }, 0);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, []);
 
   const [isNewModalOpen, setIsNewModalOpen] = React.useState(false);
 
@@ -392,7 +404,8 @@ export default function IncidentCenterPage() {
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    setSelectedIncident(null);
+                    setSelectedIncidentId(selectedIncident.id);
+                    setActiveIncidentId(null);
                     router.push("/flight-recorder");
                   }}
                   title="Inspect flight blackbox"
@@ -404,7 +417,8 @@ export default function IncidentCenterPage() {
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    setSelectedIncident(null);
+                    setSelectedIncidentId(selectedIncident.id);
+                    setActiveIncidentId(null);
                     router.push("/investigation");
                   }}
                   title="Investigate causal evidence"
