@@ -11,7 +11,11 @@
 [![ISO 14001](https://img.shields.io/badge/ISO_14001:2015-Audit_Ready-27845F?style=for-the-badge&logo=checkmarx&logoColor=white)](https://www.iso.org)
 [![License](https://img.shields.io/badge/License-MIT-71847E?style=for-the-badge)](LICENSE)
 
-**[Explore Live Demo](https://aquaops-woad.vercel.app)** • **[System Architecture](#-system-architecture)** • **[Core Modules](#-the-7-operational-pillars)** • **[DoE Standards](#-regulatory-compliance--discharge-bounds)** • **[Quickstart](#-getting-started--deployment)**
+<br />
+
+[![AquaOps Command Center Preview](./public/screenshots/command-center.jpg)](https://aquaops-woad.vercel.app)
+
+*AquaOps Command Center — Real-Time Industrial SCADA Telemetry Hub, Breach Alerting & Multi-Stage Diagnostics*
 
 </div>
 
