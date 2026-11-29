@@ -4,10 +4,6 @@
 <div align="center">
 
 [![Live Demo](https://img.shields.io/badge/Demo-Live_on_Vercel-38AFA0?style=for-the-badge&logo=vercel&logoColor=white)](https://aquaops-woad.vercel.app)
-[![Next.js](https://img.shields.io/badge/Next.js_16.4-Turbopack-174F49?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org)
-[![React 19](https://img.shields.io/badge/React_19-Modern_Architecture-174F49?style=for-the-badge&logo=react&logoColor=white)](https://react.dev)
-[![TypeScript 5](https://img.shields.io/badge/TypeScript_5-Strict_Typing-38AFA0?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![DoE ECR 2023](https://img.shields.io/badge/Bangladesh_DoE-ECR_2023_Compliant-27845F?style=for-the-badge&logo=shield&logoColor=white)](https://doe.gov.bd)
 [![ISO 14001](https://img.shields.io/badge/ISO_14001:2015-Audit_Ready-27845F?style=for-the-badge&logo=checkmarx&logoColor=white)](https://www.iso.org)
 [![License](https://img.shields.io/badge/License-MIT-71847E?style=for-the-badge)](LICENSE)
 
