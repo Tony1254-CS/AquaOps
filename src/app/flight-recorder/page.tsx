@@ -585,17 +585,17 @@ export default function FlightRecorderPage() {
         </div>
 
         {/* Event List Table */}
-        <div className="border border-[#E1EAE6] rounded-xl overflow-hidden">
-          <table className="w-full text-left text-xs">
+        <div className="border border-[#E1EAE6] rounded-xl overflow-x-auto shadow-xs">
+          <table className="w-full text-left text-xs min-w-[880px]">
             <thead className="bg-[#F6F9F8] border-b border-[#E1EAE6] text-[#71847E] font-mono text-[10px] uppercase">
               <tr>
-                <th className="py-2.5 px-3">Time</th>
-                <th className="py-2.5 px-3">Equipment</th>
-                <th className="py-2.5 px-3">Stage</th>
-                <th className="py-2.5 px-3">Type</th>
-                <th className="py-2.5 px-3">Severity</th>
-                <th className="py-2.5 px-3">Event Detail</th>
-                <th className="py-2.5 px-3 text-right">Action</th>
+                <th className="py-2.5 px-3 w-[120px] whitespace-nowrap">Time</th>
+                <th className="py-2.5 px-3 w-[110px] whitespace-nowrap">Equipment</th>
+                <th className="py-2.5 px-3 w-[180px] whitespace-nowrap">Stage</th>
+                <th className="py-2.5 px-3 w-[140px] whitespace-nowrap">Type</th>
+                <th className="py-2.5 px-3 w-[100px] whitespace-nowrap">Severity</th>
+                <th className="py-2.5 px-3 min-w-[240px]">Event Detail</th>
+                <th className="py-2.5 px-3 text-right w-[110px] whitespace-nowrap">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E1EAE6] font-sans">
@@ -612,16 +612,16 @@ export default function FlightRecorderPage() {
                     className="hover:bg-[#F6F9F8] transition-colors cursor-pointer"
                     onClick={() => setSelectedEventModal(evt)}
                   >
-                    <td className="py-2.5 px-3 font-mono font-bold text-[#174F49] whitespace-nowrap">
+                    <td className="py-2 px-3 font-mono font-bold text-[#174F49] whitespace-nowrap">
                       {evt.time} BST
                     </td>
-                    <td className="py-2.5 px-3 font-mono font-bold text-[#263B38]">
+                    <td className="py-2 px-3 font-mono font-bold text-[#263B38] whitespace-nowrap">
                       {evt.equipmentTag}
                     </td>
-                    <td className="py-2.5 px-3 text-[#71847E] max-w-[140px] truncate" title={evt.stageName}>
+                    <td className="py-2 px-3 text-[#71847E] max-w-[180px] truncate whitespace-nowrap" title={evt.stageName}>
                       {evt.stageName}
                     </td>
-                    <td className="py-2.5 px-3">
+                    <td className="py-2 px-3 whitespace-nowrap">
                       <span
                         className={cn(
                           "px-2 py-0.5 rounded text-[10px] font-mono uppercase font-medium",
@@ -636,7 +636,7 @@ export default function FlightRecorderPage() {
                         {evt.eventType.replace("_", " ")}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3">
+                    <td className="py-2 px-3 whitespace-nowrap">
                       <span
                         className={cn(
                           "px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold",
@@ -648,10 +648,10 @@ export default function FlightRecorderPage() {
                         {evt.severity}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 text-[#263B38] font-medium max-w-sm truncate" title={evt.description}>
+                    <td className="py-2 px-3 text-[#263B38] font-medium max-w-sm truncate" title={evt.description}>
                       {evt.description}
                     </td>
-                    <td className="py-2.5 px-3 text-right">
+                    <td className="py-2 px-3 text-right whitespace-nowrap">
                       <Button
                         variant="secondary"
                         size="sm"
