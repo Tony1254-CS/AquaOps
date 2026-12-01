@@ -25,7 +25,7 @@ export function PlantSelector() {
     <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-xs">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-[#F0F4F2] pb-3">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="flex items-center gap-1.5 text-xs font-bold text-[#174F49] uppercase tracking-wide">
               <Building2 className="h-4 w-4 text-[#38AFA0]" />
               {meta.name}
@@ -47,7 +47,7 @@ export function PlantSelector() {
         </div>
 
         {/* 3-Plant Tab Selector */}
-        <div className="flex items-center rounded-lg border border-[#E1EAE6] bg-[#F6F9F8] p-1 text-xs">
+        <div className="flex flex-wrap items-center rounded-lg border border-[#E1EAE6] bg-[#F6F9F8] p-1 text-xs gap-1">
           {(["Biological", "CAS", "MBR-RO"] as const).map((pKey) => {
             const pMeta = PLANTS_METADATA[pKey];
             const isSelected = selectedPlantId === pKey;

@@ -205,7 +205,7 @@ export default function ProcessMapPage() {
 
         <div className="flex items-center gap-2">
           {/* Train Selector */}
-          <div className="flex items-center rounded-lg border border-[#E1EAE6] bg-[#FFFFFF] p-1 text-xs">
+          <div className="flex flex-wrap items-center rounded-lg border border-[#E1EAE6] bg-[#FFFFFF] p-1 text-xs gap-1">
             {(["All", "Train A", "Train B"] as const).map((train) => (
               <button
                 key={train}

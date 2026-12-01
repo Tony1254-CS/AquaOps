@@ -30,7 +30,7 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
       <div className="fixed inset-0 z-40" onClick={onClose} />
 
       {/* Popover Card */}
-      <div className="absolute right-0 top-12 z-50 w-80 sm:w-96 rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] shadow-xl animate-in fade-in-0 zoom-in-95 duration-150 select-none">
+      <div className="fixed inset-x-3 top-16 sm:inset-x-auto sm:absolute sm:right-0 sm:top-12 z-50 sm:w-96 rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] shadow-xl animate-in fade-in-0 zoom-in-95 duration-150 select-none">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#E1EAE6] px-4 py-3">
           <div className="flex items-center gap-2">

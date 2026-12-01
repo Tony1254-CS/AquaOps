@@ -68,7 +68,7 @@ export function Drawer({
         aria-hidden="true"
       />
 
-      <div className="fixed inset-y-0 right-0 flex max-w-full pl-10">
+      <div className="fixed inset-y-0 right-0 flex max-w-full pl-4 sm:pl-10">
         <div
           className={cn(
             "w-screen bg-[#FFFFFF] shadow-2xl flex flex-col border-l border-[#E1EAE6] transition-transform duration-300 ease-out animate-in slide-in-from-right",
@@ -76,7 +76,7 @@ export function Drawer({
           )}
         >
           {/* Header */}
-          <div className="flex items-start justify-between border-b border-[#E1EAE6] px-6 py-5 bg-[#FFFFFF]">
+          <div className="flex items-start justify-between border-b border-[#E1EAE6] px-4 py-4 sm:px-6 sm:py-5 bg-[#FFFFFF]">
             <div className="space-y-1 pr-4">
               <div className="flex items-center gap-2.5">
                 <h2 className="text-base font-bold text-[#174F49] tracking-tight">

@@ -286,7 +286,7 @@ export default function InvestigationPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link href="/resolution">
             <Button variant="outline" size="sm" className="font-mono text-xs">
               Open Retest Ledger →
@@ -300,8 +300,8 @@ export default function InvestigationPage() {
       </div>
 
       {/* Incident Target Synchronizer Banner */}
-      <div className="rounded-2xl border border-[#B9DED3] bg-gradient-to-r from-[#EAF2EF] via-[#F6F9F8] to-[#FFFFFF] p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div className="space-y-1.5">
+      <div className="rounded-2xl border border-[#B9DED3] bg-gradient-to-r from-[#EAF2EF] via-[#F6F9F8] to-[#FFFFFF] p-4 sm:p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
+        <div className="space-y-1.5 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-mono text-xs font-bold text-[#174F49] bg-white px-2.5 py-0.5 rounded-md border border-[#B9DED3]">
               {focusedIncident?.incidentCode || "INC-2026-1189"}
@@ -323,14 +323,14 @@ export default function InvestigationPage() {
           <h3 className="text-base font-bold text-[#174F49]">
             {focusedIncident?.title}
           </h3>
-          <p className="text-xs text-[#71847E]">
+          <p className="text-xs text-[#71847E] break-words">
             Breach: <span className="font-semibold text-[#263B38]">{focusedIncident?.parameterBreached}</span> at <span className="font-mono font-bold text-[#D45F5F]">{focusedIncident?.recordedValue}</span> (Statutory Limit: {focusedIncident?.thresholdLimit}) • Initial Detection: {focusedIncident?.detectedAt}
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 shrink-0">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 w-full lg:w-auto shrink-0">
           {/* Qualitative Evidence State Counters */}
-          <div className="rounded-xl bg-white px-4 py-2.5 border border-[#E1EAE6] shadow-2xs flex items-center gap-3 text-xs">
+          <div className="rounded-xl bg-white px-3 sm:px-4 py-2.5 border border-[#E1EAE6] shadow-2xs flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs">
             <div className="flex items-center gap-1.5" title="Potentially Supported">
               <span className="h-2 w-2 rounded-full bg-[#27845F]" />
               <span className="font-bold text-[#27845F] font-mono">{stateCounts.supported}</span>
@@ -350,7 +350,7 @@ export default function InvestigationPage() {
             </div>
           </div>
 
-          <div className="w-56">
+          <div className="w-full sm:w-56">
             <label className="text-[10px] text-[#71847E] uppercase font-mono font-bold block mb-1">
               Active Case File:
             </label>
@@ -563,12 +563,12 @@ export default function InvestigationPage() {
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2.5 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
                     {/* Qualitative State Selector */}
                     <Select
                       value={activeHypothesis.state}
                       onChange={(e) => updateHypothesisState(activeHypothesis.id, e.target.value as InvestigationState)}
-                      className="text-xs font-mono h-8 w-44 bg-[#F6F9F8] font-bold"
+                      className="text-xs font-mono h-8 w-full sm:w-44 bg-[#F6F9F8] font-bold"
                     >
                       <option value="POTENTIALLY_SUPPORTED">✓ Potentially Supported</option>
                       <option value="NEEDS_VERIFICATION">? Needs Verification</option>
@@ -601,11 +601,11 @@ export default function InvestigationPage() {
                 </div>
 
                 {/* Serialized Matrix Summary Bar */}
-                <div className="flex items-center justify-between pt-1 text-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 text-xs">
                   <span className="text-[11px] font-mono text-[#71847E] font-bold uppercase tracking-wider">
                     Counter-Evidence Matrix &bull; Serialized Analysis View
                   </span>
-                  <div className="flex items-center gap-2.5 text-[11px] font-mono font-medium text-[#263B38]">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono font-medium text-[#263B38]">
                     <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#EAF7EE] text-[#27845F] border border-[#C5E6D6]">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#27845F]" />
                       {activeHypothesis.supportingEvidence.length} Supporting
@@ -626,7 +626,7 @@ export default function InvestigationPage() {
               <div className="space-y-4">
                 {/* 1. SUPPORTING EVIDENCE SECTION */}
                 <div className="rounded-2xl border border-[#C5E6D6] bg-white p-4.5 space-y-3 shadow-2xs">
-                  <div className="flex items-center justify-between border-b border-[#F0F4F2] pb-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0F4F2] pb-2.5">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="h-5 w-5 rounded-full bg-[#EDF7F2] text-[#27845F] flex items-center justify-center font-bold text-xs">
                         1
@@ -696,7 +696,7 @@ export default function InvestigationPage() {
 
                 {/* 2. CONTRADICTORY EVIDENCE SECTION */}
                 <div className="rounded-2xl border border-[#F8D7D7] bg-white p-4.5 space-y-3 shadow-2xs">
-                  <div className="flex items-center justify-between border-b border-[#F0F4F2] pb-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0F4F2] pb-2.5">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="h-5 w-5 rounded-full bg-[#FDF2F2] text-[#D45F5F] flex items-center justify-center font-bold text-xs">
                         2
@@ -766,7 +766,7 @@ export default function InvestigationPage() {
 
                 {/* 3. MISSING EVIDENCE REQUIREMENTS SECTION */}
                 <div className="rounded-2xl border border-[#F6E2B3] bg-white p-4.5 space-y-3 shadow-2xs">
-                  <div className="flex items-center justify-between border-b border-[#F0F4F2] pb-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0F4F2] pb-2.5">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="h-5 w-5 rounded-full bg-[#FEF9EE] text-[#D69A36] flex items-center justify-center font-bold text-xs">
                         3
@@ -853,7 +853,7 @@ export default function InvestigationPage() {
               {activeHypothesis.nextRecommendation && (
                 <div className="p-4.5 rounded-2xl bg-gradient-to-r from-[#F6F9F8] via-[#FFFFFF] to-[#EAF2EF] border border-[#B9DED3] flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs shadow-xs">
                   <div className="space-y-1.5">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[10px] uppercase font-mono font-bold text-[#174F49] bg-white px-2 py-0.5 rounded border border-[#B9DED3] flex items-center gap-1">
                         <Sparkles className="h-3 w-3 text-[#38AFA0]" /> Next Useful Evidence Recommended:
                       </span>

@@ -195,29 +195,29 @@ export default function FlightRecorderPage() {
       </div>
 
       {/* Mode Navigation Tabs */}
-      <div className="flex items-center gap-1 border-b border-[#E1EAE6]">
+      <div className="flex items-center gap-1 border-b border-[#E1EAE6] overflow-x-auto">
         <button
           onClick={() => setActiveTab("scrubber")}
           className={cn(
-            "px-4 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition-all flex items-center gap-2",
+            "px-3 sm:px-4 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap shrink-0",
             activeTab === "scrubber"
               ? "border-[#174F49] text-[#174F49] bg-[#EBF7F5]/50 font-semibold"
               : "border-transparent text-[#71847E] hover:text-[#263B38]"
           )}
         >
-          <Disc className="h-4 w-4 text-[#38AFA0]" />
+          <Disc className="h-4 w-4 text-[#38AFA0] shrink-0" />
           24-Hour Blackbox Event Scrubber
         </button>
         <button
           onClick={() => setActiveTab("macro_historical")}
           className={cn(
-            "px-4 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition-all flex items-center gap-2",
+            "px-3 sm:px-4 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap shrink-0",
             activeTab === "macro_historical"
               ? "border-[#174F49] text-[#174F49] bg-[#EBF7F5]/50 font-semibold"
               : "border-transparent text-[#71847E] hover:text-[#263B38]"
           )}
         >
-          <Calendar className="h-4 w-4 text-[#38AFA0]" />
+          <Calendar className="h-4 w-4 text-[#38AFA0] shrink-0" />
           48-Month Macro Historical Explorer
           <Badge variant="neutral" className="bg-[#174F49] text-white border-none text-[9px] px-1.5 py-0 font-mono">
             2022–2025
@@ -231,12 +231,12 @@ export default function FlightRecorderPage() {
         <>
           {/* Incident Synchronizer Banner */}
       <div className="rounded-xl border border-[#B9DED3] bg-[#EAF2EF] p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
-        <div className="flex items-center gap-3">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
           <div className="h-9 w-9 rounded-lg bg-[#FFFFFF] border border-[#B9DED3] flex items-center justify-center text-[#174F49] shrink-0 shadow-2xs">
             <Activity className="h-5 w-5 text-[#38AFA0]" />
           </div>
-          <div>
-            <div className="flex items-center gap-2 text-[11px] font-mono font-bold text-[#174F49]">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] font-mono font-bold text-[#174F49]">
               <span>ACTIVE FORENSIC DOSSIER:</span>
               <span className="text-[#D45F5F] bg-[#FFFFFF] px-2 py-0.5 rounded border border-[#E1EAE6]">
                 {focusedIncident?.incidentCode || "INC-2026-1189"}
@@ -244,17 +244,17 @@ export default function FlightRecorderPage() {
               <span>•</span>
               <span className="text-[#263B38]">{focusedIncident?.stageName}</span>
             </div>
-            <p className="text-xs text-[#71847E] mt-0.5">
+            <p className="text-xs text-[#71847E] mt-0.5 break-words">
               {focusedIncident?.title} — {focusedIncident?.containmentAction || focusedIncident?.rootCauseHypothesis || "Investigation in progress"}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full md:w-auto shrink-0">
           <label className="text-[11px] font-medium text-[#71847E] whitespace-nowrap">
             Focus Incident:
           </label>
-          <div className="w-56">
+          <div className="w-full sm:w-56">
             <Select
               value={selectedIncidentId || focusedIncident?.id || ""}
               onChange={(e) => handleSelectIncident(e.target.value)}
@@ -274,7 +274,7 @@ export default function FlightRecorderPage() {
       <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-xs select-none">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           {/* Controls */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
             <Button
               variant="outline"
               size="icon"
@@ -324,7 +324,7 @@ export default function FlightRecorderPage() {
             </Button>
 
             {/* Speed toggle */}
-            <div className="flex items-center rounded-lg border border-[#E1EAE6] bg-[#F6F9F8] p-0.5 text-xs font-mono ml-2">
+            <div className="flex items-center rounded-lg border border-[#E1EAE6] bg-[#F6F9F8] p-0.5 text-xs font-mono sm:ml-2">
               {(["1x", "4x", "16x"] as const).map((speed) => (
                 <button
                   key={speed}
@@ -363,7 +363,7 @@ export default function FlightRecorderPage() {
             onChange={(e) => setCurrentFrameIndex(Number(e.target.value))}
             className="w-full accent-[#38AFA0] cursor-pointer h-2 bg-[#EAF2EF] rounded-lg appearance-none"
           />
-          <div className="flex justify-between text-[10px] font-mono text-[#71847E] mt-1.5">
+          <div className="flex flex-wrap justify-between gap-2 text-[10px] font-mono text-[#71847E] mt-1.5">
             <span>00:00 (Night Baseline)</span>
             <span className="text-[#D69A36]">08:00 (Shift Handover)</span>
             <span className="text-[#D45F5F] font-bold">11:00 (Surge Peak Event)</span>

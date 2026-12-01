@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
+  <defs>
+    <linearGradient id="aquaops-bg" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#174F49" />
+      <stop offset="100%" stop-color="#0F3B36" />
+    </linearGradient>
+    <linearGradient id="aquaops-drop" x1="12" y1="6" x2="23" y2="25" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#B9DED3" />
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="30" height="30" rx="8" fill="url(#aquaops-bg)" stroke="#38AFA0" stroke-width="1.5" />
+  <!-- Secondary small droplet (left) -->
+  <path
+    d="M9.6 22.8C7.6 22.8 6 21.15 6 19.1C6 17.55 7.45 15.65 9.6 13.6C11.75 15.65 13.2 17.55 13.2 19.1C13.2 21.15 11.6 22.8 9.6 22.8Z"
+    fill="#38AFA0"
+  />
+  <!-- Primary AquaOps droplet (center-right) -->
+  <path
+    d="M17.8 25.5C14.15 25.5 11.2 22.55 11.2 18.85C11.2 15.65 14.3 11.6 17.8 6.8C21.3 11.6 24.4 15.65 24.4 18.85C24.4 22.55 21.45 25.5 17.8 25.5Z"
+    fill="url(#aquaops-drop)"
+  />
+  <!-- Subtle telemetry wave / specular sheen inside primary droplet -->
+  <path
+    d="M14.2 19.5C15.1 20.6 16.4 21.1 17.8 21.1C19.2 21.1 20.5 20.6 21.4 19.5"
+    stroke="#174F49"
+    stroke-width="1.6"
+    stroke-linecap="round"
+  />
+</svg>

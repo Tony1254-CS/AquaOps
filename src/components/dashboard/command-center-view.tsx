@@ -58,7 +58,7 @@ export function CommandCenterView() {
 
       {/* Section 2: Key Telemetry KPI Metric Cards */}
       <div>
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 mb-3">
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-[#38AFA0]" />
             <h3 className="text-xs font-bold uppercase tracking-wide text-[#174F49]">

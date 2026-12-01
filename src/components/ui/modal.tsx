@@ -48,7 +48,7 @@ export function Modal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-[#174F49]/25 backdrop-blur-[2px] transition-opacity"
@@ -58,7 +58,7 @@ export function Modal({
       {/* Dialog Window */}
       <div
         className={cn(
-          "relative w-full rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-6 text-[#263B38] shadow-xl z-10 animate-in fade-in-0 zoom-in-95 duration-150",
+          "relative w-full rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 sm:p-6 text-[#263B38] shadow-xl z-10 animate-in fade-in-0 zoom-in-95 duration-150",
           sizeClasses[size]
         )}
       >

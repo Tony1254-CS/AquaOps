@@ -243,7 +243,7 @@ export default function DataStudioPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" size="sm" onClick={handleExportCSV}>
             <FileSpreadsheet className="h-3.5 w-3.5 mr-1 text-[#71847E]" />
             Export CSV

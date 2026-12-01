@@ -51,7 +51,7 @@ export function VerifiedFindingCard() {
             <Sparkles className="h-4 w-4 text-[#38AFA0]" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="font-mono text-xs font-bold text-[#174F49]">
                 {activeFinding.findingCode}
               </span>
@@ -69,7 +69,7 @@ export function VerifiedFindingCard() {
         </div>
 
         {/* Finding Selector Tabs */}
-        <div className="flex items-center gap-1.5 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-1.5 self-start sm:self-auto">
           {VERIFIED_PHASE_01_FINDINGS.map((f) => (
             <button
               key={f.id}
