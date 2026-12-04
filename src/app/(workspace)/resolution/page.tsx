@@ -241,7 +241,7 @@ export default function ResolutionPage() {
     e.preventDefault();
     if (!statutoryAgreed) {
       addToast({
-        title: "Statutory Declaration Required",
+        title: "Reviewer confirmation needed",
         description: "Please check the legal declaration box before signing off.",
         type: "warning",
       });
@@ -260,7 +260,7 @@ export default function ResolutionPage() {
     const targetCapa = capaActions.find((c) => c.id === signoffCapaId);
     if (!targetCapa || targetCapa.resolutionState !== "VERIFIED_IMPROVEMENT") {
       addToast({
-        title: "Statutory Closure Blocked",
+        title: "Verification is incomplete",
         description: "The Scientific Gatekeeper strictly refuses closure unless retest confirms VERIFIED IMPROVEMENT.",
         type: "error",
       });
@@ -303,14 +303,14 @@ export default function ResolutionPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#E1EAE6] pb-4">
+      <div className="workspace-page-heading">
         <div>
-          <h1 className="text-base font-bold uppercase tracking-wide text-[#174F49] flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-[#38AFA0]" />
-            Closed-Loop Retest Ledger & Scientific Gatekeeper
+          <h1 className="text-base font-bold uppercase tracking-wide text-[var(--workspace-ink)] flex items-center gap-2">
+            <ShieldCheck className="h-5 w-5 text-[var(--workspace-accent)]" />
+            Actions & verification
           </h1>
-          <p className="mt-1 text-xs text-[#71847E] font-sans">
-            Five-state scientific resolution ledger. Refuses incident closure without valid, comparable laboratory retest verification.
+          <p className="mt-1 text-sm text-[var(--workspace-muted)] font-sans">
+            Connect each action to an owner, a comparable retest and a considered reviewer decision.
           </p>
         </div>
 
@@ -319,113 +319,113 @@ export default function ResolutionPage() {
             variant="secondary"
             size="sm"
             onClick={() => setIsEvidencePackOpen(true)}
-            className="border border-[#38AFA0] text-[#174F49] bg-[#EBF7F5] hover:bg-[#B9DED3]/30 text-xs h-8 font-semibold"
+            className="border border-[var(--workspace-accent)] text-[var(--workspace-ink)] bg-[var(--workspace-soft)] hover:bg-[var(--workspace-tint)]/30 text-sm h-8 font-semibold"
           >
-            <FileText className="h-3.5 w-3.5 mr-1 text-[#38AFA0]" />
-            GIZ Evidence Pack
+            <FileText className="h-3.5 w-3.5 mr-1 text-[var(--workspace-accent)]" />
+            Export evidence pack
           </Button>
 
           <Button
             variant="outline"
             size="sm"
             onClick={() => handleOpenSignoff()}
-            className="border-[#174F49] text-[#174F49] hover:bg-[#EAF2EF] text-xs h-8"
+            className="border-[var(--workspace-ink)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-soft)] text-sm h-8"
           >
-            <Award className="h-3.5 w-3.5 mr-1 text-[#38AFA0]" />
-            DoE Form 12 Sign-Off
+            <Award className="h-3.5 w-3.5 mr-1 text-[var(--workspace-accent)]" />
+            Review sign-off example
           </Button>
 
-          <Button variant="primary" size="sm" onClick={() => setIsCreateModalOpen(true)} className="text-xs h-8">
+          <Button variant="primary" size="sm" onClick={() => setIsCreateModalOpen(true)} className="text-sm h-8">
             <Plus className="h-3.5 w-3.5 mr-1" />
-            New CAPA Mandate
+            New corrective action
           </Button>
         </div>
       </div>
 
       {/* KPI Cards: The Five Scientific States Overview */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="rounded-xl border border-[#C5E6D6] bg-[#EDF7F2]/70 p-3.5 shadow-2xs">
-          <div className="flex items-center justify-between text-[#27845F] text-[10px] font-mono font-bold uppercase">
+        <div className="rounded-xl border border-[#C5E6D6] bg-[var(--workspace-soft)]/70 p-3.5 shadow-2xs">
+          <div className="flex items-center justify-between text-[var(--workspace-success)] text-[12px] font-mono font-bold uppercase">
             <span>Verified Improvement</span>
             <CheckCircle2 className="h-4 w-4" />
           </div>
-          <div className="text-xl font-bold font-mono text-[#263B38] mt-1">{verifiedCount}</div>
-          <div className="text-[10px] text-[#71847E] mt-0.5">Complies with baseline & statutory limits</div>
+          <div className="text-xl font-bold font-mono text-[var(--workspace-text)] mt-1">{verifiedCount}</div>
+          <div className="text-[12px] text-[var(--workspace-muted)] mt-0.5">Complies with baseline & statutory limits</div>
         </div>
 
         <div className="rounded-xl border border-[#BFDCED] bg-[#EFF6FA]/70 p-3.5 shadow-2xs">
-          <div className="flex items-center justify-between text-[#438BB5] text-[10px] font-mono font-bold uppercase">
+          <div className="flex items-center justify-between text-[var(--workspace-info)] text-[12px] font-mono font-bold uppercase">
             <span>Retest Required</span>
             <Clock className="h-4 w-4" />
           </div>
-          <div className="text-xl font-bold font-mono text-[#263B38] mt-1">{pendingRetestCount}</div>
-          <div className="text-[10px] text-[#71847E] mt-0.5">Physical action done; lab pending</div>
+          <div className="text-xl font-bold font-mono text-[var(--workspace-text)] mt-1">{pendingRetestCount}</div>
+          <div className="text-[12px] text-[var(--workspace-muted)] mt-0.5">Physical action done; lab pending</div>
         </div>
 
         <div className="rounded-xl border border-[#F6E2B3] bg-[#FEF9EE]/70 p-3.5 shadow-2xs">
-          <div className="flex items-center justify-between text-[#D69A36] text-[10px] font-mono font-bold uppercase">
+          <div className="flex items-center justify-between text-[var(--workspace-warning)] text-[12px] font-mono font-bold uppercase">
             <span>Ready for DoE Attest</span>
             <Award className="h-4 w-4" />
           </div>
-          <div className="text-xl font-bold font-mono text-[#263B38] mt-1">{unverifiedSignoffCount}</div>
-          <div className="text-[10px] text-[#71847E] mt-0.5">Retest verified; awaiting final seal</div>
+          <div className="text-xl font-bold font-mono text-[var(--workspace-text)] mt-1">{unverifiedSignoffCount}</div>
+          <div className="text-[12px] text-[var(--workspace-muted)] mt-0.5">Retest verified; awaiting final seal</div>
         </div>
 
-        <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-3.5 shadow-2xs">
-          <div className="flex items-center justify-between text-[#174F49] text-[10px] font-mono font-bold uppercase">
+        <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-3.5 shadow-2xs">
+          <div className="flex items-center justify-between text-[var(--workspace-ink)] text-[12px] font-mono font-bold uppercase">
             <span>DoE Compliance Score</span>
-            <FileCheck className="h-4 w-4 text-[#38AFA0]" />
+            <FileCheck className="h-4 w-4 text-[var(--workspace-accent)]" />
           </div>
-          <div className="text-xl font-bold font-mono text-[#174F49] mt-1">
+          <div className="text-xl font-bold font-mono text-[var(--workspace-ink)] mt-1">
             {plant.dischargeComplianceRate}%
           </div>
-          <div className="text-[10px] text-[#71847E] mt-0.5">Bangladesh ECR 2023 Station 01</div>
+          <div className="text-[12px] text-[var(--workspace-muted)] mt-0.5">Bangladesh ECR 2023 Station 01</div>
         </div>
       </div>
 
       {/* Screen 04 Scientific Gatekeeper Protocol Banner */}
-      <div className="rounded-xl border border-[#38AFA0] bg-[#F6F9F8] p-4 text-xs text-[#263B38] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="rounded-xl border border-[var(--workspace-accent)] bg-[var(--workspace-canvas)] p-4 text-sm text-[var(--workspace-text)] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="h-4 w-4 text-[#38AFA0]" />
-            <span className="font-bold text-[#174F49] uppercase tracking-wide text-xs">
-              Scientific Gatekeeper Integrity Protocol (Screen 04)
+            <ShieldAlert className="h-4 w-4 text-[var(--workspace-accent)]" />
+            <span className="font-bold text-[var(--workspace-ink)] uppercase tracking-wide text-sm">
+              A completed action still needs a verified outcome.
             </span>
-            <span className="bg-[#EBF7F5] text-[#27845F] border border-[#27845F] text-[10px] font-mono px-1.5 py-0.5 rounded">
+            <span className="bg-[var(--workspace-soft)] text-[var(--workspace-success)] border border-[var(--workspace-success)] text-[12px] font-mono px-1.5 py-0.5 rounded">
               Zero Unverified Closures
             </span>
           </div>
-          <p className="text-[#71847E] text-[11px] leading-relaxed">
-            Incident closures are strictly blocked without an 8-point validated laboratory retest confirming <span className="font-semibold text-[#174F49]">VERIFIED_IMPROVEMENT</span>. Retests outside the HRT window or with unaccredited provenance are classified as <span className="font-semibold text-[#D69A36]">INCONCLUSIVE</span>.
+          <p className="text-[var(--workspace-muted)] text-[12px] leading-relaxed">
+            Incident closures are strictly blocked without an 8-point validated laboratory retest confirming <span className="font-semibold text-[var(--workspace-ink)]">VERIFIED_IMPROVEMENT</span>. Retests outside the HRT window or with unaccredited provenance are classified as <span className="font-semibold text-[var(--workspace-warning)]">INCONCLUSIVE</span>.
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <Link
             href="/investigation"
-            className="text-xs font-semibold text-[#174F49] hover:underline flex items-center gap-1"
+            className="text-sm font-semibold text-[var(--workspace-ink)] hover:underline flex items-center gap-1"
           >
-            ← Counter-Evidence (Screen 03)
+            Investigation
           </Link>
-          <span className="text-[#B9DED3]">|</span>
+          <span className="text-[var(--workspace-tint)]">|</span>
           <Link
             href="/data-studio?tab=evidence_gate"
-            className="text-xs font-semibold text-[#174F49] hover:underline flex items-center gap-1"
+            className="text-sm font-semibold text-[var(--workspace-ink)] hover:underline flex items-center gap-1"
           >
-            Evidence Gate (Screen 02) →
+            Evidence checks
           </Link>
         </div>
       </div>
 
       {/* Filter and Search Bar with 5-State Selector */}
-      <div className="space-y-3 bg-[#FFFFFF] p-3.5 rounded-xl border border-[#E1EAE6] shadow-xs">
+      <div className="space-y-3 bg-[var(--workspace-surface)] p-3.5 rounded-xl border border-[var(--workspace-border)] shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative w-full sm:w-80">
-            <Search className="h-3.5 w-3.5 text-[#71847E] absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <Search className="h-3.5 w-3.5 text-[var(--workspace-muted)] absolute left-2.5 top-1/2 -translate-y-1/2" />
             <Input
               placeholder="Search work order code, mandate, engineer..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-8 text-xs h-8"
+              className="pl-8 text-sm h-8"
             />
           </div>
 
@@ -433,7 +433,7 @@ export default function ResolutionPage() {
             <Select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="text-xs font-mono h-8 w-36 bg-[#F6F9F8]"
+              className="text-sm font-mono h-8 w-36 bg-[var(--workspace-canvas)]"
             >
               <option value="ALL">All Types</option>
               <option value="Corrective">Corrective</option>
@@ -443,9 +443,9 @@ export default function ResolutionPage() {
         </div>
 
         {/* Five Scientific Resolution State Pills */}
-        <div className="flex items-center gap-1.5 pt-2 border-t border-[#E1EAE6] flex-wrap text-[11px] font-mono">
-          <span className="text-[#71847E] text-[10px] uppercase font-semibold mr-1 flex items-center gap-1">
-            <Filter className="h-3 w-3 text-[#71847E]" /> Resolution State:
+        <div className="flex items-center gap-1.5 pt-2 border-t border-[var(--workspace-border)] flex-wrap text-[12px] font-mono">
+          <span className="text-[var(--workspace-muted)] text-[12px] uppercase font-semibold mr-1 flex items-center gap-1">
+            <Filter className="h-3 w-3 text-[var(--workspace-muted)]" /> Resolution State:
           </span>
           {(
             [
@@ -461,10 +461,10 @@ export default function ResolutionPage() {
               key={item.value}
               onClick={() => setResolutionFilter(item.value as ScientificResolutionState | "ALL")}
               className={cn(
-                "px-2.5 py-1 rounded text-[10px] transition-colors border",
+                "px-2.5 py-1 rounded text-[12px] transition-colors border",
                 resolutionFilter === item.value
-                  ? "bg-[#174F49] text-white font-bold border-[#174F49]"
-                  : "bg-[#FFFFFF] text-[#71847E] border-[#E1EAE6] hover:bg-[#F6F9F8]"
+                  ? "bg-[var(--workspace-ink)] text-white font-bold border-[var(--workspace-ink)]"
+                  : "bg-[var(--workspace-surface)] text-[var(--workspace-muted)] border-[var(--workspace-border)] hover:bg-[var(--workspace-canvas)]"
               )}
             >
               {item.label}
@@ -476,16 +476,16 @@ export default function ResolutionPage() {
       {/* Retest Ledger Table */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-bold uppercase tracking-wide text-[#174F49] flex items-center gap-1.5">
-            <Layers className="h-3.5 w-3.5 text-[#38AFA0]" />
+          <h3 className="text-sm font-bold uppercase tracking-wide text-[var(--workspace-ink)] flex items-center gap-1.5">
+            <Layers className="h-3.5 w-3.5 text-[var(--workspace-accent)]" />
             Traceable Work Orders & Retest Ledger
           </h3>
-          <span className="text-[10px] text-[#71847E] font-mono">
+          <span className="text-[12px] text-[var(--workspace-muted)] font-mono">
             Showing {paginatedActions.length} of {filteredActions.length} Tracked Actions
           </span>
         </div>
 
-        <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] overflow-x-auto shadow-xs">
+        <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] overflow-x-auto shadow-xs">
           <Table className="min-w-[1080px]">
             <TableHeader>
               <TableRow>
@@ -503,7 +503,7 @@ export default function ResolutionPage() {
             <TableBody>
               {filteredActions.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="py-8 text-center text-[#71847E] text-xs">
+                  <TableCell colSpan={9} className="py-8 text-center text-[var(--workspace-muted)] text-sm">
                     No work orders match the selected filter criteria.
                   </TableCell>
                 </TableRow>
@@ -519,20 +519,20 @@ export default function ResolutionPage() {
                   return (
                     <TableRow
                       key={act.id}
-                      className="hover:bg-[#F6F9F8] cursor-pointer transition-colors"
+                      className="hover:bg-[var(--workspace-canvas)] cursor-pointer transition-colors"
                       onClick={() => setInspectCapa(act)}
                     >
-                      <TableCell className="font-mono text-[#174F49] font-bold whitespace-nowrap">
+                      <TableCell className="font-mono text-[var(--workspace-ink)] font-bold whitespace-nowrap">
                         {act.code}
                       </TableCell>
 
                       <TableCell className="whitespace-nowrap">
                         <span
                           className={cn(
-                            "inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-medium uppercase",
+                            "inline-block px-1.5 py-0.5 rounded text-[12px] font-mono font-medium uppercase",
                             act.type === "Corrective"
-                              ? "bg-[#FEF9EE] text-[#D69A36] border border-[#F6E2B3]"
-                              : "bg-[#EAF2EF] text-[#174F49] border border-[#B9DED3]"
+                              ? "bg-[#FEF9EE] text-[var(--workspace-warning)] border border-[#F6E2B3]"
+                              : "bg-[var(--workspace-soft)] text-[var(--workspace-ink)] border border-[var(--workspace-tint)]"
                           )}
                         >
                           {act.type}
@@ -542,17 +542,17 @@ export default function ResolutionPage() {
                       <TableCell className="max-w-[300px]">
                         <div
                           title={act.title}
-                          className="font-semibold text-xs text-[#263B38] leading-tight truncate"
+                          className="font-semibold text-sm text-[var(--workspace-text)] leading-tight truncate"
                         >
                           {act.title}
                         </div>
-                        <div className="flex items-center gap-2 text-[10px] font-mono text-[#71847E] mt-0.5 truncate">
+                        <div className="flex items-center gap-2 text-[12px] font-mono text-[var(--workspace-muted)] mt-0.5 truncate">
                           <span title={`Target Unit: ${act.stage}`}>Unit: {act.stage}</span>
                           {act.hypothesisId && (
                             <>
                               <span>•</span>
-                              <span className="text-[#174F49] font-bold flex items-center gap-0.5">
-                                <GitBranch className="h-2.5 w-2.5 text-[#38AFA0]" /> {act.hypothesisId.toUpperCase()}
+                              <span className="text-[var(--workspace-ink)] font-bold flex items-center gap-0.5">
+                                <GitBranch className="h-2.5 w-2.5 text-[var(--workspace-accent)]" /> {act.hypothesisId.toUpperCase()}
                               </span>
                             </>
                           )}
@@ -566,7 +566,7 @@ export default function ResolutionPage() {
                             e.stopPropagation();
                             setSelectedIncidentId(act.incidentId || "inc-01");
                           }}
-                          className="font-mono text-xs text-[#174F49] hover:underline hover:text-[#38AFA0] flex items-center gap-1"
+                          className="font-mono text-sm text-[var(--workspace-ink)] hover:underline hover:text-[var(--workspace-accent)] flex items-center gap-1"
                         >
                           {act.incidentRef}
                           <ExternalLink className="h-2.5 w-2.5 opacity-60" />
@@ -577,12 +577,12 @@ export default function ResolutionPage() {
                       <TableCell className="whitespace-nowrap">
                         <span
                           className={cn(
-                            "inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono uppercase font-bold",
-                            isVerified && "bg-[#EDF7F2] text-[#27845F] border border-[#C5E6D6]",
-                            isUnresolved && "bg-[#FDF2F2] text-[#D45F5F] border border-[#F8D7D7]",
-                            isInconclusive && "bg-[#FEF9EE] text-[#D69A36] border border-[#F6E2B3]",
-                            isNoChange && "bg-[#F6F9F8] text-[#71847E] border border-[#E1EAE6]",
-                            isRetestReq && "bg-[#EFF6FA] text-[#438BB5] border border-[#BFDCED]"
+                            "inline-flex items-center gap-1 px-2 py-0.5 rounded text-[12px] font-mono uppercase font-bold",
+                            isVerified && "bg-[var(--workspace-soft)] text-[var(--workspace-success)] border border-[#C5E6D6]",
+                            isUnresolved && "bg-[#FDF2F2] text-[var(--workspace-danger)] border border-[#F8D7D7]",
+                            isInconclusive && "bg-[#FEF9EE] text-[var(--workspace-warning)] border border-[#F6E2B3]",
+                            isNoChange && "bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] border border-[var(--workspace-border)]",
+                            isRetestReq && "bg-[#EFF6FA] text-[var(--workspace-info)] border border-[#BFDCED]"
                           )}
                         >
                           {isVerified && <CheckCircle2 className="h-3 w-3" />}
@@ -594,27 +594,27 @@ export default function ResolutionPage() {
                         </span>
                       </TableCell>
 
-                      <TableCell className="text-xs text-[#263B38] font-medium max-w-[140px] truncate whitespace-nowrap" title={act.owner}>
+                      <TableCell className="text-sm text-[var(--workspace-text)] font-medium max-w-[140px] truncate whitespace-nowrap" title={act.owner}>
                         {act.owner}
                       </TableCell>
 
-                      <TableCell className="font-mono text-xs text-[#71847E] whitespace-nowrap">{act.deadline}</TableCell>
+                      <TableCell className="font-mono text-sm text-[var(--workspace-muted)] whitespace-nowrap">{act.deadline}</TableCell>
 
                       <TableCell className="whitespace-nowrap">
                         {act.retestResult ? (
                           <span
                             className={cn(
-                              "text-[10px] font-mono font-medium px-1.5 py-0.5 rounded border inline-flex items-center gap-1",
+                              "text-[12px] font-mono font-medium px-1.5 py-0.5 rounded border inline-flex items-center gap-1",
                               act.retestResult.compliant
-                                ? "bg-[#EDF7F2] text-[#27845F] border-[#C5E6D6]"
-                                : "bg-[#FDF2F2] text-[#D45F5F] border-[#F8D7D7]"
+                                ? "bg-[var(--workspace-soft)] text-[var(--workspace-success)] border-[#C5E6D6]"
+                                : "bg-[#FDF2F2] text-[var(--workspace-danger)] border-[#F8D7D7]"
                             )}
                           >
                             <FlaskConical className="h-3 w-3" />
                             {act.retestResult.value} {act.retestResult.unit}
                           </span>
                         ) : (
-                          <span className="text-[10px] font-mono text-[#71847E] italic">
+                          <span className="text-[12px] font-mono text-[var(--workspace-muted)] italic">
                             Retest Pending
                           </span>
                         )}
@@ -623,15 +623,15 @@ export default function ResolutionPage() {
                       {/* Scientific Gatekeeper Action Column */}
                       <TableCell className="text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                         {act.doeVerified ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] text-[#27845F] font-mono font-bold bg-[#EDF7F2] px-2 py-1 rounded border border-[#C5E6D6]">
+                          <span className="inline-flex items-center gap-1 text-[12px] text-[var(--workspace-success)] font-mono font-bold bg-[var(--workspace-soft)] px-2 py-1 rounded border border-[#C5E6D6]">
                             <CheckCircle2 className="h-3.5 w-3.5" />
-                            DoE Form 12 Sealed
+                            Demo sign-off recorded
                           </span>
                         ) : isVerified ? (
                           <Button
                             variant="primary"
                             size="sm"
-                            className="h-7 text-[10px] font-mono px-2"
+                            className="h-7 text-[12px] font-mono px-2"
                             onClick={() => handleOpenSignoff(act)}
                           >
                             <Award className="h-3 w-3 mr-1" />
@@ -641,7 +641,7 @@ export default function ResolutionPage() {
                           <Button
                             variant="secondary"
                             size="sm"
-                            className="h-7 text-[10px] font-mono px-2 hover:bg-[#174F49] hover:text-white transition-colors"
+                            className="h-7 text-[12px] font-mono px-2 hover:bg-[var(--workspace-ink)] hover:text-white transition-colors"
                             onClick={() => handleOpenRetest(act)}
                           >
                             <FlaskConical className="h-3 w-3 mr-1" />
@@ -691,10 +691,10 @@ export default function ResolutionPage() {
           </div>
         }
       >
-        <form onSubmit={handleCreateCapa} className="space-y-3.5 text-xs">
+        <form onSubmit={handleCreateCapa} className="space-y-3.5 text-sm">
           <div>
-            <label className="text-[11px] font-medium text-[#263B38] block mb-1">
-              Mandate / Action Title <span className="text-[#D45F5F]">*</span>
+            <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
+              Mandate / Action Title <span className="text-[var(--workspace-danger)]">*</span>
             </label>
             <Input
               placeholder="e.g. Clean and recalibrate optical DO probe membrane in Aeration Basin #02"
@@ -706,7 +706,7 @@ export default function ResolutionPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+              <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                 Linked Incident Record
               </label>
               <Select
@@ -722,7 +722,7 @@ export default function ResolutionPage() {
             </div>
 
             <div>
-              <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+              <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                 Target Treatment Stage
               </label>
               <Select
@@ -741,7 +741,7 @@ export default function ResolutionPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+              <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                 Remediation Type
               </label>
               <Select
@@ -754,7 +754,7 @@ export default function ResolutionPage() {
             </div>
 
             <div>
-              <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+              <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                 Priority Tier
               </label>
               <Select
@@ -770,7 +770,7 @@ export default function ResolutionPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+              <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                 Responsible Engineer
               </label>
               <Select
@@ -785,7 +785,7 @@ export default function ResolutionPage() {
             </div>
 
             <div>
-              <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+              <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                 Target Due Date
               </label>
               <Input
@@ -818,17 +818,17 @@ export default function ResolutionPage() {
             </div>
           }
         >
-          <form onSubmit={handleSubmitRetest} className="space-y-4 text-xs">
-            <div className="rounded-lg bg-[#EAF2EF] p-3 border border-[#B9DED3]">
-              <div className="font-bold text-[#174F49] text-xs">Target Mandate: {selectedCapa.title}</div>
-              <div className="text-[11px] text-[#71847E] font-sans mt-0.5">
+          <form onSubmit={handleSubmitRetest} className="space-y-4 text-sm">
+            <div className="rounded-lg bg-[var(--workspace-soft)] p-3 border border-[var(--workspace-tint)]">
+              <div className="font-bold text-[var(--workspace-ink)] text-sm">Target Mandate: {selectedCapa.title}</div>
+              <div className="text-[12px] text-[var(--workspace-muted)] font-sans mt-0.5">
                 Incident: {selectedCapa.incidentRef} • Assigned: {selectedCapa.owner}
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+                <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                   Parameter Being Retested
                 </label>
                 <Select
@@ -844,7 +844,7 @@ export default function ResolutionPage() {
               </div>
 
               <div>
-                <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+                <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                   Sampling Point Stream
                 </label>
                 <Input
@@ -857,8 +857,8 @@ export default function ResolutionPage() {
 
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="text-[11px] font-medium text-[#263B38] block mb-1">
-                  Measured Lab Result <span className="text-[#D45F5F]">*</span>
+                <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
+                  Measured Lab Result <span className="text-[var(--workspace-danger)]">*</span>
                 </label>
                 <Input
                   type="number"
@@ -870,21 +870,21 @@ export default function ResolutionPage() {
               </div>
 
               <div>
-                <label className="text-[11px] font-medium text-[#263B38] block mb-1">Unit</label>
-                <Input value={retestUnit} disabled className="bg-[#F6F9F8] font-mono" />
+                <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">Unit</label>
+                <Input value={retestUnit} disabled className="bg-[var(--workspace-canvas)] font-mono" />
               </div>
 
               <div>
-                <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+                <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                   Statutory Limit (ECR 2023)
                 </label>
-                <Input value={retestLimit} disabled className="bg-[#F6F9F8] font-mono" />
+                <Input value={retestLimit} disabled className="bg-[var(--workspace-canvas)] font-mono" />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+                <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                   Accredited Test Method
                 </label>
                 <Input
@@ -895,7 +895,7 @@ export default function ResolutionPage() {
               </div>
 
               <div>
-                <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+                <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                   Provenance Source Stamp
                 </label>
                 <Select
@@ -910,17 +910,17 @@ export default function ResolutionPage() {
             </div>
 
             {/* 8-Point Scientific Comparability Engine Simulator Controls */}
-            <div className="rounded-xl border border-[#E1EAE6] bg-[#F6F9F8] p-3 space-y-2">
-              <span className="text-[10px] uppercase font-mono font-bold text-[#174F49] block">
+            <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2">
+              <span className="text-[12px] uppercase font-mono font-bold text-[var(--workspace-ink)] block">
                 Scientific Comparability Pre-Validation:
               </span>
-              <div className="grid grid-cols-2 gap-2 text-[11px] font-sans">
+              <div className="grid grid-cols-2 gap-2 text-[12px] font-sans">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={reportingWindowValid}
                     onChange={(e) => setReportingWindowValid(e.target.checked)}
-                    className="accent-[#38AFA0]"
+                    className="accent-[var(--workspace-accent)]"
                   />
                   <span>Reporting Window Valid (Hydraulic Retention)</span>
                 </label>
@@ -929,7 +929,7 @@ export default function ResolutionPage() {
                     type="checkbox"
                     checked={methodCompatible}
                     onChange={(e) => setMethodCompatible(e.target.checked)}
-                    className="accent-[#38AFA0]"
+                    className="accent-[var(--workspace-accent)]"
                   />
                   <span>Method Compatible with Standard (APHA/ISO)</span>
                 </label>
@@ -938,7 +938,7 @@ export default function ResolutionPage() {
                     type="checkbox"
                     checked={sampleTypeMatched}
                     onChange={(e) => setSampleTypeMatched(e.target.checked)}
-                    className="accent-[#38AFA0]"
+                    className="accent-[var(--workspace-accent)]"
                   />
                   <span>Sample Type Appropriate (Composite vs Grab)</span>
                 </label>
@@ -947,7 +947,7 @@ export default function ResolutionPage() {
                     type="checkbox"
                     checked={metadataComplete}
                     onChange={(e) => setMetadataComplete(e.target.checked)}
-                    className="accent-[#38AFA0]"
+                    className="accent-[var(--workspace-accent)]"
                   />
                   <span>Complete Metadata & Certifying Stamp</span>
                 </label>
@@ -968,17 +968,17 @@ export default function ResolutionPage() {
               return (
                 <div
                   className={cn(
-                    "rounded-xl border p-3 flex items-center justify-between text-xs",
-                    predictedState === "VERIFIED_IMPROVEMENT" && "border-[#C5E6D6] bg-[#EDF7F2]",
+                    "rounded-xl border p-3 flex items-center justify-between text-sm",
+                    predictedState === "VERIFIED_IMPROVEMENT" && "border-[#C5E6D6] bg-[var(--workspace-soft)]",
                     predictedState === "UNRESOLVED_DEVIATION" && "border-[#F8D7D7] bg-[#FDF2F2]",
                     predictedState === "INCONCLUSIVE" && "border-[#F6E2B3] bg-[#FEF9EE]"
                   )}
                 >
                   <div>
-                    <div className="font-bold text-xs text-[#263B38]">
+                    <div className="font-bold text-sm text-[var(--workspace-text)]">
                       Predicted Resolution State: {predictedState.replace(/_/g, " ")}
                     </div>
-                    <div className="text-[10px] text-[#71847E] mt-0.5">
+                    <div className="text-[12px] text-[var(--workspace-muted)] mt-0.5">
                       {predictedState === "VERIFIED_IMPROVEMENT"
                         ? "Retest clears comparability gate and meets statutory limits. Ready for DoE attestation."
                         : predictedState === "INCONCLUSIVE"
@@ -986,7 +986,7 @@ export default function ResolutionPage() {
                         : "Effluent still breaches statutory bound. Work order must remain in active remediation."}
                     </div>
                   </div>
-                  <span className="font-mono font-bold text-xs uppercase px-2 py-1 rounded bg-white border">
+                  <span className="font-mono font-bold text-sm uppercase px-2 py-1 rounded bg-white border">
                     {predictedState}
                   </span>
                 </div>
@@ -994,8 +994,8 @@ export default function ResolutionPage() {
             })()}
 
             <div>
-              <label className="text-[11px] font-medium text-[#263B38] block mb-1">
-                Certifying Analyst / Chemist <span className="text-[#D45F5F]">*</span>
+              <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
+                Certifying Analyst / Chemist <span className="text-[var(--workspace-danger)]">*</span>
               </label>
               <Input
                 value={retestTester}
@@ -1036,9 +1036,9 @@ export default function ResolutionPage() {
           </div>
         }
       >
-        <form onSubmit={handleSubmitSignoff} className="space-y-3.5 text-xs">
+        <form onSubmit={handleSubmitSignoff} className="space-y-3.5 text-sm">
           <div>
-            <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+            <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
               Select Verified Work Order to Seal
             </label>
             <Select
@@ -1060,11 +1060,11 @@ export default function ResolutionPage() {
 
             if (!isVerified) {
               return (
-                <div className="rounded-xl border border-[#F8D7D7] bg-[#FDF2F2] p-3 text-xs text-[#D45F5F] flex items-start gap-2.5">
+                <div className="rounded-xl border border-[#F8D7D7] bg-[#FDF2F2] p-3 text-sm text-[var(--workspace-danger)] flex items-start gap-2.5">
                   <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
                   <div>
                     <div className="font-bold">Closure Blocked by Scientific Gatekeeper</div>
-                    <div className="text-[11px] mt-0.5 opacity-90 leading-relaxed">
+                    <div className="text-[12px] mt-0.5 opacity-90 leading-relaxed">
                       This work order is in state <strong>{target?.resolutionState || "RETEST_REQUIRED"}</strong>. Statutory closure is prohibited until an accredited laboratory retest confirms <strong>VERIFIED_IMPROVEMENT</strong>.
                     </div>
                   </div>
@@ -1073,11 +1073,11 @@ export default function ResolutionPage() {
             }
 
             return (
-              <div className="rounded-xl border border-[#C5E6D6] bg-[#EDF7F2] p-3 text-xs text-[#27845F] flex items-start gap-2.5">
+              <div className="rounded-xl border border-[#C5E6D6] bg-[var(--workspace-soft)] p-3 text-sm text-[var(--workspace-success)] flex items-start gap-2.5">
                 <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
                 <div>
                   <div className="font-bold">Scientific Gatekeeper Cleared</div>
-                  <div className="text-[11px] mt-0.5 opacity-90 leading-relaxed">
+                  <div className="text-[12px] mt-0.5 opacity-90 leading-relaxed">
                     Retest confirmed compliant ({target?.retestResult?.value} {target?.retestResult?.unit}) with full 8-point comparability validation. Ready for legal sealing.
                   </div>
                 </div>
@@ -1087,7 +1087,7 @@ export default function ResolutionPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+              <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                 Certifying ETP Officer
               </label>
               <Input
@@ -1098,7 +1098,7 @@ export default function ResolutionPage() {
             </div>
 
             <div>
-              <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+              <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                 DoE Inspector Registration #
               </label>
               <Input
@@ -1110,10 +1110,10 @@ export default function ResolutionPage() {
           </div>
 
           <div>
-            <label className="text-[11px] font-medium text-[#263B38] block mb-1">
-              Statutory Declaration
+            <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
+              Reviewer confirmation
             </label>
-            <div className="rounded-lg bg-[#F6F9F8] p-3 border border-[#E1EAE6] text-[11px] text-[#71847E] font-sans leading-relaxed">
+            <div className="rounded-lg bg-[var(--workspace-canvas)] p-3 border border-[var(--workspace-border)] text-[12px] text-[var(--workspace-muted)] font-sans leading-relaxed">
               I hereby certify under penalty of administrative sanctions that all corrective actions specified above have been inspected and verified against the effluent discharge standards set forth in Bangladesh Environment Conservation Rules (ECR) 2023 Schedule 12.
             </div>
           </div>
@@ -1123,9 +1123,9 @@ export default function ResolutionPage() {
               type="checkbox"
               checked={statutoryAgreed}
               onChange={(e) => setStatutoryAgreed(e.target.checked)}
-              className="mt-0.5 accent-[#38AFA0]"
+              className="mt-0.5 accent-[var(--workspace-accent)]"
             />
-            <span className="text-[11px] text-[#263B38]">
+            <span className="text-[12px] text-[var(--workspace-text)]">
               I confirm that all remedial work and laboratory retest evidence have been inspected and meet statutory limits.
             </span>
           </label>
@@ -1185,18 +1185,18 @@ export default function ResolutionPage() {
             </div>
           }
         >
-          <div className="space-y-4 text-xs">
+          <div className="space-y-4 text-sm">
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-[#E1EAE6] bg-[#F6F9F8] p-3 shadow-2xs">
-                <span className="text-[10px] uppercase font-mono text-[#71847E] block">Scientific Resolution State</span>
-                <span className="font-bold text-[#174F49] text-sm mt-0.5 block font-mono">
+              <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 shadow-2xs">
+                <span className="text-[12px] uppercase font-mono text-[var(--workspace-muted)] block">Scientific Resolution State</span>
+                <span className="font-bold text-[var(--workspace-ink)] text-sm mt-0.5 block font-mono">
                   {(inspectCapa.resolutionState || "RETEST_REQUIRED").replace(/_/g, " ")}
                 </span>
               </div>
 
-              <div className="rounded-xl border border-[#E1EAE6] bg-[#F6F9F8] p-3 shadow-2xs">
-                <span className="text-[10px] uppercase font-mono text-[#71847E] block">Target Stage</span>
-                <span className="font-bold text-[#263B38] text-sm mt-0.5 block truncate">
+              <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 shadow-2xs">
+                <span className="text-[12px] uppercase font-mono text-[var(--workspace-muted)] block">Target Stage</span>
+                <span className="font-bold text-[var(--workspace-text)] text-sm mt-0.5 block truncate">
                   {inspectCapa.stage}
                 </span>
               </div>
@@ -1204,17 +1204,17 @@ export default function ResolutionPage() {
 
             {/* Investigation Traceability Card */}
             {inspectCapa.hypothesisId && (
-              <div className="rounded-xl border border-[#B9DED3] bg-[#EAF2EF] p-3.5 flex items-center justify-between text-xs">
+              <div className="rounded-xl border border-[var(--workspace-tint)] bg-[var(--workspace-soft)] p-3.5 flex items-center justify-between text-sm">
                 <div>
-                  <span className="text-[10px] font-mono font-bold uppercase text-[#174F49] block">
+                  <span className="text-[12px] font-mono font-bold uppercase text-[var(--workspace-ink)] block">
                     Linked Investigation Origin
                   </span>
-                  <div className="font-bold text-[#263B38] mt-0.5">
+                  <div className="font-bold text-[var(--workspace-text)] mt-0.5">
                     Hypothesis {inspectCapa.hypothesisId.toUpperCase()} • Incident {inspectCapa.incidentRef}
                   </div>
                 </div>
                 <Link href="/investigation">
-                  <Button variant="outline" size="sm" className="text-xs h-7 bg-white">
+                  <Button variant="outline" size="sm" className="text-sm h-7 bg-white">
                     Inspect Reasoning Graph <ArrowRight className="h-3 w-3 ml-1" />
                   </Button>
                 </Link>
@@ -1224,49 +1224,49 @@ export default function ResolutionPage() {
             {/* 8-Point Scientific Comparability Breakdown */}
             {inspectCapa.comparabilityCheck && (
               <div className="space-y-2">
-                <h5 className="text-[11px] font-bold uppercase tracking-wide text-[#174F49] flex items-center gap-1.5">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#38AFA0]" />
+                <h5 className="text-[12px] font-bold uppercase tracking-wide text-[var(--workspace-ink)] flex items-center gap-1.5">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[var(--workspace-accent)]" />
                   8-Point Scientific Comparability Audit
                 </h5>
 
-                <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-3 space-y-2">
-                  <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
+                <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-3 space-y-2">
+                  <div className="grid grid-cols-2 gap-2 text-[12px] font-mono">
                     <div className="flex items-center gap-1.5">
-                      {inspectCapa.comparabilityCheck.parameterValid ? <CheckCircle2 className="h-3.5 w-3.5 text-[#27845F]" /> : <XCircle className="h-3.5 w-3.5 text-[#D45F5F]" />}
+                      {inspectCapa.comparabilityCheck.parameterValid ? <CheckCircle2 className="h-3.5 w-3.5 text-[var(--workspace-success)]" /> : <XCircle className="h-3.5 w-3.5 text-[var(--workspace-danger)]" />}
                       <span>Parameter Identity</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      {inspectCapa.comparabilityCheck.unitCompatible ? <CheckCircle2 className="h-3.5 w-3.5 text-[#27845F]" /> : <XCircle className="h-3.5 w-3.5 text-[#D45F5F]" />}
+                      {inspectCapa.comparabilityCheck.unitCompatible ? <CheckCircle2 className="h-3.5 w-3.5 text-[var(--workspace-success)]" /> : <XCircle className="h-3.5 w-3.5 text-[var(--workspace-danger)]" />}
                       <span>Unit Compatibility</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      {inspectCapa.comparabilityCheck.samplingPointMatched ? <CheckCircle2 className="h-3.5 w-3.5 text-[#27845F]" /> : <XCircle className="h-3.5 w-3.5 text-[#D45F5F]" />}
+                      {inspectCapa.comparabilityCheck.samplingPointMatched ? <CheckCircle2 className="h-3.5 w-3.5 text-[var(--workspace-success)]" /> : <XCircle className="h-3.5 w-3.5 text-[var(--workspace-danger)]" />}
                       <span>Sampling Stream Matched</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      {inspectCapa.comparabilityCheck.reportingWindowValid ? <CheckCircle2 className="h-3.5 w-3.5 text-[#27845F]" /> : <XCircle className="h-3.5 w-3.5 text-[#D45F5F]" />}
+                      {inspectCapa.comparabilityCheck.reportingWindowValid ? <CheckCircle2 className="h-3.5 w-3.5 text-[var(--workspace-success)]" /> : <XCircle className="h-3.5 w-3.5 text-[var(--workspace-danger)]" />}
                       <span>Retention Window Valid</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      {inspectCapa.comparabilityCheck.methodCompatible ? <CheckCircle2 className="h-3.5 w-3.5 text-[#27845F]" /> : <XCircle className="h-3.5 w-3.5 text-[#D45F5F]" />}
+                      {inspectCapa.comparabilityCheck.methodCompatible ? <CheckCircle2 className="h-3.5 w-3.5 text-[var(--workspace-success)]" /> : <XCircle className="h-3.5 w-3.5 text-[var(--workspace-danger)]" />}
                       <span>Standard Method Match</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      {inspectCapa.comparabilityCheck.sampleTypeMatched ? <CheckCircle2 className="h-3.5 w-3.5 text-[#27845F]" /> : <XCircle className="h-3.5 w-3.5 text-[#D45F5F]" />}
+                      {inspectCapa.comparabilityCheck.sampleTypeMatched ? <CheckCircle2 className="h-3.5 w-3.5 text-[var(--workspace-success)]" /> : <XCircle className="h-3.5 w-3.5 text-[var(--workspace-danger)]" />}
                       <span>Sample Type Appropriate</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      {inspectCapa.comparabilityCheck.metadataComplete ? <CheckCircle2 className="h-3.5 w-3.5 text-[#27845F]" /> : <XCircle className="h-3.5 w-3.5 text-[#D45F5F]" />}
+                      {inspectCapa.comparabilityCheck.metadataComplete ? <CheckCircle2 className="h-3.5 w-3.5 text-[var(--workspace-success)]" /> : <XCircle className="h-3.5 w-3.5 text-[var(--workspace-danger)]" />}
                       <span>Metadata & Stamp Complete</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      {inspectCapa.comparabilityCheck.provenanceTraceable ? <CheckCircle2 className="h-3.5 w-3.5 text-[#27845F]" /> : <XCircle className="h-3.5 w-3.5 text-[#D45F5F]" />}
+                      {inspectCapa.comparabilityCheck.provenanceTraceable ? <CheckCircle2 className="h-3.5 w-3.5 text-[var(--workspace-success)]" /> : <XCircle className="h-3.5 w-3.5 text-[var(--workspace-danger)]" />}
                       <span>Traceable Provenance</span>
                     </div>
                   </div>
 
                   {inspectCapa.comparabilityCheck.reasons.length > 0 && (
-                    <div className="pt-2 border-t border-[#E1EAE6] text-[10px] text-[#71847E] font-sans">
+                    <div className="pt-2 border-t border-[var(--workspace-border)] text-[12px] text-[var(--workspace-muted)] font-sans">
                       {inspectCapa.comparabilityCheck.reasons.map((r, i) => (
                         <div key={i}>• {r}</div>
                       ))}
@@ -1278,22 +1278,22 @@ export default function ResolutionPage() {
 
             {/* Retest Result Card */}
             {inspectCapa.retestResult && (
-              <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-2xs space-y-2">
-                <span className="text-[10px] uppercase font-mono text-[#71847E] font-bold block">
+              <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 shadow-2xs space-y-2">
+                <span className="text-[12px] uppercase font-mono text-[var(--workspace-muted)] font-bold block">
                   Laboratory Retest Verification Record
                 </span>
                 <div className="flex items-baseline justify-between">
-                  <span className="text-sm font-bold text-[#174F49]">
+                  <span className="text-sm font-bold text-[var(--workspace-ink)]">
                     {inspectCapa.retestResult.parameter}
                   </span>
-                  <span className="text-base font-mono font-bold text-[#27845F]">
+                  <span className="text-base font-mono font-bold text-[var(--workspace-success)]">
                     {inspectCapa.retestResult.value} {inspectCapa.retestResult.unit}
                   </span>
                 </div>
-                <div className="text-[11px] text-[#71847E] font-sans">
+                <div className="text-[12px] text-[var(--workspace-muted)] font-sans">
                   Method: {inspectCapa.retestResult.method || "APHA Standard Method"} • Sample: {inspectCapa.retestResult.sampleType || "Composite"}
                 </div>
-                <div className="text-[10px] text-[#71847E] font-mono pt-2 border-t border-[#E1EAE6] flex justify-between">
+                <div className="text-[12px] text-[var(--workspace-muted)] font-mono pt-2 border-t border-[var(--workspace-border)] flex justify-between">
                   <span>Tested: {inspectCapa.retestResult.testedAt}</span>
                   <span>Analyst: {inspectCapa.retestResult.testedBy}</span>
                 </div>

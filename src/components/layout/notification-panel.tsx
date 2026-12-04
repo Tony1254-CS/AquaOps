@@ -30,16 +30,16 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
       <div className="fixed inset-0 z-40" onClick={onClose} />
 
       {/* Popover Card */}
-      <div className="fixed inset-x-3 top-16 sm:inset-x-auto sm:absolute sm:right-0 sm:top-12 z-50 sm:w-96 rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] shadow-xl animate-in fade-in-0 zoom-in-95 duration-150 select-none">
+      <div className="fixed inset-x-3 top-16 sm:inset-x-auto sm:absolute sm:right-0 sm:top-12 z-50 sm:w-96 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-xl animate-in fade-in-0 zoom-in-95 duration-150 select-none">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#E1EAE6] px-4 py-3">
+        <div className="flex items-center justify-between border-b border-[var(--workspace-border)] px-4 py-3">
           <div className="flex items-center gap-2">
-            <Bell className="h-4 w-4 text-[#174F49]" />
-            <h3 className="text-xs font-semibold text-[#263B38]">
+            <Bell className="h-4 w-4 text-[var(--workspace-ink)]" />
+            <h3 className="text-sm font-semibold text-[var(--workspace-text)]">
               Environmental Alerts
             </h3>
             {unreadCount > 0 && (
-              <span className="rounded-full bg-[#FDF2F2] px-2 py-0.5 text-[10px] font-mono font-bold text-[#D45F5F] border border-[#FAD2D2]">
+              <span className="rounded-full bg-[#FDF2F2] px-2 py-0.5 text-[12px] font-mono font-bold text-[#D45F5F] border border-[#FAD2D2]">
                 {unreadCount} New
               </span>
             )}
@@ -48,13 +48,13 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
             <button
               onClick={markAllNotificationsRead}
               title="Mark all as read"
-              className="text-[#71847E] hover:text-[#174F49] p-1.5 rounded-lg hover:bg-[#F6F9F8] transition-colors"
+              className="text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] p-1.5 rounded-lg hover:bg-[var(--workspace-canvas)] transition-colors"
             >
               <CheckCheck className="h-4 w-4" />
             </button>
             <button
               onClick={onClose}
-              className="text-[#71847E] hover:text-[#263B38] p-1.5 rounded-lg hover:bg-[#F6F9F8] transition-colors"
+              className="text-[var(--workspace-muted)] hover:text-[var(--workspace-text)] p-1.5 rounded-lg hover:bg-[var(--workspace-canvas)] transition-colors"
             >
               <X className="h-4 w-4" />
             </button>
@@ -62,14 +62,14 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 border-b border-[#E1EAE6] px-4 py-2 bg-[#F6F9F8] text-[11px]">
+        <div className="flex items-center gap-1.5 border-b border-[var(--workspace-border)] px-4 py-2 bg-[var(--workspace-canvas)] text-[12px]">
           <button
             onClick={() => setFilter("all")}
             className={cn(
               "px-2.5 py-1 rounded-md transition-colors font-medium",
               filter === "all"
-                ? "bg-[#FFFFFF] text-[#174F49] shadow-xs font-semibold border border-[#E1EAE6]"
-                : "text-[#71847E] hover:text-[#263B38]"
+                ? "bg-[var(--workspace-surface)] text-[var(--workspace-ink)] shadow-xs font-semibold border border-[var(--workspace-border)]"
+                : "text-[var(--workspace-muted)] hover:text-[var(--workspace-text)]"
             )}
           >
             All ({notifications.length})
@@ -80,7 +80,7 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
               "px-2.5 py-1 rounded-md transition-colors font-medium",
               filter === "critical"
                 ? "bg-[#FDF2F2] text-[#D45F5F] font-semibold border border-[#FAD2D2]"
-                : "text-[#71847E] hover:text-[#D45F5F]"
+                : "text-[var(--workspace-muted)] hover:text-[#D45F5F]"
             )}
           >
             Critical
@@ -91,7 +91,7 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
               "px-2.5 py-1 rounded-md transition-colors font-medium",
               filter === "warning"
                 ? "bg-[#FEF9EE] text-[#D69A36] font-semibold border border-[#FBEAC9]"
-                : "text-[#71847E] hover:text-[#D69A36]"
+                : "text-[var(--workspace-muted)] hover:text-[#D69A36]"
             )}
           >
             Warning
@@ -99,9 +99,9 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
         </div>
 
         {/* Notification List */}
-        <div className="max-h-80 overflow-y-auto divide-y divide-[#E1EAE6]">
+        <div className="max-h-80 overflow-y-auto divide-y divide-[var(--workspace-border)]">
           {filteredNotifications.length === 0 ? (
-            <div className="p-6 text-center text-xs text-[#71847E]">
+            <div className="p-6 text-center text-sm text-[var(--workspace-muted)]">
               No alerts in this category
             </div>
           ) : (
@@ -110,8 +110,8 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
                 key={notif.id}
                 onClick={() => markNotificationRead(notif.id)}
                 className={cn(
-                  "flex items-start gap-3 p-3 text-xs transition-colors cursor-pointer",
-                  notif.read ? "bg-[#FFFFFF] opacity-75 hover:opacity-100 hover:bg-[#F6F9F8]" : "bg-[#F6F9F8] hover:bg-[#EAF2EF]"
+                  "flex items-start gap-3 p-3 text-sm transition-colors cursor-pointer",
+                  notif.read ? "bg-[var(--workspace-surface)] opacity-75 hover:opacity-100 hover:bg-[var(--workspace-canvas)]" : "bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-soft)]"
                 )}
               >
                 {/* Icon */}
@@ -130,23 +130,23 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
                 {/* Content */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-[#263B38] truncate">
+                    <span className="font-semibold text-[var(--workspace-text)] truncate">
                       {notif.title}
                     </span>
-                    <span className="text-[10px] text-[#71847E] whitespace-nowrap font-mono">
+                    <span className="text-[12px] text-[var(--workspace-muted)] whitespace-nowrap font-mono">
                       {notif.timestamp}
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] text-[#71847E] font-sans leading-relaxed line-clamp-2">
+                  <p className="mt-1 text-[12px] text-[var(--workspace-muted)] font-sans leading-relaxed line-clamp-2">
                     {notif.description}
                   </p>
-                  <div className="mt-1.5 flex items-center justify-between text-[10px] font-mono">
-                    <span className="text-[#174F49] font-medium">{notif.sourceModule}</span>
+                  <div className="mt-1.5 flex items-center justify-between text-[12px] font-mono">
+                    <span className="text-[var(--workspace-ink)] font-medium">{notif.sourceModule}</span>
                     {notif.actionUrl && (
                       <Link
                         href={notif.actionUrl}
                         onClick={onClose}
-                        className="inline-flex items-center gap-1 text-[#38AFA0] hover:underline font-semibold"
+                        className="inline-flex items-center gap-1 text-[var(--workspace-accent)] hover:underline font-semibold"
                       >
                         <span>Inspect Dossier</span>
                         <ExternalLink className="h-3 w-3" />
@@ -165,11 +165,11 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
         </div>
 
         {/* Footer */}
-        <div className="border-t border-[#E1EAE6] bg-[#F6F9F8] px-4 py-2.5 text-center text-[11px]">
+        <div className="border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-4 py-2.5 text-center text-[12px]">
           <Link
             href="/incidents"
             onClick={onClose}
-            className="font-semibold text-[#174F49] hover:text-[#38AFA0] transition-colors"
+            className="font-semibold text-[var(--workspace-ink)] hover:text-[var(--workspace-accent)] transition-colors"
           >
             Open Full Incident Triage Center →
           </Link>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { ShellLayout } from "@/components/layout/shell-layout";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -62,7 +61,7 @@ export default function RootLayout({
         className="min-h-full bg-[#F6F9F8] text-[#263B38] font-sans selection:bg-[#B9DED3] selection:text-[#174F49]"
         suppressHydrationWarning
       >
-        <ShellLayout>{children}</ShellLayout>
+        {children}
       </body>
     </html>
   );

@@ -6,19 +6,19 @@ const Card = React.forwardRef<
   React.HTMLAttributes<HTMLDivElement> & { accentColor?: "cyan" | "emerald" | "amber" | "red" | "ai" | "none" }
 >(({ className, accentColor = "none", ...props }, ref) => {
   const accentBorder = {
-    none: "border-[#E1EAE6]",
-    cyan: "border-[#E1EAE6] border-t-3 border-t-[#38AFA0]",
-    emerald: "border-[#E1EAE6] border-t-3 border-t-[#27845F]",
-    amber: "border-[#E1EAE6] border-t-3 border-t-[#D69A36]",
-    red: "border-[#E1EAE6] border-t-3 border-t-[#D45F5F]",
-    ai: "border-[#E1EAE6] border-t-3 border-t-[#438BB5]",
+    none: "border-[var(--workspace-border)]",
+    cyan: "border-[var(--workspace-border)] border-t-3 border-t-[var(--workspace-accent)]",
+    emerald: "border-[var(--workspace-border)] border-t-3 border-t-[var(--workspace-success)]",
+    amber: "border-[var(--workspace-border)] border-t-3 border-t-[var(--workspace-warning)]",
+    red: "border-[var(--workspace-border)] border-t-3 border-t-[var(--workspace-danger)]",
+    ai: "border-[var(--workspace-border)] border-t-3 border-t-[var(--workspace-info)]",
   };
 
   return (
     <div
       ref={ref}
       className={cn(
-        "rounded-xl bg-[#FFFFFF] text-[#263B38] shadow-xs transition-all duration-150 border",
+        "rounded-xl bg-[var(--workspace-surface)] text-[var(--workspace-text)] shadow-xs transition-all duration-150 border",
         accentBorder[accentColor],
         className
       )}
@@ -47,7 +47,7 @@ const CardTitle = React.forwardRef<
   <h3
     ref={ref}
     className={cn(
-      "text-sm font-semibold tracking-tight text-[#263B38] flex items-center gap-2",
+      "text-sm font-semibold tracking-tight text-[var(--workspace-text)] flex items-center gap-2",
       className
     )}
     {...props}
@@ -61,7 +61,7 @@ const CardDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn("text-xs text-[#71847E] font-normal leading-relaxed", className)}
+    className={cn("text-sm text-[var(--workspace-muted)] font-normal leading-relaxed", className)}
     {...props}
   />
 ));
@@ -81,7 +81,7 @@ const CardFooter = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex items-center p-5 pt-0 text-xs text-[#71847E] border-t border-[#E1EAE6] mt-3", className)}
+    className={cn("flex items-center p-5 pt-0 text-sm text-[var(--workspace-muted)] border-t border-[var(--workspace-border)] mt-3", className)}
     {...props}
   />
 ));

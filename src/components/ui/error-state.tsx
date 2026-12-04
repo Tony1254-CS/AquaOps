@@ -21,22 +21,22 @@ export function ErrorState({
   return (
     <div
       className={cn(
-        "flex min-h-[220px] flex-col items-center justify-center rounded-xl border border-[#F5C2C2] bg-[#FDF2F2] p-8 text-center text-[#263B38]",
+        "flex min-h-[220px] flex-col items-center justify-center rounded-xl border border-[#F5C2C2] bg-[#FDF2F2] p-8 text-center text-[var(--workspace-text)]",
         className
       )}
     >
-      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#FFFFFF] border border-[#F5C2C2] text-[#D45F5F] mb-3 shadow-sm">
+      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--workspace-surface)] border border-[#F5C2C2] text-[var(--workspace-danger)] mb-3 shadow-sm">
         <ShieldAlert className="h-6 w-6" />
       </div>
       <div className="flex items-center gap-2">
-        <span className="text-[10px] font-mono uppercase bg-[#FFFFFF] text-[#D45F5F] px-2 py-0.5 rounded border border-[#F5C2C2]">
+        <span className="text-[12px] font-mono uppercase bg-[var(--workspace-surface)] text-[var(--workspace-danger)] px-2 py-0.5 rounded border border-[#F5C2C2]">
           {errorCode}
         </span>
       </div>
-      <h3 className="mt-2 text-xs font-semibold text-[#D45F5F]">
+      <h3 className="mt-2 text-sm font-semibold text-[var(--workspace-danger)]">
         {title}
       </h3>
-      <p className="mt-1 max-w-md text-xs text-[#71847E] leading-relaxed font-sans">
+      <p className="mt-1 max-w-md text-sm text-[var(--workspace-muted)] leading-relaxed font-sans">
         {message}
       </p>
       {onRetry && (
@@ -66,15 +66,15 @@ export function AlertBanner({
   className?: string;
 }) {
   const styles = {
-    warning: "bg-[#FEF9EE] border-[#F6E2B3] text-[#D69A36]",
-    critical: "bg-[#FDF2F2] border-[#F5C2C2] text-[#D45F5F]",
-    info: "bg-[#EFF6FA] border-[#BFDCED] text-[#438BB5]",
+    warning: "bg-[#FEF9EE] border-[#F6E2B3] text-[var(--workspace-warning)]",
+    critical: "bg-[#FDF2F2] border-[#F5C2C2] text-[var(--workspace-danger)]",
+    info: "bg-[#EFF6FA] border-[#BFDCED] text-[var(--workspace-info)]",
   };
 
   return (
     <div
       className={cn(
-        "flex items-start justify-between gap-3 rounded-lg border p-3.5 text-xs shadow-xs",
+        "flex items-start justify-between gap-3 rounded-lg border p-3.5 text-sm shadow-xs",
         styles[variant],
         className
       )}
@@ -85,7 +85,7 @@ export function AlertBanner({
           <div className="font-semibold">
             {title}
           </div>
-          <div className="text-[11px] text-[#263B38] font-sans mt-0.5 leading-relaxed">
+          <div className="text-[12px] text-[var(--workspace-text)] font-sans mt-0.5 leading-relaxed">
             {message}
           </div>
         </div>
@@ -93,7 +93,7 @@ export function AlertBanner({
       {onDismiss && (
         <button
           onClick={onDismiss}
-          className="text-[#71847E] hover:text-[#263B38] text-[10px] font-mono transition-colors"
+          className="text-[var(--workspace-muted)] hover:text-[var(--workspace-text)] text-[12px] font-mono transition-colors"
         >
           Dismiss
         </button>

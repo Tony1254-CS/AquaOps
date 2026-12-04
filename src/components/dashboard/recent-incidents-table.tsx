@@ -35,12 +35,12 @@ export function RecentIncidentsTable({ incidents }: RecentIncidentsTableProps) {
 
   const getStatusDisplay = (status: IncidentRecord["status"]) => {
     const config = {
-      detected: { label: "Alarm Detected", color: "text-[#D45F5F] bg-[#FDF2F2] border-[#F5C2C2]" },
-      investigating: { label: "Root Cause Analysis", color: "text-[#D69A36] bg-[#FEF9EE] border-[#F6E2B3]" },
-      containment: { label: "Containment Engaged", color: "text-[#174F49] bg-[#EAF2EF] border-[#B9DED3]" },
-      corrective_action: { label: "CAPA Underway", color: "text-[#438BB5] bg-[#EFF6FA] border-[#BFDCED]" },
-      resolved: { label: "Resolved", color: "text-[#27845F] bg-[#EDF7F2] border-[#C5E6D6]" },
-      verified: { label: "DoE Verified", color: "text-[#27845F] bg-[#EDF7F2] border-[#27845F] font-bold" },
+      detected: { label: "Alarm Detected", color: "text-[var(--workspace-danger)] bg-[#FDF2F2] border-[#F5C2C2]" },
+      investigating: { label: "Root Cause Analysis", color: "text-[var(--workspace-warning)] bg-[#FEF9EE] border-[#F6E2B3]" },
+      containment: { label: "Containment Engaged", color: "text-[var(--workspace-ink)] bg-[var(--workspace-soft)] border-[var(--workspace-tint)]" },
+      corrective_action: { label: "CAPA Underway", color: "text-[var(--workspace-info)] bg-[#EFF6FA] border-[#BFDCED]" },
+      resolved: { label: "Resolved", color: "text-[var(--workspace-success)] bg-[var(--workspace-soft)] border-[#C5E6D6]" },
+      verified: { label: "Retest reviewed", color: "text-[var(--workspace-success)] bg-[var(--workspace-soft)] border-[var(--workspace-success)] font-bold" },
     };
     return config[status];
   };
@@ -51,30 +51,30 @@ export function RecentIncidentsTable({ incidents }: RecentIncidentsTableProps) {
   };
 
   return (
-    <div className="rounded-2xl border border-[#E1EAE6] bg-[#FFFFFF] p-5 shadow-xs select-none">
+    <div className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-5 shadow-xs select-none">
       {/* Table Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E1EAE6] pb-3 mb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[var(--workspace-border)] pb-3 mb-4">
         <div>
-          <h3 className="text-xs font-bold uppercase tracking-wide text-[#174F49] flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-[#D69A36]" />
-            Active & Recent ETP Incident Log
+          <h3 className="text-sm font-bold uppercase tracking-wide text-[var(--workspace-ink)] flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 text-[var(--workspace-warning)]" />
+            Cases that need a closer look.
           </h3>
-          <p className="mt-0.5 text-[11px] text-[#71847E] font-sans">
-            Real-time threshold breaches, operational upsets, and regulatory compliance investigations
+          <p className="mt-0.5 text-[12px] text-[var(--workspace-muted)] font-sans">
+            Illustrative incident scenarios, assigned ownership and review status.
           </p>
         </div>
 
         <Link
           href="/incidents"
-          className="text-xs font-semibold text-[#174F49] hover:text-[#38AFA0] uppercase tracking-wide flex items-center gap-1 transition-colors"
+          className="text-sm font-semibold text-[var(--workspace-ink)] hover:text-[var(--workspace-accent)] uppercase tracking-wide flex items-center gap-1 transition-colors"
         >
-          <span>Open Incident Center</span>
+          <span>View all cases</span>
           <ChevronRight className="h-3.5 w-3.5" />
         </Link>
       </div>
 
       {/* Responsive Table */}
-      <div className="overflow-x-auto rounded-xl border border-[#E1EAE6]">
+      <div className="overflow-x-auto rounded-xl border border-[var(--workspace-border)]">
         <Table className="min-w-[850px]">
           <TableHeader>
             <TableRow>
@@ -94,11 +94,11 @@ export function RecentIncidentsTable({ incidents }: RecentIncidentsTableProps) {
                 <TableRow
                   key={inc.id}
                   onClick={() => handleInspect(inc.id)}
-                  className="group cursor-pointer hover:bg-[#F6F9F8] transition-colors"
+                  className="group cursor-pointer hover:bg-[var(--workspace-canvas)] transition-colors"
                 >
                   {/* Code */}
                   <TableCell
-                    className="font-mono text-[#174F49] font-semibold whitespace-nowrap hover:underline"
+                    className="font-mono text-[var(--workspace-ink)] font-semibold whitespace-nowrap hover:underline"
                   >
                     {inc.incidentCode}
                   </TableCell>
@@ -112,24 +112,24 @@ export function RecentIncidentsTable({ incidents }: RecentIncidentsTableProps) {
                   <TableCell className="max-w-[260px] md:max-w-xs">
                     <div
                       title={inc.title}
-                      className="font-semibold text-xs text-[#263B38] group-hover:text-[#174F49] transition-colors truncate"
+                      className="font-semibold text-sm text-[var(--workspace-text)] group-hover:text-[var(--workspace-ink)] transition-colors truncate"
                     >
                       {inc.title}
                     </div>
                     <div
                       title={`Stage: ${inc.stageName} • ${inc.train}`}
-                      className="text-[10px] text-[#71847E] font-mono mt-0.5 truncate"
+                      className="text-[12px] text-[var(--workspace-muted)] font-mono mt-0.5 truncate"
                     >
-                      Stage: <span className="text-[#263B38]">{inc.stageName}</span> • {inc.train}
+                      Stage: <span className="text-[var(--workspace-text)]">{inc.stageName}</span> • {inc.train}
                     </div>
                   </TableCell>
 
                   {/* Breached Parameter */}
                   <TableCell>
-                    <div className="font-mono text-xs font-bold text-[#D45F5F]">
+                    <div className="font-mono text-sm font-bold text-[var(--workspace-danger)]">
                       {inc.recordedValue}
                     </div>
-                    <div className="text-[10px] text-[#71847E] font-mono">
+                    <div className="text-[12px] text-[var(--workspace-muted)] font-mono">
                       Limit: {inc.thresholdLimit}
                     </div>
                   </TableCell>
@@ -138,7 +138,7 @@ export function RecentIncidentsTable({ incidents }: RecentIncidentsTableProps) {
                   <TableCell>
                     <span
                       className={cn(
-                        "inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono uppercase font-medium border",
+                        "inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[12px] font-mono uppercase font-medium border",
                         statusCfg.color
                       )}
                     >
@@ -148,7 +148,7 @@ export function RecentIncidentsTable({ incidents }: RecentIncidentsTableProps) {
                   </TableCell>
 
                   {/* Assigned Engineer */}
-                  <TableCell className="text-[#263B38] text-xs font-medium">
+                  <TableCell className="text-[var(--workspace-text)] text-sm font-medium">
                     {inc.assignedEngineer}
                   </TableCell>
 
@@ -159,7 +159,7 @@ export function RecentIncidentsTable({ incidents }: RecentIncidentsTableProps) {
                         e.stopPropagation();
                         handleInspect(inc.id);
                       }}
-                      className="inline-flex items-center justify-center rounded p-1 text-[#71847E] hover:bg-[#EAF2EF] hover:text-[#174F49] transition-colors"
+                      className="inline-flex items-center justify-center rounded p-1 text-[var(--workspace-muted)] hover:bg-[var(--workspace-soft)] hover:text-[var(--workspace-ink)] transition-colors"
                       title="Inspect incident dossier"
                     >
                       <ArrowUpRight className="h-4 w-4" />

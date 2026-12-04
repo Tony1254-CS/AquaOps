@@ -51,32 +51,32 @@ export function Pagination({
   return (
     <div
       className={cn(
-        "flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#E1EAE6] px-4 py-3 bg-[#FFFFFF] rounded-b-xl select-none",
+        "flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[var(--workspace-border)] px-4 py-3 bg-[var(--workspace-surface)] rounded-b-xl select-none",
         className
       )}
     >
       {/* Records Count Info */}
-      <div className="flex items-center gap-2 text-xs text-[#71847E]">
+      <div className="flex items-center gap-2 text-sm text-[var(--workspace-muted)]">
         <span>
           Showing{" "}
-          <span className="font-bold font-mono text-[#174F49]">{startItem}</span> to{" "}
-          <span className="font-bold font-mono text-[#174F49]">{endItem}</span> of{" "}
-          <span className="font-bold font-mono text-[#174F49]">{totalItems}</span> {itemLabel}
+          <span className="font-bold font-mono text-[var(--workspace-ink)]">{startItem}</span> to{" "}
+          <span className="font-bold font-mono text-[var(--workspace-ink)]">{endItem}</span> of{" "}
+          <span className="font-bold font-mono text-[var(--workspace-ink)]">{totalItems}</span> {itemLabel}
         </span>
       </div>
 
       {/* Controls: Rows Per Page + Navigation Buttons */}
       <div className="flex items-center gap-3">
         {onPageSizeChange && (
-          <div className="flex items-center gap-1.5 text-xs text-[#71847E]">
-            <span className="hidden sm:inline text-[11px]">Rows per page:</span>
+          <div className="flex items-center gap-1.5 text-sm text-[var(--workspace-muted)]">
+            <span className="hidden sm:inline text-[12px]">Rows per page:</span>
             <select
               value={pageSize}
               onChange={(e) => {
                 onPageSizeChange(Number(e.target.value));
                 onPageChange(1);
               }}
-              className="h-8 rounded-lg border border-[#E1EAE6] bg-[#F6F9F8] px-2 py-1 text-xs font-mono font-medium text-[#263B38] outline-none transition-colors hover:border-[#38AFA0] focus:border-[#38AFA0] focus:ring-1 focus:ring-[#38AFA0]"
+              className="h-8 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-2 py-1 text-sm font-mono font-medium text-[var(--workspace-text)] outline-none transition-colors hover:border-[var(--workspace-accent)] focus:border-[var(--workspace-accent)] focus:ring-1 focus:ring-[var(--workspace-accent)]"
             >
               {pageSizeOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -94,7 +94,7 @@ export function Pagination({
             onClick={() => onPageChange(1)}
             disabled={safePage === 1}
             title="First page"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E1EAE6] bg-[#FFFFFF] text-[#71847E] transition-all hover:bg-[#EAF2EF] hover:text-[#174F49] disabled:pointer-events-none disabled:opacity-40"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] transition-all hover:bg-[var(--workspace-soft)] hover:text-[var(--workspace-ink)] disabled:pointer-events-none disabled:opacity-40"
           >
             <ChevronsLeft className="h-3.5 w-3.5" />
           </button>
@@ -104,7 +104,7 @@ export function Pagination({
             onClick={() => onPageChange(safePage - 1)}
             disabled={safePage === 1}
             title="Previous page"
-            className="flex h-8 px-2.5 items-center gap-1 rounded-lg border border-[#E1EAE6] bg-[#FFFFFF] text-xs font-medium text-[#71847E] transition-all hover:bg-[#EAF2EF] hover:text-[#174F49] disabled:pointer-events-none disabled:opacity-40"
+            className="flex h-8 px-2.5 items-center gap-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-medium text-[var(--workspace-muted)] transition-all hover:bg-[var(--workspace-soft)] hover:text-[var(--workspace-ink)] disabled:pointer-events-none disabled:opacity-40"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Prev</span>
@@ -117,7 +117,7 @@ export function Pagination({
                 return (
                   <span
                     key={`ellipsis-${idx}`}
-                    className="flex h-8 w-6 items-center justify-center text-xs text-[#71847E]"
+                    className="flex h-8 w-6 items-center justify-center text-sm text-[var(--workspace-muted)]"
                   >
                     ...
                   </span>
@@ -130,10 +130,10 @@ export function Pagination({
                   key={`page-${p}`}
                   onClick={() => onPageChange(p as number)}
                   className={cn(
-                    "flex h-8 min-w-[32px] items-center justify-center rounded-lg px-2 text-xs font-mono font-bold transition-all",
+                    "flex h-8 min-w-[32px] items-center justify-center rounded-lg px-2 text-sm font-mono font-bold transition-all",
                     isCurrent
-                      ? "bg-[#174F49] text-[#FFFFFF] shadow-xs"
-                      : "border border-[#E1EAE6] bg-[#FFFFFF] text-[#71847E] hover:bg-[#EAF2EF] hover:text-[#174F49]"
+                      ? "bg-[var(--workspace-ink)] text-[var(--workspace-surface)] shadow-xs"
+                      : "border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:bg-[var(--workspace-soft)] hover:text-[var(--workspace-ink)]"
                   )}
                 >
                   {p}
@@ -147,7 +147,7 @@ export function Pagination({
             onClick={() => onPageChange(safePage + 1)}
             disabled={safePage === totalPages}
             title="Next page"
-            className="flex h-8 px-2.5 items-center gap-1 rounded-lg border border-[#E1EAE6] bg-[#FFFFFF] text-xs font-medium text-[#71847E] transition-all hover:bg-[#EAF2EF] hover:text-[#174F49] disabled:pointer-events-none disabled:opacity-40"
+            className="flex h-8 px-2.5 items-center gap-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-medium text-[var(--workspace-muted)] transition-all hover:bg-[var(--workspace-soft)] hover:text-[var(--workspace-ink)] disabled:pointer-events-none disabled:opacity-40"
           >
             <span className="hidden sm:inline">Next</span>
             <ChevronRight className="h-3.5 w-3.5" />
@@ -158,7 +158,7 @@ export function Pagination({
             onClick={() => onPageChange(totalPages)}
             disabled={safePage === totalPages}
             title="Last page"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E1EAE6] bg-[#FFFFFF] text-[#71847E] transition-all hover:bg-[#EAF2EF] hover:text-[#174F49] disabled:pointer-events-none disabled:opacity-40"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] transition-all hover:bg-[var(--workspace-soft)] hover:text-[var(--workspace-ink)] disabled:pointer-events-none disabled:opacity-40"
           >
             <ChevronsRight className="h-3.5 w-3.5" />
           </button>

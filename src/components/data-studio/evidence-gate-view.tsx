@@ -206,18 +206,18 @@ export function EvidenceGateView() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="rounded-xl border border-[#38AFA0] bg-[#EBF7F5] p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="rounded-xl border border-[var(--workspace-accent)] bg-[var(--workspace-soft)] p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <Scale className="h-5 w-5 text-[#38AFA0]" />
-            <h3 className="text-sm font-bold uppercase tracking-wide text-[#174F49]">
+            <Scale className="h-5 w-5 text-[var(--workspace-accent)]" />
+            <h3 className="text-sm font-bold uppercase tracking-wide text-[var(--workspace-ink)]">
               Scientific Evidence Gate & Plausibility Validation Engine
             </h3>
-            <Badge variant="neutral" className="bg-[#FFFFFF] text-[#174F49] border-[#38AFA0] text-[10px]">
+            <Badge variant="neutral" className="bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border-[var(--workspace-accent)] text-[12px]">
               Prompt 01 P0 Architecture
             </Badge>
           </div>
-          <p className="text-xs text-[#263B38] leading-relaxed">
+          <p className="text-sm text-[var(--workspace-text)] leading-relaxed">
             Deterministic 8-point comparability verification preventing scientifically invalid calculations (e.g. reporting period mismatch, incompatible methods, frozen telemetry).
           </p>
         </div>
@@ -226,10 +226,10 @@ export function EvidenceGateView() {
           <Badge
             variant="neutral"
             className={cn(
-              "text-[10px] font-mono",
+              "text-[12px] font-mono",
               provenanceTag === "REAL DATA"
-                ? "bg-[#EDF7F2] text-[#27845F] border-[#27845F]"
-                : "bg-[#FEF9EE] text-[#D69A36] border-[#D69A36]"
+                ? "bg-[var(--workspace-soft)] text-[var(--workspace-success)] border-[var(--workspace-success)]"
+                : "bg-[#FEF9EE] text-[var(--workspace-warning)] border-[var(--workspace-warning)]"
             )}
           >
             PROVENANCE: {provenanceTag}
@@ -289,24 +289,24 @@ export function EvidenceGateView() {
             className={cn(
               "p-3.5 rounded-xl border text-left transition-all flex flex-col justify-between gap-2 shadow-xs",
               scenario === item.id
-                ? "border-[#174F49] bg-[#FFFFFF] ring-2 ring-[#38AFA0]/40"
-                : "border-[#E1EAE6] bg-[#FFFFFF] hover:border-[#38AFA0]"
+                ? "border-[var(--workspace-ink)] bg-[var(--workspace-surface)] ring-2 ring-[var(--workspace-accent)]/40"
+                : "border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:border-[var(--workspace-accent)]"
             )}
           >
             <div>
-              <span className="font-bold text-xs text-[#174F49] block">{item.title}</span>
-              <p className="text-[11px] text-[#71847E] mt-1 leading-snug">{item.desc}</p>
+              <span className="font-bold text-sm text-[var(--workspace-ink)] block">{item.title}</span>
+              <p className="text-[12px] text-[var(--workspace-muted)] mt-1 leading-snug">{item.desc}</p>
             </div>
-            <div className="flex items-center justify-between pt-2 border-t border-[#F0F4F2] w-full text-[10px] font-mono">
-              <span className="text-[#71847E]">Outcome:</span>
+            <div className="flex items-center justify-between pt-2 border-t border-[#F0F4F2] w-full text-[12px] font-mono">
+              <span className="text-[var(--workspace-muted)]">Outcome:</span>
               <span
                 className={cn(
                   "font-bold px-1.5 py-0.5 rounded",
                   item.variant === "emerald"
-                    ? "bg-[#EDF7F2] text-[#27845F]"
+                    ? "bg-[var(--workspace-soft)] text-[var(--workspace-success)]"
                     : item.variant === "amber"
-                    ? "bg-[#FEF9EE] text-[#D69A36]"
-                    : "bg-[#FDF2F2] text-[#D45F5F]"
+                    ? "bg-[#FEF9EE] text-[var(--workspace-warning)]"
+                    : "bg-[#FDF2F2] text-[var(--workspace-danger)]"
                 )}
               >
                 {item.expected}
@@ -319,92 +319,92 @@ export function EvidenceGateView() {
       {/* Interactive Verification Matrix */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Input Observation Pair */}
-        <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-xs space-y-4">
+        <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 shadow-xs space-y-4">
           <div className="flex items-center justify-between border-b border-[#F0F4F2] pb-2">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#174F49] flex items-center gap-1.5">
-              <FlaskConical className="h-4 w-4 text-[#38AFA0]" />
+            <h4 className="text-sm font-bold uppercase tracking-wider text-[var(--workspace-ink)] flex items-center gap-1.5">
+              <FlaskConical className="h-4 w-4 text-[var(--workspace-accent)]" />
               Candidate Observations
             </h4>
-            <span className="text-[10px] font-mono text-[#71847E]">Pair Under Audit</span>
+            <span className="text-[12px] font-mono text-[var(--workspace-muted)]">Pair Under Audit</span>
           </div>
 
           {/* Observation A */}
-          <div className="p-3 rounded-lg border border-[#E1EAE6] bg-[#F6F9F8] space-y-1.5 text-xs">
+          <div className="p-3 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] space-y-1.5 text-sm">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-[#174F49]">Observation A (Transmitter)</span>
-              <Badge variant="neutral" className="bg-[#FFFFFF] text-[9.5px]">
+              <span className="font-bold text-[var(--workspace-ink)]">Observation A (Transmitter)</span>
+              <Badge variant="neutral" className="bg-[var(--workspace-surface)] text-[12px]">
                 {obsA.method}
               </Badge>
             </div>
-            <div className="font-mono text-[11px] space-y-1 text-[#263B38]">
+            <div className="font-mono text-[12px] space-y-1 text-[var(--workspace-text)]">
               <div>Parameter: <span className="font-semibold">{obsA.parameter}</span> ({obsA.value} {obsA.unit})</div>
               <div>Sampling: <span>{obsA.samplingPoint}</span> ({obsA.sampleType})</div>
-              <div>Timestamp: <span className="text-[#71847E]">{obsA.collectedAt?.slice(0, 16)}</span></div>
+              <div>Timestamp: <span className="text-[var(--workspace-muted)]">{obsA.collectedAt?.slice(0, 16)}</span></div>
             </div>
           </div>
 
           {/* Observation B */}
-          <div className="p-3 rounded-lg border border-[#E1EAE6] bg-[#F6F9F8] space-y-1.5 text-xs">
+          <div className="p-3 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] space-y-1.5 text-sm">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-[#174F49]">Observation B (Bench / Comparator)</span>
-              <Badge variant="neutral" className="bg-[#FFFFFF] text-[9.5px]">
+              <span className="font-bold text-[var(--workspace-ink)]">Observation B (Bench / Comparator)</span>
+              <Badge variant="neutral" className="bg-[var(--workspace-surface)] text-[12px]">
                 {obsB.method}
               </Badge>
             </div>
-            <div className="font-mono text-[11px] space-y-1 text-[#263B38]">
+            <div className="font-mono text-[12px] space-y-1 text-[var(--workspace-text)]">
               <div>Parameter: <span className="font-semibold">{obsB.parameter}</span> ({obsB.value} {obsB.unit})</div>
               <div>Sampling: <span>{obsB.samplingPoint}</span> ({obsB.sampleType})</div>
-              <div>Timestamp: <span className="text-[#71847E]">{obsB.collectedAt?.slice(0, 16)}</span> (+{hoursLag}h)</div>
+              <div>Timestamp: <span className="text-[var(--workspace-muted)]">{obsB.collectedAt?.slice(0, 16)}</span> (+{hoursLag}h)</div>
             </div>
           </div>
 
           {/* Plausibility Series String */}
-          <div className="space-y-1.5 text-xs">
-            <label className="font-bold text-[#174F49] block">Consecutive Telemetry Readings:</label>
+          <div className="space-y-1.5 text-sm">
+            <label className="font-bold text-[var(--workspace-ink)] block">Consecutive Telemetry Readings:</label>
             <input
               type="text"
               value={consecutiveValues}
               onChange={(e) => setConsecutiveValues(e.target.value)}
-              className="w-full font-mono text-xs p-2 rounded border border-[#E1EAE6] bg-[#FFFFFF]"
+              className="w-full font-mono text-sm p-2 rounded border border-[var(--workspace-border)] bg-[var(--workspace-surface)]"
               placeholder="e.g. 188.5, 188.5, 188.5"
             />
-            <span className="text-[10px] text-[#71847E]">Simulate repeated identical values or flow surges</span>
+            <span className="text-[12px] text-[var(--workspace-muted)]">Simulate repeated identical values or flow surges</span>
           </div>
         </div>
 
         {/* Middle Column: 8-Point Deterministic Checklist */}
-        <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-xs space-y-3">
+        <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 shadow-xs space-y-3">
           <div className="flex items-center justify-between border-b border-[#F0F4F2] pb-2">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#174F49] flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-[#27845F]" />
+            <h4 className="text-sm font-bold uppercase tracking-wider text-[var(--workspace-ink)] flex items-center gap-1.5">
+              <ShieldCheck className="h-4 w-4 text-[var(--workspace-success)]" />
               8-Point Comparability Engine
             </h4>
-            <span className="text-[10px] font-mono text-[#71847E]">ISO / APHA Standard</span>
+            <span className="text-[12px] font-mono text-[var(--workspace-muted)]">ISO / APHA Standard</span>
           </div>
 
-          <div className="space-y-2 text-xs">
+          <div className="space-y-2 text-sm">
             {compResult.ruleResults.map((r) => {
               const isPass = r.passed;
               return (
                 <div
                   key={r.ruleId}
                   className={cn(
-                    "p-2 rounded-lg border flex items-center justify-between text-[11px]",
+                    "p-2 rounded-lg border flex items-center justify-between text-[12px]",
                     isPass
-                      ? "border-[#C5E6D6] bg-[#EDF7F2]/50 text-[#174F49]"
-                      : "border-[#FAD2D2] bg-[#FDF2F2] text-[#D45F5F]"
+                      ? "border-[#C5E6D6] bg-[var(--workspace-soft)]/50 text-[var(--workspace-ink)]"
+                      : "border-[#FAD2D2] bg-[#FDF2F2] text-[var(--workspace-danger)]"
                   )}
                 >
                   <div className="space-y-0.5">
                     <span className="font-bold block">{r.ruleName}</span>
-                    <span className="text-[10px] text-[#71847E] font-mono leading-tight block">
+                    <span className="text-[12px] text-[var(--workspace-muted)] font-mono leading-tight block">
                       {isPass ? "Passed criteria" : r.reason}
                     </span>
                   </div>
                   <span
                     className={cn(
-                      "font-mono font-bold text-[10px] px-1.5 py-0.5 rounded shrink-0 ml-2",
-                      isPass ? "bg-[#27845F] text-white" : "bg-[#D45F5F] text-white"
+                      "font-mono font-bold text-[12px] px-1.5 py-0.5 rounded shrink-0 ml-2",
+                      isPass ? "bg-[var(--workspace-success)] text-white" : "bg-[var(--workspace-danger)] text-white"
                     )}
                   >
                     {isPass ? "PASS" : "FAIL"}
@@ -422,21 +422,21 @@ export function EvidenceGateView() {
             className={cn(
               "rounded-xl border p-5 shadow-sm space-y-3",
               compResult.outcome === "COMPARABLE"
-                ? "border-[#27845F] bg-[#EDF7F2]"
-                : "border-[#D45F5F] bg-[#FDF2F2]"
+                ? "border-[var(--workspace-success)] bg-[var(--workspace-soft)]"
+                : "border-[var(--workspace-danger)] bg-[#FDF2F2]"
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#71847E]">
+              <span className="text-sm font-bold uppercase tracking-wider text-[var(--workspace-muted)]">
                 Evidence Gate Verdict
               </span>
               <Badge
                 variant="neutral"
                 className={cn(
-                  "font-bold text-xs font-mono",
+                  "font-bold text-sm font-mono",
                   compResult.outcome === "COMPARABLE"
-                    ? "bg-[#27845F] text-white"
-                    : "bg-[#D45F5F] text-white"
+                    ? "bg-[var(--workspace-success)] text-white"
+                    : "bg-[var(--workspace-danger)] text-white"
                 )}
               >
                 {compResult.outcome === "COMPARABLE" ? "PERMITTED" : "BLOCKED"}
@@ -445,12 +445,12 @@ export function EvidenceGateView() {
 
             <div className="text-xl font-bold font-mono">
               {compResult.outcome === "COMPARABLE" ? (
-                <span className="text-[#27845F] flex items-center gap-2">
+                <span className="text-[var(--workspace-success)] flex items-center gap-2">
                   <CheckCircle2 className="h-5 w-5" />
                   Calculable Benchmark
                 </span>
               ) : (
-                <span className="text-[#D45F5F] flex items-center gap-2">
+                <span className="text-[var(--workspace-danger)] flex items-center gap-2">
                   <ShieldAlert className="h-5 w-5" />
                   Cannot Compare Yet
                 </span>
@@ -458,12 +458,12 @@ export function EvidenceGateView() {
             </div>
 
             {compResult.computedValue && (
-              <div className="p-3 rounded-lg bg-[#FFFFFF] border border-[#C5E6D6] font-mono text-xs">
-                <span className="text-[#71847E]">{compResult.computedValue.label}:</span>{" "}
-                <span className="font-bold text-[#174F49]">
+              <div className="p-3 rounded-lg bg-[var(--workspace-surface)] border border-[#C5E6D6] font-mono text-sm">
+                <span className="text-[var(--workspace-muted)]">{compResult.computedValue.label}:</span>{" "}
+                <span className="font-bold text-[var(--workspace-ink)]">
                   {compResult.computedValue.value} {compResult.computedValue.unit}
                 </span>
-                <span className="text-[10px] text-[#71847E] block mt-0.5">
+                <span className="text-[12px] text-[var(--workspace-muted)] block mt-0.5">
                   Formula: {compResult.computedValue.formula}
                 </span>
               </div>
@@ -471,51 +471,51 @@ export function EvidenceGateView() {
 
             {compResult.valueBlockedReason && (
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[#991B1B]">Blocked Reason:</span>
-                <p className="text-[11px] text-[#991B1B] leading-relaxed">
+                <span className="text-[12px] font-bold text-[#991B1B]">Blocked Reason:</span>
+                <p className="text-[12px] text-[#991B1B] leading-relaxed">
                   {compResult.valueBlockedReason}
                 </p>
               </div>
             )}
 
             {/* Direct CTA into Screen 03 (Counter-Evidence Workbench) */}
-            <div className="pt-2 border-t border-[#E1EAE6]/60">
+            <div className="pt-2 border-t border-[var(--workspace-border)]/60">
               <Link
                 href="/investigation?incidentId=inc-01"
-                className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#174F49] text-white text-xs font-semibold hover:bg-[#1E6B60] transition-colors shadow-xs"
+                className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg bg-[var(--workspace-ink)] text-white text-sm font-semibold hover:bg-[#1E6B60] transition-colors shadow-xs"
               >
-                <span>Open Counter-Evidence Workbench (Screen 03)</span>
+                <span>Open investigation</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <p className="text-[10px] text-[#71847E] text-center mt-1.5">
+              <p className="text-[12px] text-[var(--workspace-muted)] text-center mt-1.5">
                 Feeds vetted evidence into Family 01–03 hypothesis evaluation.
               </p>
             </div>
           </div>
 
           {/* Plausibility Verdict Card */}
-          <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-xs space-y-2">
+          <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 shadow-xs space-y-2">
             <div className="flex items-center justify-between border-b border-[#F0F4F2] pb-2">
-              <h5 className="text-xs font-bold uppercase text-[#174F49] flex items-center gap-1.5">
-                <Activity className="h-4 w-4 text-[#38AFA0]" />
+              <h5 className="text-sm font-bold uppercase text-[var(--workspace-ink)] flex items-center gap-1.5">
+                <Activity className="h-4 w-4 text-[var(--workspace-accent)]" />
                 Statistical Plausibility Assessment
               </h5>
-              <span className="text-[10px] font-mono text-[#71847E]">P1 / P2 Rules</span>
+              <span className="text-[12px] font-mono text-[var(--workspace-muted)]">P1 / P2 Rules</span>
             </div>
 
-            <div className="space-y-1.5 text-xs">
+            <div className="space-y-1.5 text-sm">
               <div className="flex justify-between items-center">
-                <span className="text-[#71847E]">Series Assessed:</span>
-                <span className="font-mono font-bold text-[#263B38]">[{consecutiveValues}]</span>
+                <span className="text-[var(--workspace-muted)]">Series Assessed:</span>
+                <span className="font-mono font-bold text-[var(--workspace-text)]">[{consecutiveValues}]</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-[#71847E]">Plausibility Status:</span>
+                <span className="text-[var(--workspace-muted)]">Plausibility Status:</span>
                 <span
                   className={cn(
-                    "font-bold text-[11px] px-2 py-0.5 rounded",
+                    "font-bold text-[12px] px-2 py-0.5 rounded",
                     !plausibilityFailed
-                      ? "bg-[#EDF7F2] text-[#27845F]"
-                      : "bg-[#FDF2F2] text-[#D45F5F]"
+                      ? "bg-[var(--workspace-soft)] text-[var(--workspace-success)]"
+                      : "bg-[#FDF2F2] text-[var(--workspace-danger)]"
                   )}
                 >
                   {!plausibilityFailed ? "PLAUSIBLE" : "FLAGGED"}
@@ -523,7 +523,7 @@ export function EvidenceGateView() {
               </div>
 
               {plausibilityWarnings.length > 0 && (
-                <div className="p-2.5 rounded-lg border border-[#FAD2D2] bg-[#FDF2F2] text-[11px] text-[#D45F5F] space-y-1">
+                <div className="p-2.5 rounded-lg border border-[#FAD2D2] bg-[#FDF2F2] text-[12px] text-[var(--workspace-danger)] space-y-1">
                   <span className="font-bold flex items-center gap-1">
                     <AlertTriangle className="h-3.5 w-3.5" /> Verification Flag:
                   </span>

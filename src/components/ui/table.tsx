@@ -5,10 +5,10 @@ const Table = React.forwardRef<
   HTMLTableElement,
   React.HTMLAttributes<HTMLTableElement>
 >(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-auto rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] shadow-xs">
+  <div className="relative w-full overflow-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-xs">
     <table
       ref={ref}
-      className={cn("w-full caption-bottom text-xs text-left", className)}
+      className={cn("w-full caption-bottom text-sm text-left", className)}
       {...props}
     />
   </div>
@@ -22,7 +22,7 @@ const TableHeader = React.forwardRef<
   <thead
     ref={ref}
     className={cn(
-      "bg-[#F6F9F8] text-[11px] font-semibold uppercase tracking-wider text-[#71847E] border-b border-[#E1EAE6]",
+      "bg-[var(--workspace-canvas)] text-[12px] font-semibold tracking-normal text-[var(--workspace-muted)] border-b border-[var(--workspace-border)]",
       className
     )}
     {...props}
@@ -36,7 +36,7 @@ const TableBody = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <tbody
     ref={ref}
-    className={cn("[&_tr:last-child]:border-0 divide-y divide-[#E1EAE6]", className)}
+    className={cn("[&_tr:last-child]:border-0 divide-y divide-[var(--workspace-border)]", className)}
     {...props}
   />
 ));
@@ -49,7 +49,7 @@ const TableFooter = React.forwardRef<
   <tfoot
     ref={ref}
     className={cn(
-      "border-t border-[#E1EAE6] bg-[#F6F9F8] font-medium text-[#263B38]",
+      "border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)] font-medium text-[var(--workspace-text)]",
       className
     )}
     {...props}
@@ -64,7 +64,7 @@ const TableRow = React.forwardRef<
   <tr
     ref={ref}
     className={cn(
-      "border-b border-[#E1EAE6] transition-colors hover:bg-[#F6F9F8] data-[state=selected]:bg-[#EAF2EF]",
+      "border-b border-[var(--workspace-border)] transition-colors hover:bg-[var(--workspace-canvas)] data-[state=selected]:bg-[var(--workspace-soft)]",
       className
     )}
     {...props}
@@ -79,7 +79,7 @@ const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-9 px-3.5 py-2 text-left align-middle font-semibold text-[#71847E] text-[11px] uppercase tracking-wider select-none [&:has([role=checkbox])]:pr-0",
+      "h-9 px-3.5 py-2 text-left align-middle font-semibold text-[var(--workspace-muted)] text-[12px] tracking-normal select-none [&:has([role=checkbox])]:pr-0",
       className
     )}
     {...props}
@@ -93,7 +93,7 @@ const TableCell = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn("px-3.5 py-2.5 align-middle text-[#263B38] text-xs [&:has([role=checkbox])]:pr-0", className)}
+    className={cn("px-3.5 py-3.5 align-middle text-[var(--workspace-text)] text-sm [&:has([role=checkbox])]:pr-0", className)}
     {...props}
   />
 ));
@@ -105,7 +105,7 @@ const TableCaption = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <caption
     ref={ref}
-    className={cn("mt-3 text-xs text-[#71847E]", className)}
+    className={cn("mt-3 text-sm text-[var(--workspace-muted)]", className)}
     {...props}
   />
 ));

@@ -34,7 +34,7 @@ const METRIC_CONFIGS: Record<"cod" | "tss" | "ph", MetricConfig> = {
   cod: {
     name: "Chemical Oxygen Demand (COD)",
     unit: "mg/L",
-    color: "#174F49",
+    color: "var(--workspace-ink)",
     limitLine: 200,
     limitLabel: "DoE Statutory Limit (200 mg/L)",
     yDomain: [120, 220],
@@ -44,7 +44,7 @@ const METRIC_CONFIGS: Record<"cod" | "tss" | "ph", MetricConfig> = {
   tss: {
     name: "Total Suspended Solids (TSS)",
     unit: "mg/L",
-    color: "#38AFA0",
+    color: "var(--workspace-accent)",
     limitLine: 100,
     limitLabel: "DoE Statutory Limit (100 mg/L)",
     yDomain: [40, 120],
@@ -54,7 +54,7 @@ const METRIC_CONFIGS: Record<"cod" | "tss" | "ph", MetricConfig> = {
   ph: {
     name: "Effluent Discharge pH",
     unit: "pH",
-    color: "#27845F",
+    color: "var(--workspace-success)",
     limitLine: 8.5,
     limitLabel: "DoE Max (8.5 pH)",
     yDomain: [5.5, 9.5],
@@ -79,26 +79,26 @@ function ChartTooltip({ active, payload, config }: CustomTooltipProps) {
     const displayVal = Array.isArray(rawVal) ? rawVal.join(", ") : rawVal;
 
     return (
-      <div className="rounded-lg border border-[#E1EAE6] bg-[#FFFFFF] p-3 shadow-lg text-xs select-none">
-        <div className="text-[11px] font-semibold text-[#174F49] mb-1 border-b border-[#E1EAE6] pb-1">
+      <div className="rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-3 shadow-lg text-sm select-none">
+        <div className="text-[12px] font-semibold text-[var(--workspace-ink)] mb-1 border-b border-[var(--workspace-border)] pb-1">
           Timestamp: {point.time} BST
         </div>
-        <div className="space-y-1 font-mono text-[11px]">
+        <div className="space-y-1 font-mono text-[12px]">
           <div className="flex justify-between gap-4">
-            <span className="text-[#71847E]">{config.name}:</span>
-            <span className="text-[#263B38] font-bold">
+            <span className="text-[var(--workspace-muted)]">{config.name}:</span>
+            <span className="text-[var(--workspace-text)] font-bold">
               {displayVal} {config.unit}
             </span>
           </div>
-          <div className="flex justify-between gap-4 text-[#71847E]">
+          <div className="flex justify-between gap-4 text-[var(--workspace-muted)]">
             <span>DoE Standard Limit:</span>
-            <span className="text-[#D69A36] font-semibold">
+            <span className="text-[var(--workspace-warning)] font-semibold">
               {config.limitLine} {config.unit}
             </span>
           </div>
-          <div className="flex justify-between gap-4 text-[#71847E] pt-1 border-t border-[#E1EAE6]">
+          <div className="flex justify-between gap-4 text-[var(--workspace-muted)] pt-1 border-t border-[var(--workspace-border)]">
             <span>Inflow Rate:</span>
-            <span className="text-[#263B38]">{point.flowRate} m³/h</span>
+            <span className="text-[var(--workspace-text)]">{point.flowRate} m³/h</span>
           </div>
         </div>
       </div>
@@ -112,31 +112,31 @@ export function TelemetryTrendChart({ data }: TelemetryTrendChartProps) {
   const currentConfig = METRIC_CONFIGS[activeMetric];
 
   return (
-    <div className="rounded-2xl border border-[#E1EAE6] bg-[#FFFFFF] p-5 shadow-xs select-none overflow-hidden">
+    <div className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-5 shadow-xs select-none overflow-hidden">
       {/* Chart Header & Metric Switcher Tabs */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#E1EAE6] pb-4 mb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[var(--workspace-border)] pb-4 mb-4">
         <div>
           <div className="flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-[#38AFA0]" />
-            <h3 className="text-xs font-bold uppercase tracking-wide text-[#174F49]">
+            <TrendingUp className="h-4 w-4 text-[var(--workspace-accent)]" />
+            <h3 className="text-sm font-bold uppercase tracking-wide text-[var(--workspace-ink)]">
               24-Hour Effluent Compliance Trajectory
             </h3>
           </div>
-          <p className="mt-0.5 text-[11px] text-[#71847E] font-sans">
+          <p className="mt-0.5 text-[12px] text-[var(--workspace-muted)] font-sans">
             Continuous online sensor trend compared against Bangladesh DoE ECR 2023 schedule standards
           </p>
         </div>
 
         {/* Metric Selector Buttons & Export */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center rounded-lg border border-[#E1EAE6] bg-[#F6F9F8] p-0.5 text-xs">
+          <div className="flex items-center rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5 text-sm">
             <button
               onClick={() => setActiveMetric("cod")}
               className={cn(
-                "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                "rounded-md px-2.5 py-1 text-sm font-medium transition-colors",
                 activeMetric === "cod"
-                  ? "bg-[#FFFFFF] text-[#174F49] shadow-xs font-semibold"
-                  : "text-[#71847E] hover:text-[#263B38]"
+                  ? "bg-[var(--workspace-surface)] text-[var(--workspace-ink)] shadow-xs font-semibold"
+                  : "text-[var(--workspace-muted)] hover:text-[var(--workspace-text)]"
               )}
             >
               COD (Effluent)
@@ -144,10 +144,10 @@ export function TelemetryTrendChart({ data }: TelemetryTrendChartProps) {
             <button
               onClick={() => setActiveMetric("tss")}
               className={cn(
-                "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                "rounded-md px-2.5 py-1 text-sm font-medium transition-colors",
                 activeMetric === "tss"
-                  ? "bg-[#FFFFFF] text-[#174F49] shadow-xs font-semibold"
-                  : "text-[#71847E] hover:text-[#263B38]"
+                  ? "bg-[var(--workspace-surface)] text-[var(--workspace-ink)] shadow-xs font-semibold"
+                  : "text-[var(--workspace-muted)] hover:text-[var(--workspace-text)]"
               )}
             >
               TSS (Solids)
@@ -155,10 +155,10 @@ export function TelemetryTrendChart({ data }: TelemetryTrendChartProps) {
             <button
               onClick={() => setActiveMetric("ph")}
               className={cn(
-                "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                "rounded-md px-2.5 py-1 text-sm font-medium transition-colors",
                 activeMetric === "ph"
-                  ? "bg-[#FFFFFF] text-[#174F49] shadow-xs font-semibold"
-                  : "text-[#71847E] hover:text-[#263B38]"
+                  ? "bg-[var(--workspace-surface)] text-[var(--workspace-ink)] shadow-xs font-semibold"
+                  : "text-[var(--workspace-muted)] hover:text-[var(--workspace-text)]"
               )}
             >
               Outfall pH
@@ -177,7 +177,7 @@ export function TelemetryTrendChart({ data }: TelemetryTrendChartProps) {
               a.click();
               URL.revokeObjectURL(url);
             }}
-            className="flex items-center gap-1 text-[11px] font-mono text-[#71847E] hover:text-[#174F49] px-2 py-1 rounded-lg border border-[#E1EAE6] bg-[#F6F9F8] hover:bg-[#EAF2EF] transition-colors"
+            className="flex items-center gap-1 text-[12px] font-mono text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-soft)] transition-colors"
             title="Download Telemetry Points (CSV)"
           >
             <span>CSV</span>
@@ -186,28 +186,28 @@ export function TelemetryTrendChart({ data }: TelemetryTrendChartProps) {
       </div>
 
       {/* Chart Legend / Active Metric Readout */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-3 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-3 text-sm">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
             <span
               className="h-2.5 w-2.5 rounded-xs"
               style={{ backgroundColor: currentConfig.color }}
             />
-            <span className="text-[#263B38] font-medium">
+            <span className="text-[var(--workspace-text)] font-medium">
               {currentConfig.name}
             </span>
-            <span className="text-[#174F49] font-bold font-mono">
+            <span className="text-[var(--workspace-ink)] font-bold font-mono">
               ({currentConfig.currentVal})
             </span>
           </div>
 
-          <div className="flex items-center gap-2 text-[#D45F5F] font-mono text-[11px]">
-            <span className="h-0.5 w-4 bg-[#D45F5F] inline-block border-t border-dashed border-[#D45F5F]" />
+          <div className="flex items-center gap-2 text-[var(--workspace-danger)] font-mono text-[12px]">
+            <span className="h-0.5 w-4 bg-[var(--workspace-danger)] inline-block border-t border-dashed border-[var(--workspace-danger)]" />
             <span>{currentConfig.limitLabel}</span>
           </div>
         </div>
 
-        <span className="text-[10px] text-[#71847E] font-mono">
+        <span className="text-[12px] text-[var(--workspace-muted)] font-mono">
           Scrub across points for telemetry snapshot
         </span>
       </div>
@@ -227,20 +227,20 @@ export function TelemetryTrendChart({ data }: TelemetryTrendChartProps) {
             </defs>
             <CartesianGrid
               strokeDasharray="3 3"
-              stroke="#E1EAE6"
+              stroke="var(--workspace-border)"
               vertical={false}
             />
             <XAxis
               dataKey="time"
-              stroke="#71847E"
+              stroke="var(--workspace-muted)"
               tickLine={false}
-              tick={{ fontSize: 10, fill: "#71847E", fontFamily: "var(--font-geist-mono)" }}
+              tick={{ fontSize: 10, fill: "var(--workspace-muted)", fontFamily: "var(--font-geist-mono)" }}
             />
             <YAxis
               domain={currentConfig.yDomain}
-              stroke="#71847E"
+              stroke="var(--workspace-muted)"
               tickLine={false}
-              tick={{ fontSize: 10, fill: "#71847E", fontFamily: "var(--font-geist-mono)" }}
+              tick={{ fontSize: 10, fill: "var(--workspace-muted)", fontFamily: "var(--font-geist-mono)" }}
             />
             <Tooltip
               content={(props) => (
@@ -254,7 +254,7 @@ export function TelemetryTrendChart({ data }: TelemetryTrendChartProps) {
             />
             <ReferenceLine
               y={currentConfig.limitLine}
-              stroke="#D45F5F"
+              stroke="var(--workspace-danger)"
               strokeDasharray="4 4"
               strokeWidth={1.5}
             />
@@ -271,95 +271,95 @@ export function TelemetryTrendChart({ data }: TelemetryTrendChartProps) {
       </div>
 
       {/* Segmented Stage Benchmark Cards (EcoTrack-inspired comparative cards) */}
-      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-[#E1EAE6]">
-        <div className="rounded-xl border border-[#E1EAE6] bg-[#F6F9F8] p-3 shadow-2xs">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-[#174F49]">Inlet Equalization</span>
-            <span className="text-[10px] font-mono text-[#D69A36] font-bold bg-[#FEF9EE] px-1.5 py-0.2 rounded border border-[#F6E2B3]">
+      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-[var(--workspace-border)]">
+        <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 shadow-2xs">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-semibold text-[var(--workspace-ink)]">Inlet Equalization</span>
+            <span className="text-[12px] font-mono text-[var(--workspace-warning)] font-bold bg-[#FEF9EE] px-1.5 py-0.2 rounded border border-[#F6E2B3]">
               pH 10.4
             </span>
           </div>
-          <div className="mt-1 flex items-baseline justify-between text-[11px] font-mono">
-            <span className="text-[#71847E]">Flow Rate:</span>
-            <span className="font-bold text-[#263B38]">168.4 m³/h</span>
+          <div className="mt-1 flex items-baseline justify-between text-[12px] font-mono">
+            <span className="text-[var(--workspace-muted)]">Flow Rate:</span>
+            <span className="font-bold text-[var(--workspace-text)]">168.4 m³/h</span>
           </div>
-          <div className="mt-2 h-1.5 w-full bg-[#EAF2EF] rounded-full overflow-hidden">
-            <div className="h-full bg-[#38AFA0] rounded-full w-[84%]" />
+          <div className="mt-2 h-1.5 w-full bg-[var(--workspace-soft)] rounded-full overflow-hidden">
+            <div className="h-full bg-[var(--workspace-accent)] rounded-full w-[84%]" />
           </div>
-          <div className="mt-1.5 text-[9px] font-mono text-[#71847E] flex justify-between">
+          <div className="mt-1.5 text-[12px] font-mono text-[var(--workspace-muted)] flex justify-between">
             <span>Buffer HRT: 6.5h</span>
             <span>Alkali surge</span>
           </div>
         </div>
 
         <div className="rounded-xl border border-[#F8D7D7] bg-[#FDF2F2]/60 p-3 shadow-2xs">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-[#D45F5F]">Biological Aeration</span>
-            <span className="text-[10px] font-mono text-[#D45F5F] font-bold bg-[#FFFFFF] px-1.5 py-0.2 rounded border border-[#F8D7D7]">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-semibold text-[var(--workspace-danger)]">Biological Aeration</span>
+            <span className="text-[12px] font-mono text-[var(--workspace-danger)] font-bold bg-[var(--workspace-surface)] px-1.5 py-0.2 rounded border border-[#F8D7D7]">
               DO 1.55
             </span>
           </div>
-          <div className="mt-1 flex items-baseline justify-between text-[11px] font-mono">
-            <span className="text-[#71847E]">Biomass (MLSS):</span>
-            <span className="font-bold text-[#263B38]">3,850 mg/L</span>
+          <div className="mt-1 flex items-baseline justify-between text-[12px] font-mono">
+            <span className="text-[var(--workspace-muted)]">Biomass (MLSS):</span>
+            <span className="font-bold text-[var(--workspace-text)]">3,850 mg/L</span>
           </div>
-          <div className="mt-2 h-1.5 w-full bg-[#EAF2EF] rounded-full overflow-hidden">
-            <div className="h-full bg-[#D45F5F] rounded-full w-[38%]" />
+          <div className="mt-2 h-1.5 w-full bg-[var(--workspace-soft)] rounded-full overflow-hidden">
+            <div className="h-full bg-[var(--workspace-danger)] rounded-full w-[38%]" />
           </div>
-          <div className="mt-1.5 text-[9px] font-mono text-[#71847E] flex justify-between">
+          <div className="mt-1.5 text-[12px] font-mono text-[var(--workspace-muted)] flex justify-between">
             <span>Floor: 2.0 mg/L</span>
-            <span className="text-[#D45F5F]">Blower trip</span>
+            <span className="text-[var(--workspace-danger)]">Blower trip</span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E1EAE6] bg-[#F6F9F8] p-3 shadow-2xs">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-[#174F49]">Secondary Clarifier</span>
-            <span className="text-[10px] font-mono text-[#27845F] font-bold bg-[#EDF7F2] px-1.5 py-0.2 rounded border border-[#C5E6D6]">
+        <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 shadow-2xs">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-semibold text-[var(--workspace-ink)]">Secondary Clarifier</span>
+            <span className="text-[12px] font-mono text-[var(--workspace-success)] font-bold bg-[var(--workspace-soft)] px-1.5 py-0.2 rounded border border-[#C5E6D6]">
               Stable
             </span>
           </div>
-          <div className="mt-1 flex items-baseline justify-between text-[11px] font-mono">
-            <span className="text-[#71847E]">Return Sludge (RAS):</span>
-            <span className="font-bold text-[#263B38]">85.2 m³/h</span>
+          <div className="mt-1 flex items-baseline justify-between text-[12px] font-mono">
+            <span className="text-[var(--workspace-muted)]">Return Sludge (RAS):</span>
+            <span className="font-bold text-[var(--workspace-text)]">85.2 m³/h</span>
           </div>
-          <div className="mt-2 h-1.5 w-full bg-[#EAF2EF] rounded-full overflow-hidden">
-            <div className="h-full bg-[#27845F] rounded-full w-[92%]" />
+          <div className="mt-2 h-1.5 w-full bg-[var(--workspace-soft)] rounded-full overflow-hidden">
+            <div className="h-full bg-[var(--workspace-success)] rounded-full w-[92%]" />
           </div>
-          <div className="mt-1.5 text-[9px] font-mono text-[#71847E] flex justify-between">
+          <div className="mt-1.5 text-[12px] font-mono text-[var(--workspace-muted)] flex justify-between">
             <span>Blanket: 1.10 m</span>
             <span>Target: &lt; 1.20</span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E1EAE6] bg-[#F6F9F8] p-3 shadow-2xs">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-[#174F49]">DoE Final Outfall</span>
-            <span className="text-[10px] font-mono text-[#27845F] font-bold bg-[#EDF7F2] px-1.5 py-0.2 rounded border border-[#C5E6D6]">
+        <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 shadow-2xs">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-semibold text-[var(--workspace-ink)]">DoE Final Outfall</span>
+            <span className="text-[12px] font-mono text-[var(--workspace-success)] font-bold bg-[var(--workspace-soft)] px-1.5 py-0.2 rounded border border-[#C5E6D6]">
               94.6%
             </span>
           </div>
-          <div className="mt-1 flex items-baseline justify-between text-[11px] font-mono">
-            <span className="text-[#71847E]">Discharge COD:</span>
-            <span className="font-bold text-[#D69A36]">188.5 mg/L</span>
+          <div className="mt-1 flex items-baseline justify-between text-[12px] font-mono">
+            <span className="text-[var(--workspace-muted)]">Discharge COD:</span>
+            <span className="font-bold text-[var(--workspace-warning)]">188.5 mg/L</span>
           </div>
-          <div className="mt-2 h-1.5 w-full bg-[#EAF2EF] rounded-full overflow-hidden">
-            <div className="h-full bg-[#27845F] rounded-full w-[94%]" />
+          <div className="mt-2 h-1.5 w-full bg-[var(--workspace-soft)] rounded-full overflow-hidden">
+            <div className="h-full bg-[var(--workspace-success)] rounded-full w-[94%]" />
           </div>
-          <div className="mt-1.5 text-[9px] font-mono text-[#71847E] flex justify-between">
+          <div className="mt-1.5 text-[12px] font-mono text-[var(--workspace-muted)] flex justify-between">
             <span>Limit: ≤ 200 mg/L</span>
-            <span className="text-[#27845F]">Continuous</span>
+            <span className="text-[var(--workspace-success)]">Continuous</span>
           </div>
         </div>
       </div>
 
       {/* Footer Annotation */}
-      <div className="mt-3 flex flex-wrap items-center justify-between border-t border-[#E1EAE6] pt-2 text-[10px] font-mono text-[#71847E]">
+      <div className="mt-3 flex flex-wrap items-center justify-between border-t border-[var(--workspace-border)] pt-2 text-[12px] font-mono text-[var(--workspace-muted)]">
         <div className="flex items-center gap-1.5">
-          <Info className="h-3 w-3 text-[#38AFA0]" />
+          <Info className="h-3 w-3 text-[var(--workspace-accent)]" />
           <span>Note: COD spike at 11:00 corresponds to Dyehouse Batch 4 reactive wash surge.</span>
         </div>
-        <span className="text-[#71847E]">DoE Telemetry Rate: 1.0 Sample / 5 Minutes</span>
+        <span className="text-[var(--workspace-muted)]">DoE Telemetry Rate: 1.0 Sample / 5 Minutes</span>
       </div>
     </div>
   );

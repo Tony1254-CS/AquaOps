@@ -1,6 +1,14 @@
 # AquaOps — Environmental Intelligence & Compliance OS
 ### AI-Powered Operational Incident Intelligence for Industrial Wastewater Treatment Plants (ETP)
 
+### Workspace design
+
+The workspace continues the landing page's forest-green and off-white visual system. Seven frontend routes share grouped navigation, accessible animated dialogs, source-aware historical views and browser-local demo workflows. The overview chart uses the published monthly dataset; operating readings and incident cases are explicitly illustrative. No backend, API integration or model implementation was added.
+
+### Landing page concept
+
+The homepage presents the AquaOps product concept; **Explore demo** opens the existing workspace at `/command-center`. The landing uses Motion for React, GSAP and `@gsap/react` for animation. Its interactive investigation examples are illustrative frontend scenarios, not live plant operations. The treatment-basins hero artwork was generated with OpenAI ImageGen and is labelled as an AI-generated concept visual. OpenAI Codex assisted with the landing-page implementation.
+
 <div align="center">
 
 [![Live Demo](https://img.shields.io/badge/Demo-Live_on_Vercel-38AFA0?style=for-the-badge&logo=vercel&logoColor=white)](https://aquaops-woad.vercel.app)

@@ -18,21 +18,21 @@ export interface NavItem {
 export const MAIN_NAV_ITEMS: NavItem[] = [
   {
     id: "command-center",
-    label: "Command Center",
+    label: "Overview",
     href: "/command-center",
     iconName: "LayoutDashboard",
     description: "Live supervisory overview, key metrics & plant health",
   },
   {
     id: "data-studio",
-    label: "Data Studio",
+    label: "Data studio",
     href: "/data-studio",
     iconName: "Database",
     description: "Raw sensor telemetry, lab QA/QC logs & parameter trends",
   },
   {
     id: "process-map",
-    label: "Process Map",
+    label: "Process map",
     href: "/process-map",
     iconName: "GitFork",
     badge: "Train A/B",
@@ -41,7 +41,7 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
   },
   {
     id: "incidents",
-    label: "Incident Center",
+    label: "Incidents",
     href: "/incidents",
     iconName: "AlertTriangle",
     badge: "2 Active",
@@ -50,7 +50,7 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
   },
   {
     id: "flight-recorder",
-    label: "Flight Recorder",
+    label: "Historical explorer",
     href: "/flight-recorder",
     iconName: "Disc",
     badge: "Live Log",
@@ -59,14 +59,14 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
   },
   {
     id: "investigation",
-    label: "Investigation",
+    label: "Workbench",
     href: "/investigation",
     iconName: "Search",
     description: "Hypothesis tree, causal timeline & multi-parameter correlation",
   },
   {
     id: "resolution",
-    label: "Resolution",
+    label: "Actions & retests",
     href: "/resolution",
     iconName: "CheckCircle2",
     badge: "1 Signoff",

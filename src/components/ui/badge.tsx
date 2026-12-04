@@ -4,17 +4,17 @@ import { cn } from "@/lib/utils";
 import { StatusLevel, IncidentSeverity } from "@/types";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium tracking-wide select-none border",
+  "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-medium tracking-wide select-none border",
   {
     variants: {
       variant: {
-        default: "bg-[#F6F9F8] text-[#71847E] border-[#E1EAE6]",
-        aqua: "bg-[#EAF2EF] text-[#174F49] border-[#B9DED3]",
-        ai: "bg-[#EFF6FA] text-[#438BB5] border-[#CEE2EE]",
-        emerald: "bg-[#EDF7F2] text-[#27845F] border-[#C5E6D6]",
-        amber: "bg-[#FEF9EE] text-[#D69A36] border-[#FBEAC9]",
-        red: "bg-[#FDF2F2] text-[#D45F5F] border-[#FAD2D2]",
-        neutral: "bg-[#FFFFFF] text-[#71847E] border-[#E1EAE6]",
+        default: "bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] border-[var(--workspace-border)]",
+        aqua: "bg-[var(--workspace-soft)] text-[var(--workspace-ink)] border-[var(--workspace-tint)]",
+        ai: "bg-[#EFF6FA] text-[var(--workspace-info)] border-[#CEE2EE]",
+        emerald: "bg-[var(--workspace-soft)] text-[var(--workspace-success)] border-[#C5E6D6]",
+        amber: "bg-[#FEF9EE] text-[var(--workspace-warning)] border-[#FBEAC9]",
+        red: "bg-[#FDF2F2] text-[var(--workspace-danger)] border-[#FAD2D2]",
+        neutral: "bg-[var(--workspace-surface)] text-[var(--workspace-muted)] border-[var(--workspace-border)]",
       },
     },
     defaultVariants: {
@@ -42,11 +42,11 @@ export function StatusDot({
   className?: string;
 }) {
   const colorMap = {
-    normal: "bg-[#27845F]",
-    warning: "bg-[#D69A36]",
-    critical: "bg-[#D45F5F]",
-    unknown: "bg-[#71847E]",
-    pulse: "bg-[#38AFA0]",
+    normal: "bg-[var(--workspace-success)]",
+    warning: "bg-[var(--workspace-warning)]",
+    critical: "bg-[var(--workspace-danger)]",
+    unknown: "bg-[var(--workspace-muted)]",
+    pulse: "bg-[var(--workspace-accent)]",
   };
 
   return (
@@ -77,10 +77,10 @@ export function StatusIndicator({
   className?: string;
 }) {
   const statusStyles = {
-    normal: "bg-[#EDF7F2] text-[#27845F] border-[#C5E6D6]",
-    warning: "bg-[#FEF9EE] text-[#D69A36] border-[#FBEAC9]",
-    critical: "bg-[#FDF2F2] text-[#D45F5F] border-[#FAD2D2]",
-    unknown: "bg-[#F6F9F8] text-[#71847E] border-[#E1EAE6]",
+    normal: "bg-[var(--workspace-soft)] text-[var(--workspace-success)] border-[#C5E6D6]",
+    warning: "bg-[#FEF9EE] text-[var(--workspace-warning)] border-[#FBEAC9]",
+    critical: "bg-[#FDF2F2] text-[var(--workspace-danger)] border-[#FAD2D2]",
+    unknown: "bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] border-[var(--workspace-border)]",
   };
 
   const defaultLabels = {
@@ -93,7 +93,7 @@ export function StatusIndicator({
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-2 px-2.5 py-1 rounded-full border text-xs font-medium tracking-tight",
+        "inline-flex items-center gap-2 px-2.5 py-1 rounded-full border text-sm font-medium tracking-tight",
         statusStyles[status],
         className
       )}
@@ -117,26 +117,26 @@ export function SeverityBadge({
   const config = {
     critical: {
       label: "Critical P1",
-      badgeClass: "bg-[#FDF2F2] text-[#D45F5F] border-[#FAD2D2]",
-      dotClass: "bg-[#D45F5F]",
+      badgeClass: "bg-[#FDF2F2] text-[var(--workspace-danger)] border-[#FAD2D2]",
+      dotClass: "bg-[var(--workspace-danger)]",
       pulse: true,
     },
     warning: {
       label: "Warning P2",
-      badgeClass: "bg-[#FEF9EE] text-[#D69A36] border-[#FBEAC9]",
-      dotClass: "bg-[#D69A36]",
+      badgeClass: "bg-[#FEF9EE] text-[var(--workspace-warning)] border-[#FBEAC9]",
+      dotClass: "bg-[var(--workspace-warning)]",
       pulse: false,
     },
     info: {
       label: "Advisory P3",
-      badgeClass: "bg-[#EFF6FA] text-[#438BB5] border-[#CEE2EE]",
-      dotClass: "bg-[#438BB5]",
+      badgeClass: "bg-[#EFF6FA] text-[var(--workspace-info)] border-[#CEE2EE]",
+      dotClass: "bg-[var(--workspace-info)]",
       pulse: false,
     },
     resolved: {
       label: "Verified / Resolved",
-      badgeClass: "bg-[#EDF7F2] text-[#27845F] border-[#C5E6D6]",
-      dotClass: "bg-[#27845F]",
+      badgeClass: "bg-[var(--workspace-soft)] text-[var(--workspace-success)] border-[#C5E6D6]",
+      dotClass: "bg-[var(--workspace-success)]",
       pulse: false,
     },
   };
@@ -146,7 +146,7 @@ export function SeverityBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border",
+        "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-semibold border",
         current.badgeClass,
         className
       )}

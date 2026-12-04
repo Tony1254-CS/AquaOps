@@ -8,10 +8,10 @@ import type {
 export const PLANTS_METADATA: Record<PlantKey, PlantMetadata> = {
   Biological: {
     id: "Biological",
-    name: "Apex Textile Mills — Central Biological ETP (Unit #02)",
+    name: "Anonymised plant - Biological train",
     shortName: "Biological Train (Deep Aeration)",
     technology: "Improved Biological Activated Sludge with 3m Aeration Basins",
-    location: "Kashimpur, Gazipur, Bangladesh",
+    location: "Bangladesh - location withheld",
     designCapacityM3Day: 4000,
     reportingPeriod: "January 2022 – December 2025 (48 Months)",
     totalRecords: 48,
@@ -22,10 +22,10 @@ export const PLANTS_METADATA: Record<PlantKey, PlantMetadata> = {
   },
   CAS: {
     id: "CAS",
-    name: "DEPZ Central Effluent Treatment Plant — Train A",
+    name: "Anonymised plant - CAS train",
     shortName: "CAS (Conventional Activated Sludge)",
     technology: "Conventional Activated Sludge with Gravity Secondary Clarification",
-    location: "Dhaka Export Processing Zone (DEPZ), Savar, Bangladesh",
+    location: "Bangladesh - location withheld",
     designCapacityM3Day: 4500,
     reportingPeriod: "January 2022 – December 2025 (48 Months)",
     totalRecords: 48,
@@ -36,10 +36,10 @@ export const PLANTS_METADATA: Record<PlantKey, PlantMetadata> = {
   },
   "MBR-RO": {
     id: "MBR-RO",
-    name: "Gazipur Eco-Processing ETP — Advanced Reclamation Train",
+    name: "Anonymised plant - MBR-RO train",
     shortName: "MBR-RO (Advanced Membrane Bioreactor)",
     technology: "Membrane Bioreactor with Reverse Osmosis (RO) Demineralization",
-    location: "Konabari, Gazipur, Bangladesh",
+    location: "Bangladesh - location withheld",
     designCapacityM3Day: 5500,
     reportingPeriod: "January 2022 – December 2025 (48 Months)",
     totalRecords: 48,

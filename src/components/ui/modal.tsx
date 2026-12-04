@@ -1,9 +1,10 @@
 "use client";
 
-import * as React from "react";
-import { cn } from "@/lib/utils";
+import { useId } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import { Button } from "./button";
+import { useDialogFocus } from "@/lib/use-dialog-focus";
 
 export interface ModalProps {
   isOpen: boolean;
@@ -14,7 +15,6 @@ export interface ModalProps {
   footer?: React.ReactNode;
   size?: "sm" | "md" | "lg" | "xl";
 }
-
 export function Modal({
   isOpen,
   onClose,
@@ -24,83 +24,54 @@ export function Modal({
   footer,
   size = "md",
 }: ModalProps) {
-  React.useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-      window.addEventListener("keydown", handleKeyDown);
-    }
-    return () => {
-      document.body.style.overflow = "unset";
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
-
-  const sizeClasses = {
-    sm: "max-w-md",
-    md: "max-w-lg",
-    lg: "max-w-2xl",
-    xl: "max-w-4xl",
-  };
-
+  const titleId = useId();
+  const descriptionId = useId();
+  const panel = useDialogFocus(isOpen, onClose);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-[#174F49]/25 backdrop-blur-[2px] transition-opacity"
-        onClick={onClose}
-      />
-
-      {/* Dialog Window */}
-      <div
-        className={cn(
-          "relative w-full rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 sm:p-6 text-[#263B38] shadow-xl z-10 animate-in fade-in-0 zoom-in-95 duration-150",
-          sizeClasses[size]
-        )}
-      >
-        {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[#E1EAE6] pb-3">
-          <div>
-            <h2 className="text-sm font-semibold tracking-wide text-[#174F49] flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#38AFA0]" />
-              {title}
-            </h2>
-            {description && (
-              <p className="mt-1 text-xs text-[#71847E] leading-relaxed font-sans">
-                {description}
-              </p>
-            )}
-          </div>
-          <button
+    <AnimatePresence>
+      {isOpen && (
+        <div className="workspace-modal-container">
+          <motion.div
+            className="workspace-dialog-backdrop"
+            aria-hidden="true"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-[#71847E] hover:bg-[#F6F9F8] hover:text-[#263B38] transition-colors"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          />
+          <motion.div
+            ref={panel}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            aria-describedby={description ? descriptionId : undefined}
+            className={`workspace-modal workspace-modal-${size}`}
+            initial={{ opacity: 0, y: 14, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.99 }}
+            transition={{ duration: 0.19, ease: "easeOut" }}
           >
-            <X className="h-4 w-4" />
-          </button>
+            <div className="workspace-dialog-heading">
+              <div>
+                <h2 id={titleId}>{title}</h2>
+                {description && <p id={descriptionId}>{description}</p>}
+              </div>
+              <button type="button" aria-label="Close dialog" onClick={onClose}>
+                <X size={17} />
+              </button>
+            </div>
+            <div className="workspace-dialog-body">{children}</div>
+            <div className="workspace-dialog-footer">
+              {footer || (
+                <Button variant="secondary" size="sm" onClick={onClose}>
+                  Close
+                </Button>
+              )}
+            </div>
+          </motion.div>
         </div>
-
-        {/* Content */}
-        <div className="py-4 text-xs font-sans leading-relaxed text-[#263B38] max-h-[70vh] overflow-y-auto">
-          {children}
-        </div>
-
-        {/* Footer */}
-        {footer ? (
-          <div className="flex items-center justify-end gap-2 border-t border-[#E1EAE6] pt-3">
-            {footer}
-          </div>
-        ) : (
-          <div className="flex items-center justify-end gap-2 border-t border-[#E1EAE6] pt-3">
-            <Button variant="secondary" size="sm" onClick={onClose}>
-              Dismiss
-            </Button>
-          </div>
-        )}
-      </div>
-    </div>
+      )}
+    </AnimatePresence>
   );
 }

@@ -37,10 +37,10 @@ interface ParamConfig {
 }
 
 const PARAM_CONFIGS: Record<ParameterKey, ParamConfig> = {
-  cod: { key: "cod", label: "COD", unit: "mg/L", doeLimit: "≤ 200 mg/L", doeLimitVal: 200, color: "#174F49" },
-  bod5: { key: "bod5", label: "BOD₅", unit: "mg/L", doeLimit: "≤ 50 mg/L", doeLimitVal: 50, color: "#38AFA0" },
-  tds: { key: "tds", label: "TDS", unit: "mg/L", doeLimit: "≤ 2,100 mg/L", doeLimitVal: 2100, color: "#B9DED3" },
-  tss: { key: "tss", label: "TSS", unit: "mg/L", doeLimit: "≤ 100 mg/L", doeLimitVal: 100, color: "#27845F" },
+  cod: { key: "cod", label: "COD", unit: "mg/L", doeLimit: "≤ 200 mg/L", doeLimitVal: 200, color: "var(--workspace-ink)" },
+  bod5: { key: "bod5", label: "BOD₅", unit: "mg/L", doeLimit: "≤ 50 mg/L", doeLimitVal: 50, color: "var(--workspace-accent)" },
+  tds: { key: "tds", label: "TDS", unit: "mg/L", doeLimit: "≤ 2,100 mg/L", doeLimitVal: 2100, color: "var(--workspace-tint)" },
+  tss: { key: "tss", label: "TSS", unit: "mg/L", doeLimit: "≤ 100 mg/L", doeLimitVal: 100, color: "var(--workspace-success)" },
   do: { key: "do", label: "DO (Basin 02)", unit: "mg/L", doeLimit: "2.0 - 4.0 mg/L", doeLimitVal: 2.0, color: "#2E5C55" },
   svi: { key: "svi", label: "SVI", unit: "mL/g", doeLimit: "80 - 150 mL/g", color: "#638A7E" },
   mlss: { key: "mlss", label: "MLSS", unit: "mg/L", doeLimit: "3,000 - 4,500 mg/L", color: "#8B6508" },
@@ -155,30 +155,30 @@ export function HistoricalExplorer() {
   return (
     <div className="space-y-6">
       {/* Top Banner: Scientific Context & Plant Selector */}
-      <div className="rounded-xl border border-[#B9DED3] bg-[#F6F9F8] p-4 text-xs text-[#263B38] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="rounded-xl border border-[var(--workspace-tint)] bg-[var(--workspace-canvas)] p-4 text-sm text-[var(--workspace-text)] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-bold text-[#174F49] uppercase tracking-wide">
+            <span className="font-bold text-[var(--workspace-ink)] uppercase tracking-wide">
               48-Month Longitudinal ETP Dataset
             </span>
-            <Badge variant="neutral" className="bg-[#FFFFFF] text-[#174F49] border-[#38AFA0] text-[10px]">
+            <Badge variant="neutral" className="bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border-[var(--workspace-accent)] text-[12px]">
               Jan 2022 – Dec 2025
             </Badge>
-            <Badge variant="emerald" className="bg-[#EBF7F5] text-[#27845F] border-[#27845F] text-[10px]">
-              REAL DATA ({selectedPlantId === "CAS" ? "100%" : selectedPlantId === "MBR-RO" ? "97.9%" : "95.8%"} Complete)
+            <Badge variant="emerald" className="bg-[var(--workspace-soft)] text-[var(--workspace-success)] border-[var(--workspace-success)] text-[12px]">
+              Published records ({selectedPlantId === "CAS" ? "100%" : selectedPlantId === "MBR-RO" ? "97.9%" : "95.8%"} Complete)
             </Badge>
-            <Badge variant="neutral" className="bg-[#FFFFFF] border-[#638A7E] text-[#2E5C55] text-[10px]">
+            <Badge variant="neutral" className="bg-[var(--workspace-surface)] border-[#638A7E] text-[#2E5C55] text-[12px]">
               DOI: 10.17632/t48gky2cn7.1
             </Badge>
           </div>
-          <p className="text-[#71847E]">
-            <span className="font-semibold text-[#174F49]">{plantMeta.name}</span> ({plantMeta.technology}) • Design Capacity: {plantMeta.designCapacityM3Day.toLocaleString()} m³/day • ECR Standard COD: ≤ 200 mg/L.
+          <p className="text-[var(--workspace-muted)]">
+            <span className="font-semibold text-[var(--workspace-ink)]">{plantMeta.name}</span> ({plantMeta.technology}) • Design Capacity: {plantMeta.designCapacityM3Day.toLocaleString()} m³/day • ECR Standard COD: ≤ 200 mg/L.
           </p>
         </div>
 
         <div className="flex items-center gap-3 shrink-0 flex-wrap">
           {/* Quick Plant Switcher */}
-          <div className="flex items-center gap-1 p-1 bg-[#FFFFFF] rounded-lg border border-[#E1EAE6]">
+          <div className="flex items-center gap-1 p-1 bg-[var(--workspace-surface)] rounded-lg border border-[var(--workspace-border)]">
             {(Object.keys(PLANTS_METADATA) as PlantKey[]).map((pKey) => {
               const meta = PLANTS_METADATA[pKey];
               const isPlantActive = selectedPlantId === pKey;
@@ -190,15 +190,15 @@ export function HistoricalExplorer() {
                     setSelectedRecord(null);
                   }}
                   className={cn(
-                    "px-2.5 py-1 rounded-md text-xs font-semibold transition-all",
+                    "px-2.5 py-1 rounded-md text-sm font-semibold transition-all",
                     isPlantActive
-                      ? "bg-[#174F49] text-white shadow-xs"
-                      : "text-[#71847E] hover:text-[#174F49] hover:bg-[#F6F9F8]"
+                      ? "bg-[var(--workspace-ink)] text-white shadow-xs"
+                      : "text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-canvas)]"
                   )}
                   title={meta.name}
                 >
                   <span>{pKey}</span>
-                  <span className="hidden sm:inline text-[9.5px] ml-1 opacity-75">
+                  <span className="hidden sm:inline text-[12px] ml-1 opacity-75">
                     ({meta.technology.split(" ")[0]})
                   </span>
                 </button>
@@ -210,7 +210,7 @@ export function HistoricalExplorer() {
             variant="outline"
             size="sm"
             onClick={handleExportCSV}
-            className="border-[#174F49] text-[#174F49] hover:bg-[#B9DED3]/30 h-8 text-xs font-semibold"
+            className="border-[var(--workspace-ink)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-tint)]/30 h-8 text-sm font-semibold"
           >
             <FileDown className="h-3.5 w-3.5 mr-1.5" />
             Export Historical CSV
@@ -219,10 +219,10 @@ export function HistoricalExplorer() {
       </div>
 
       {/* Control Toolbar: Parameter Selector, Years, Comparison */}
-      <div className="space-y-3 bg-[#FFFFFF] p-4 rounded-xl border border-[#E1EAE6]">
+      <div className="space-y-3 bg-[var(--workspace-surface)] p-4 rounded-xl border border-[var(--workspace-border)]">
         {/* Primary Parameter Pills */}
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#71847E] block mb-2">
+          <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--workspace-muted)] block mb-2">
             Primary Parameter Trend:
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -234,14 +234,14 @@ export function HistoricalExplorer() {
                   key={key}
                   onClick={() => setSelectedParam(key)}
                   className={cn(
-                    "px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 border",
+                    "px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 border",
                     isSelected
-                      ? "bg-[#174F49] text-white border-[#174F49] shadow-xs font-semibold"
-                      : "bg-[#FFFFFF] text-[#263B38] border-[#E1EAE6] hover:border-[#38AFA0] hover:bg-[#F6F9F8]"
+                      ? "bg-[var(--workspace-ink)] text-white border-[var(--workspace-ink)] shadow-xs font-semibold"
+                      : "bg-[var(--workspace-surface)] text-[var(--workspace-text)] border-[var(--workspace-border)] hover:border-[var(--workspace-accent)] hover:bg-[var(--workspace-canvas)]"
                   )}
                 >
                   <span>{cfg.label}</span>
-                  <span className={cn("text-[10px]", isSelected ? "text-[#B9DED3]" : "text-[#71847E]")}>
+                  <span className={cn("text-[12px]", isSelected ? "text-[var(--workspace-tint)]" : "text-[var(--workspace-muted)]")}>
                     ({cfg.unit})
                   </span>
                 </button>
@@ -254,16 +254,16 @@ export function HistoricalExplorer() {
         <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[#F0F4F2]">
           {/* Year Filter */}
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-bold text-[#71847E] uppercase mr-1">Period:</span>
+            <span className="text-[12px] font-bold text-[var(--workspace-muted)] uppercase mr-1">Period:</span>
             {(["ALL", 2022, 2023, 2024, 2025] as const).map((yr) => (
               <button
                 key={yr}
                 onClick={() => setYearFilter(yr)}
                 className={cn(
-                  "px-2.5 py-1 rounded-md text-xs font-medium transition-colors border",
+                  "px-2.5 py-1 rounded-md text-sm font-medium transition-colors border",
                   yearFilter === yr
-                    ? "bg-[#38AFA0] text-white border-[#38AFA0] font-semibold"
-                    : "bg-[#FFFFFF] text-[#71847E] border-[#E1EAE6] hover:text-[#174F49]"
+                    ? "bg-[var(--workspace-accent)] text-white border-[var(--workspace-accent)] font-semibold"
+                    : "bg-[var(--workspace-surface)] text-[var(--workspace-muted)] border-[var(--workspace-border)] hover:text-[var(--workspace-ink)]"
                 )}
               >
                 {yr === "ALL" ? "All 48 Months" : yr}
@@ -273,14 +273,14 @@ export function HistoricalExplorer() {
 
           {/* Secondary Parameter Toggle for Comparison */}
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold text-[#71847E] uppercase">Compare With:</span>
+            <span className="text-[12px] font-bold text-[var(--workspace-muted)] uppercase">Compare With:</span>
             <select
               aria-label="Compare with secondary parameter"
               value={compareParam || "NONE"}
               onChange={(e) =>
                 setCompareParam(e.target.value === "NONE" ? null : (e.target.value as ParameterKey))
               }
-              className="h-8 rounded-md border border-[#E1EAE6] bg-[#FFFFFF] px-2 text-xs text-[#263B38] focus:border-[#38AFA0] focus:outline-hidden"
+              className="h-8 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2 text-sm text-[var(--workspace-text)] focus:border-[var(--workspace-accent)] focus:outline-hidden"
             >
               <option value="NONE">None (Single Parameter)</option>
               {(Object.keys(PARAM_CONFIGS) as ParameterKey[])
@@ -295,10 +295,10 @@ export function HistoricalExplorer() {
             <button
               onClick={() => setShowClosureOnly(!showClosureOnly)}
               className={cn(
-                "h-8 px-2.5 rounded-md text-xs font-medium border flex items-center gap-1.5 transition-colors",
+                "h-8 px-2.5 rounded-md text-sm font-medium border flex items-center gap-1.5 transition-colors",
                 showClosureOnly
                   ? "bg-[#B45309] text-white border-[#B45309]"
-                  : "bg-[#FFFFFF] text-[#71847E] border-[#E1EAE6] hover:text-[#B45309]"
+                  : "bg-[var(--workspace-surface)] text-[var(--workspace-muted)] border-[var(--workspace-border)] hover:text-[#B45309]"
               )}
             >
               <Calendar className="h-3.5 w-3.5" />
@@ -309,12 +309,12 @@ export function HistoricalExplorer() {
       </div>
 
       {/* Main Longitudinal Trend Chart */}
-      <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-5 shadow-xs">
+      <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#F0F4F2] gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-[#38AFA0]" />
-              <h3 className="text-sm font-bold text-[#174F49] uppercase tracking-wide">
+              <TrendingUp className="h-4 w-4 text-[var(--workspace-accent)]" />
+              <h3 className="text-sm font-bold text-[var(--workspace-ink)] uppercase tracking-wide">
                 Longitudinal Trend: {pConfig.label} ({pConfig.unit})
                 {pCompareConfig && (
                   <span className="text-[#B45309] font-semibold ml-2">
@@ -323,21 +323,21 @@ export function HistoricalExplorer() {
                 )}
               </h3>
             </div>
-            <p className="text-xs text-[#71847E] mt-0.5">
+            <p className="text-sm text-[var(--workspace-muted)] mt-0.5">
               {filteredRecords.length} monthly observations plotted. Interactive timeline: click any monthly point for audited bench-lab provenance.
             </p>
           </div>
 
-          <div className="flex items-center gap-3 text-xs">
+          <div className="flex items-center gap-3 text-sm">
             {pConfig.doeLimit && (
-              <div className="flex items-center gap-1.5 text-[#174F49] bg-[#EBF7F5] px-2.5 py-1 rounded-md border border-[#B9DED3]">
+              <div className="flex items-center gap-1.5 text-[var(--workspace-ink)] bg-[var(--workspace-soft)] px-2.5 py-1 rounded-md border border-[var(--workspace-tint)]">
                 <span className="font-semibold">Standard:</span>
                 <span className="font-mono">{pConfig.doeLimit}</span>
               </div>
             )}
             <div className="flex items-center gap-2">
-              <span className="inline-block w-3 h-3 rounded-full bg-[#174F49]" />
-              <span className="text-[#263B38] font-medium">{pConfig.label}</span>
+              <span className="inline-block w-3 h-3 rounded-full bg-[var(--workspace-ink)]" />
+              <span className="text-[var(--workspace-text)] font-medium">{pConfig.label}</span>
               {pCompareConfig && (
                 <>
                   <span className="inline-block w-3 h-3 rounded-full bg-[#B45309] ml-2" />
@@ -359,7 +359,7 @@ export function HistoricalExplorer() {
                 return (
                   <g key={ratio}>
                     <line x1="50" y1={y} x2="980" y2={y} stroke="#F0F4F2" strokeWidth="1" />
-                    <text x="42" y={y + 4} textAnchor="end" fontSize="10" fill="#71847E" fontFamily="monospace">
+                    <text x="42" y={y + 4} textAnchor="end" fontSize="10" fill="var(--workspace-muted)" fontFamily="monospace">
                       {val}
                     </text>
                   </g>
@@ -441,7 +441,7 @@ export function HistoricalExplorer() {
                 return (
                   <polyline
                     fill="none"
-                    stroke="#174F49"
+                    stroke="var(--workspace-ink)"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -465,9 +465,9 @@ export function HistoricalExplorer() {
                       className="cursor-pointer"
                       onClick={() => setSelectedRecord(r)}
                     >
-                      <circle cx={x} cy="220" r="4.5" fill="#EF4444" stroke="#FFFFFF" strokeWidth="1.5" />
-                      <line x1={x - 3} y1="217" x2={x + 3} y2="223" stroke="#FFFFFF" strokeWidth="1" />
-                      <line x1={x + 3} y1="217" x2={x - 3} y2="223" stroke="#FFFFFF" strokeWidth="1" />
+                      <circle cx={x} cy="220" r="4.5" fill="#EF4444" stroke="var(--workspace-surface)" strokeWidth="1.5" />
+                      <line x1={x - 3} y1="217" x2={x + 3} y2="223" stroke="var(--workspace-surface)" strokeWidth="1" />
+                      <line x1={x + 3} y1="217" x2={x - 3} y2="223" stroke="var(--workspace-surface)" strokeWidth="1" />
                     </g>
                   );
                 }
@@ -483,8 +483,8 @@ export function HistoricalExplorer() {
                       cx={x}
                       cy={y}
                       r={isSelected ? 6 : 4}
-                      fill={isSelected ? "#38AFA0" : "#174F49"}
-                      stroke="#FFFFFF"
+                      fill={isSelected ? "var(--workspace-accent)" : "var(--workspace-ink)"}
+                      stroke="var(--workspace-surface)"
                       strokeWidth="1.5"
                       className="transition-all hover:scale-125"
                     />
@@ -507,7 +507,7 @@ export function HistoricalExplorer() {
                     y="245"
                     textAnchor="middle"
                     fontSize="9.5"
-                    fill="#71847E"
+                    fill="var(--workspace-muted)"
                     fontFamily="monospace"
                   >
                     {r.monthLabel}
@@ -519,10 +519,10 @@ export function HistoricalExplorer() {
         </div>
 
         {/* Legend / Guidance Footer */}
-        <div className="mt-3 pt-3 border-t border-[#F0F4F2] flex flex-wrap items-center justify-between text-[11px] text-[#71847E]">
+        <div className="mt-3 pt-3 border-t border-[#F0F4F2] flex flex-wrap items-center justify-between text-[12px] text-[var(--workspace-muted)]">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#174F49]" /> Primary Recorded Data
+              <span className="w-2.5 h-2.5 rounded-full bg-[var(--workspace-ink)]" /> Primary Recorded Data
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#EF4444]" /> Documented Missing / Sensor Overhaul
@@ -537,25 +537,25 @@ export function HistoricalExplorer() {
 
       {/* Drill-Down Inspector: Selected Month Details */}
       {selectedRecord && (
-        <div className="rounded-xl border border-[#38AFA0] bg-[#FFFFFF] p-5 shadow-sm space-y-4 animate-in fade-in duration-200">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-[#E1EAE6] gap-2">
+        <div className="rounded-xl border border-[var(--workspace-accent)] bg-[var(--workspace-surface)] p-5 shadow-sm space-y-4 animate-in fade-in duration-200">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-[var(--workspace-border)] gap-2">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase text-[#71847E]">Monthly Audit Dossier</span>
-                <span className="text-base font-bold text-[#174F49] font-mono">{selectedRecord.monthLabel}</span>
+                <span className="text-sm font-bold uppercase text-[var(--workspace-muted)]">Monthly Audit Dossier</span>
+                <span className="text-base font-bold text-[var(--workspace-ink)] font-mono">{selectedRecord.monthLabel}</span>
                 <Badge
                   variant="neutral"
                   className={cn(
-                    "text-[10px]",
+                    "text-[12px]",
                     selectedRecord.provenance === "REAL DATA"
-                      ? "bg-[#EBF7F5] text-[#27845F] border-[#27845F]"
+                      ? "bg-[var(--workspace-soft)] text-[var(--workspace-success)] border-[var(--workspace-success)]"
                       : "bg-[#FEF3C7] text-[#B45309] border-[#B45309]"
                   )}
                 >
                   {selectedRecord.provenance}
                 </Badge>
               </div>
-              <p className="text-xs text-[#71847E] mt-0.5">
+              <p className="text-sm text-[var(--workspace-muted)] mt-0.5">
                 Apex Textile Mills Ltd ETP Unit #02 • Station GAZ-ETP-002
               </p>
             </div>
@@ -564,7 +564,7 @@ export function HistoricalExplorer() {
               variant="ghost"
               size="sm"
               onClick={() => setSelectedRecord(null)}
-              className="text-[#71847E] hover:text-[#174F49] h-7 text-xs"
+              className="text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] h-7 text-sm"
             >
               Close Inspection
             </Button>
@@ -572,27 +572,27 @@ export function HistoricalExplorer() {
 
           {/* Eid Shutdown Notice if applicable */}
           {selectedRecord.closureMarker && (
-            <div className="rounded-lg border border-[#B45309]/30 bg-[#FEF3C7]/40 p-3 text-xs text-[#92400E] space-y-1">
+            <div className="rounded-lg border border-[#B45309]/30 bg-[#FEF3C7]/40 p-3 text-sm text-[#92400E] space-y-1">
               <div className="flex items-center justify-between font-bold">
                 <span className="flex items-center gap-1.5">
                   <Calendar className="h-4 w-4 text-[#B45309]" />
                   {selectedRecord.closureMarker.label} ({selectedRecord.closureMarker.dates})
                 </span>
-                <Badge variant="amber" className="bg-[#FFFFFF] text-[#B45309] border-[#B45309] text-[9px]">
+                <Badge variant="amber" className="bg-[var(--workspace-surface)] text-[#B45309] border-[#B45309] text-[12px]">
                   {selectedRecord.closureMarker.provenance}
                 </Badge>
               </div>
-              <p className="text-[11px] leading-relaxed font-sans">{selectedRecord.closureMarker.note}</p>
+              <p className="text-[12px] leading-relaxed font-sans">{selectedRecord.closureMarker.note}</p>
             </div>
           )}
 
           {/* Missing Observation Warning if applicable */}
           {selectedRecord.missingReason && (
-            <div className="rounded-lg border border-[#EF4444]/30 bg-[#FEF2F2] p-3 text-xs text-[#B91C1C] flex items-start gap-2">
+            <div className="rounded-lg border border-[#EF4444]/30 bg-[#FEF2F2] p-3 text-sm text-[#B91C1C] flex items-start gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold">Observation Incomplete:</span>
-                <p className="text-[11px] mt-0.5">{selectedRecord.missingReason}</p>
+                <p className="text-[12px] mt-0.5">{selectedRecord.missingReason}</p>
               </div>
             </div>
           )}
@@ -614,8 +614,8 @@ export function HistoricalExplorer() {
                 !isMissing && item.minLimit ? (item.val as number) < item.minLimit : false;
 
               return (
-                <div key={item.label} className="p-2.5 rounded-lg border border-[#E1EAE6] bg-[#F6F9F8]">
-                  <span className="text-[10px] font-bold text-[#71847E] uppercase block">{item.label}</span>
+                <div key={item.label} className="p-2.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)]">
+                  <span className="text-[12px] font-bold text-[var(--workspace-muted)] uppercase block">{item.label}</span>
                   <div className="flex items-baseline gap-1 mt-1">
                     <span
                       className={cn(
@@ -624,14 +624,14 @@ export function HistoricalExplorer() {
                           ? "text-[#EF4444]"
                           : isExceed || isUnderFloor
                           ? "text-[#D97706]"
-                          : "text-[#174F49]"
+                          : "text-[var(--workspace-ink)]"
                       )}
                     >
                       {isMissing ? "Gapped" : item.val}
                     </span>
-                    <span className="text-[10px] text-[#71847E]">{item.unit}</span>
+                    <span className="text-[12px] text-[var(--workspace-muted)]">{item.unit}</span>
                   </div>
-                  <span className="text-[9.5px] text-[#71847E] mt-1 block">
+                  <span className="text-[12px] text-[var(--workspace-muted)] mt-1 block">
                     {item.limit ? `Limit ≤ ${item.limit}` : `Floor ≥ ${item.minLimit}`}
                   </span>
                 </div>
@@ -649,16 +649,16 @@ export function HistoricalExplorer() {
                 selectedRecord.monthLabel
               );
               return (
-                <div className="p-3 rounded-lg border border-[#E1EAE6] bg-[#FFFFFF] space-y-1">
-                  <div className="flex items-center justify-between text-xs font-bold text-[#174F49]">
+                <div className="p-3 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] space-y-1">
+                  <div className="flex items-center justify-between text-sm font-bold text-[var(--workspace-ink)]">
                     <span className="flex items-center gap-1.5">
-                      <Zap className="h-3.5 w-3.5 text-[#38AFA0]" /> Specific Energy
+                      <Zap className="h-3.5 w-3.5 text-[var(--workspace-accent)]" /> Specific Energy
                     </span>
                     <span className="font-mono text-sm">
                       {specEnergy.isComputable ? `${specEnergy.specificEnergyKwhM3} kWh/m³` : "Uncomputable"}
                     </span>
                   </div>
-                  <p className="text-[10.5px] text-[#71847E]">
+                  <p className="text-[12px] text-[var(--workspace-muted)]">
                     {specEnergy.isComputable
                       ? `${selectedRecord.electricityKwhMonth?.toLocaleString()} kWh ÷ ${selectedRecord.treatedVolumeM3Month?.toLocaleString()} m³`
                       : specEnergy.reason}
@@ -676,16 +676,16 @@ export function HistoricalExplorer() {
                 selectedRecord.monthLabel
               );
               return (
-                <div className="p-3 rounded-lg border border-[#E1EAE6] bg-[#FFFFFF] space-y-1">
-                  <div className="flex items-center justify-between text-xs font-bold text-[#174F49]">
+                <div className="p-3 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] space-y-1">
+                  <div className="flex items-center justify-between text-sm font-bold text-[var(--workspace-ink)]">
                     <span className="flex items-center gap-1.5">
-                      <Droplets className="h-3.5 w-3.5 text-[#174F49]" /> Daily COD Mass Load
+                      <Droplets className="h-3.5 w-3.5 text-[var(--workspace-ink)]" /> Daily COD Mass Load
                     </span>
                     <span className="font-mono text-sm">
                       {codLoad.isComputable ? `${codLoad.loadKgDay} kg/day` : "Uncomputable"}
                     </span>
                   </div>
-                  <p className="text-[10.5px] text-[#71847E]">
+                  <p className="text-[12px] text-[var(--workspace-muted)]">
                     {codLoad.isComputable
                       ? `(${selectedRecord.cod} mg/L × ${selectedRecord.influentFlow} m³/d) ÷ 1,000`
                       : codLoad.reason}
@@ -695,14 +695,14 @@ export function HistoricalExplorer() {
             })()}
 
             {/* Completeness Score */}
-            <div className="p-3 rounded-lg border border-[#E1EAE6] bg-[#FFFFFF] space-y-1">
-              <div className="flex items-center justify-between text-xs font-bold text-[#174F49]">
+            <div className="p-3 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] space-y-1">
+              <div className="flex items-center justify-between text-sm font-bold text-[var(--workspace-ink)]">
                 <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#27845F]" /> Data Completeness
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[var(--workspace-success)]" /> Data Completeness
                 </span>
                 <span className="font-mono text-sm">{selectedRecord.dataCompletenessScore}%</span>
               </div>
-              <p className="text-[10.5px] text-[#71847E]">
+              <p className="text-[12px] text-[var(--workspace-muted)]">
                 {selectedRecord.dataCompletenessScore === 100
                   ? "All required statutory parameters present."
                   : "Observation gap recorded; no synthetic imputation."}
@@ -713,22 +713,22 @@ export function HistoricalExplorer() {
       )}
 
       {/* Tabular Ledger: All Filtered Months */}
-      <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] overflow-hidden shadow-xs">
-        <div className="p-4 border-b border-[#E1EAE6] flex items-center justify-between">
+      <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] overflow-hidden shadow-xs">
+        <div className="p-4 border-b border-[var(--workspace-border)] flex items-center justify-between">
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wide text-[#174F49]">
+            <h4 className="text-sm font-bold uppercase tracking-wide text-[var(--workspace-ink)]">
               Historical Observations Register ({filteredRecords.length} Months)
             </h4>
-            <p className="text-[11px] text-[#71847E]">
+            <p className="text-[12px] text-[var(--workspace-muted)]">
               Audited bench-lab logbook and SCADA billing ledger records.
             </p>
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
+          <table className="w-full text-left text-sm border-collapse">
             <thead>
-              <tr className="bg-[#F6F9F8] text-[#71847E] font-bold border-b border-[#E1EAE6]">
+              <tr className="bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] font-bold border-b border-[var(--workspace-border)]">
                 <th className="py-2.5 px-3">Month</th>
                 <th className="py-2.5 px-3">COD (mg/L)</th>
                 <th className="py-2.5 px-3">BOD₅ (mg/L)</th>
@@ -743,19 +743,19 @@ export function HistoricalExplorer() {
                 <th className="py-2.5 px-3 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E1EAE6]">
+            <tbody className="divide-y divide-[var(--workspace-border)]">
               {filteredRecords.map((r) => {
                 const isSelected = selectedRecord?.month === r.month;
                 return (
                   <tr
                     key={r.month}
                     className={cn(
-                      "hover:bg-[#F6F9F8] transition-colors cursor-pointer",
-                      isSelected && "bg-[#EBF7F5]"
+                      "hover:bg-[var(--workspace-canvas)] transition-colors cursor-pointer",
+                      isSelected && "bg-[var(--workspace-soft)]"
                     )}
                     onClick={() => setSelectedRecord(r)}
                   >
-                    <td className="py-2.5 px-3 font-mono font-bold text-[#174F49]">{r.monthLabel}</td>
+                    <td className="py-2.5 px-3 font-mono font-bold text-[var(--workspace-ink)]">{r.monthLabel}</td>
                     <td className="py-2.5 px-3 font-mono">{r.cod ?? <span className="text-[#EF4444]">Gap</span>}</td>
                     <td className="py-2.5 px-3 font-mono">{r.bod5 ?? <span className="text-[#EF4444]">Gap</span>}</td>
                     <td className="py-2.5 px-3 font-mono">{r.tds ?? <span className="text-[#EF4444]">Gap</span>}</td>
@@ -764,26 +764,26 @@ export function HistoricalExplorer() {
                     <td className="py-2.5 px-3 font-mono">{r.svi ?? <span className="text-[#EF4444]">Gap</span>}</td>
                     <td className="py-2.5 px-3 font-mono">{r.influentFlow?.toLocaleString() ?? <span className="text-[#EF4444]">Gap</span>}</td>
                     <td className="py-2.5 px-3 font-mono font-semibold text-[#0F766E]">
-                      {r.specificEnergyKwhM3 ?? <span className="text-[#71847E]">—</span>}
+                      {r.specificEnergyKwhM3 ?? <span className="text-[var(--workspace-muted)]">—</span>}
                     </td>
                     <td className="py-2.5 px-3">
                       {r.closureMarker ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#B45309] bg-[#FEF3C7] px-2 py-0.5 rounded-md">
+                        <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#B45309] bg-[#FEF3C7] px-2 py-0.5 rounded-md">
                           {r.closureMarker.type === "EID_UL_FITR" ? "Eid-ul-Fitr" : "Eid-ul-Adha"}
                         </span>
                       ) : r.missingReason ? (
-                        <span className="text-[11px] text-[#EF4444] font-medium">Sensor Overhaul</span>
+                        <span className="text-[12px] text-[#EF4444] font-medium">Sensor Overhaul</span>
                       ) : (
-                        <span className="text-[11px] text-[#27845F] font-medium">Normal Ops</span>
+                        <span className="text-[12px] text-[var(--workspace-success)] font-medium">Normal Ops</span>
                       )}
                     </td>
                     <td className="py-2.5 px-3">
                       <Badge
                         variant="neutral"
                         className={cn(
-                          "text-[9.5px]",
+                          "text-[12px]",
                           r.provenance === "REAL DATA"
-                            ? "bg-[#EBF7F5] text-[#27845F] border-[#27845F]"
+                            ? "bg-[var(--workspace-soft)] text-[var(--workspace-success)] border-[var(--workspace-success)]"
                             : "bg-[#FEF3C7] text-[#B45309] border-[#B45309]"
                         )}
                       >
@@ -794,7 +794,7 @@ export function HistoricalExplorer() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-6 px-2 text-[11px] text-[#174F49] hover:bg-[#B9DED3]/40"
+                        className="h-6 px-2 text-[12px] text-[var(--workspace-ink)] hover:bg-[var(--workspace-tint)]/40"
                         onClick={(e) => {
                           e.stopPropagation();
                           setSelectedRecord(r);

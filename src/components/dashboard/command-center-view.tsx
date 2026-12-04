@@ -1,95 +1,151 @@
 "use client";
 
-import * as React from "react";
+import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Info, X } from "lucide-react";
 import { MetricCard } from "@/components/ui/metric-card";
-import { PlantOverview } from "@/components/dashboard/plant-overview";
-import { PlantSelector } from "@/components/dashboard/plant-selector";
-import { VerifiedFindingCard } from "@/components/dashboard/verified-finding-card";
-import { TreatmentTrainSummary } from "@/components/dashboard/treatment-train-summary";
-import { TelemetryTrendChart } from "@/components/dashboard/telemetry-trend-chart";
-import { RecentIncidentsTable } from "@/components/dashboard/recent-incidents-table";
-import { DataFreshnessBar } from "@/components/dashboard/data-freshness-bar";
-import { AlertBanner } from "@/components/ui/error-state";
-import { Activity } from "lucide-react";
+import { VerifiedFindingCard } from "./verified-finding-card";
+import { RecentIncidentsTable } from "./recent-incidents-table";
+import { HistoricalOverviewChart } from "./historical-overview-chart";
 import { useAppStore } from "@/lib/store/app-store";
+import {
+  PLANTS_METADATA,
+  getHistoricalRecordsForPlant,
+} from "@/lib/historical-data";
 
 export function CommandCenterView() {
   const router = useRouter();
-  const { kpis, stages, incidents, telemetry24h, setSelectedIncidentId } = useAppStore();
-  const [showCriticalAlert, setShowCriticalAlert] = React.useState(true);
-
-  const activeCriticalIncidents = incidents.filter(
-    (inc) => inc.severity === "critical" && inc.status !== "resolved" && inc.status !== "verified"
+  const {
+    kpis,
+    incidents,
+    selectedPlantId,
+    setSelectedIncidentId,
+    capaActions,
+  } = useAppStore();
+  const [noticeVisible, setNoticeVisible] = useState(true);
+  const metadata = PLANTS_METADATA[selectedPlantId];
+  const records = getHistoricalRecordsForPlant(selectedPlantId);
+  const openIncidents = incidents.filter(
+    (item) => item.status !== "resolved" && item.status !== "verified",
   );
-
-  const handleCardClick = (metricId: string) => {
-    if (metricId === "metric-do") {
+  const handleMetricClick = (id: string) => {
+    if (id === "metric-do") {
       setSelectedIncidentId("inc-01");
       router.push("/incidents");
-    } else {
-      router.push(`/data-studio?metric=${metricId}`);
-    }
+    } else router.push(`/data-studio?tab=sensors&metric=${id}`);
   };
 
   return (
     <div className="space-y-6">
-      {/* Real-time Incident Alert Banner */}
-      {showCriticalAlert && activeCriticalIncidents.length > 0 && (
-        <AlertBanner
-          variant="critical"
-          title={`CRITICAL TELEMETRY BREACH: ${activeCriticalIncidents[0].parameterBreached.toUpperCase()} (${activeCriticalIncidents[0].recordedValue})`}
-          message={`${activeCriticalIncidents[0].title}. ${activeCriticalIncidents[0].containmentAction}`}
-          onDismiss={() => setShowCriticalAlert(false)}
-        />
-      )}
-
-      {/* Sensor Telemetry Freshness & Gateway Status */}
-      <DataFreshnessBar />
-
-      {/* Screen 01: Facility Selection & Anonymized Plant Architecture */}
-      <PlantSelector />
-
-      {/* Screen 01: Verified Phase 01 Scientific Finding Card with Direct CTAs */}
-      <VerifiedFindingCard />
-
-      {/* Section 1: Plant Overview & Capacity Status */}
-      <PlantOverview />
-
-      {/* Section 2: Key Telemetry KPI Metric Cards */}
-      <div>
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 mb-3">
-          <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-[#38AFA0]" />
-            <h3 className="text-xs font-bold uppercase tracking-wide text-[#174F49]">
-              Effluent Quality Telemetry & DoE Compliance Bounds
-            </h3>
-          </div>
-          <span className="text-[10px] text-[#71847E] font-mono">
-            Click any metric card for deep-dive sensor register
-          </span>
+      <div className="workspace-page-heading">
+        <div>
+          <h1>A clearer picture of your plant.</h1>
+          <p>Keep the records, the questions and the next steps connected.</p>
         </div>
-
-        <div className="overflow-x-auto pb-1 -mx-0.5 px-0.5">
-          <div className="grid grid-cols-6 gap-2.5 min-w-[880px]">
-            {kpis.map((metric) => (
-              <MetricCard
-                key={metric.id}
-                metric={metric}
-                onClick={() => handleCardClick(metric.id)}
-              />
-            ))}
-          </div>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/data-studio?tab=evidence_gate"
+            className="workspace-primary-link"
+          >
+            Review evidence
+          </Link>
         </div>
       </div>
-
-      {/* Section 3: Treatment Train Sequence Summary */}
-      <TreatmentTrainSummary stages={stages} />
-
-      {/* Section 4: 24h Trend Chart */}
-      <TelemetryTrendChart data={telemetry24h} />
-
-      {/* Section 5: Recent Incidents Table */}
+      <div className="workspace-welcome">
+        <section className="workspace-overview-summary">
+          <span className="workspace-section-label">{metadata.shortName}</span>
+          <h2>
+            Start with the evidence.
+            <br />
+            See where it leads.
+          </h2>
+          <p>
+            Published monthly records provide historical context. Illustrative
+            cases let you explore the investigation workflow.
+          </p>
+          <div className="workspace-overview-stats">
+            <div>
+              <strong>{records.length}</strong>
+              <span>Monthly records</span>
+            </div>
+            <div>
+              <strong>
+                {openIncidents.length.toString().padStart(2, "0")}
+              </strong>
+              <span>Open demo cases</span>
+            </div>
+            <div>
+              <strong>
+                {capaActions
+                  .filter((action) => action.status !== "Completed")
+                  .length.toString()
+                  .padStart(2, "0")}
+              </strong>
+              <span>Actions to review</span>
+            </div>
+          </div>
+        </section>
+        <section className="workspace-journey-card">
+          <span>Your next useful check</span>
+          <h2>
+            Good questions.
+            <br />
+            Better investigations.
+          </h2>
+          <p>
+            Validate the observation before considering an explanation. Keep the
+            missing evidence in view.
+          </p>
+          <Link href="/investigation">Open the workbench</Link>
+        </section>
+      </div>
+      <HistoricalOverviewChart />
+      <VerifiedFindingCard />
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span className="workspace-section-label">
+              Explore a sample operating scenario
+            </span>
+            <h2 className="workspace-section-heading mt-2">
+              Illustrative plant readings
+            </h2>
+          </div>
+          <Link
+            className="workspace-inline-link"
+            href="/data-studio?tab=sensors"
+          >
+            View sample records
+          </Link>
+        </div>
+        {noticeVisible && (
+          <div className="workspace-scenario-notice">
+            <Info size={16} />
+            <p>
+              <strong>Demonstration data.</strong> These readings and incident
+              cases are simulated. They are separate from the published monthly
+              dataset.
+            </p>
+            <button
+              type="button"
+              aria-label="Dismiss demonstration notice"
+              onClick={() => setNoticeVisible(false)}
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
+        <div className="workspace-metric-grid">
+          {kpis.map((metric) => (
+            <MetricCard
+              key={metric.id}
+              metric={metric}
+              onClick={() => handleMetricClick(metric.id)}
+            />
+          ))}
+        </div>
+      </div>
       <RecentIncidentsTable incidents={incidents} />
     </div>
   );

@@ -104,8 +104,8 @@ export function GizEvidencePackModal({ isOpen, onClose }: GizEvidencePackModalPr
       size="xl"
       footer={
         <div className="flex flex-col sm:flex-row items-center justify-between w-full gap-3">
-          <div className="flex items-center gap-2 text-xs text-[#71847E]">
-            <Badge variant="neutral" className="bg-[#EBF7F5] text-[#27845F] border-[#27845F] text-[10px]">
+          <div className="flex items-center gap-2 text-sm text-[var(--workspace-muted)]">
+            <Badge variant="neutral" className="bg-[var(--workspace-soft)] text-[var(--workspace-success)] border-[var(--workspace-success)] text-[12px]">
               PROVENANCE: REAL DATA
             </Badge>
             <span className="font-mono">Tamper-evident verification hash: SHA-256: 7f8a...c94b</span>
@@ -114,7 +114,7 @@ export function GizEvidencePackModal({ isOpen, onClose }: GizEvidencePackModalPr
             <Button variant="secondary" size="sm" onClick={onClose}>
               Dismiss
             </Button>
-            <Button variant="outline" size="sm" onClick={handlePrint} className="border-[#174F49] text-[#174F49]">
+            <Button variant="outline" size="sm" onClick={handlePrint} className="border-[var(--workspace-ink)] text-[var(--workspace-ink)]">
               <Printer className="h-3.5 w-3.5 mr-1" />
               Print / Save PDF
             </Button>
@@ -126,32 +126,32 @@ export function GizEvidencePackModal({ isOpen, onClose }: GizEvidencePackModalPr
         </div>
       }
     >
-      <div className="space-y-5 text-xs text-[#263B38] max-h-[75vh] overflow-y-auto pr-1">
+      <div className="space-y-5 text-sm text-[var(--workspace-text)] max-h-[75vh] overflow-y-auto pr-1">
         {/* Header Section: Plant Identity & Standards */}
-        <div className="rounded-xl border border-[#B9DED3] bg-[#F6F9F8] p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="rounded-xl border border-[var(--workspace-tint)] bg-[var(--workspace-canvas)] p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <Building2 className="h-4 w-4 text-[#38AFA0]" />
-              <span className="font-bold text-sm text-[#174F49] uppercase">{pack.facilityName}</span>
-              <span className="text-[#71847E] font-mono">({pack.doeStationId})</span>
+              <Building2 className="h-4 w-4 text-[var(--workspace-accent)]" />
+              <span className="font-bold text-sm text-[var(--workspace-ink)] uppercase">{pack.facilityName}</span>
+              <span className="text-[var(--workspace-muted)] font-mono">({pack.doeStationId})</span>
             </div>
-            <div className="text-xs text-[#71847E]">
+            <div className="text-sm text-[var(--workspace-muted)]">
               {pack.facilityUnit} • Kashimpur Industrial Area, Gazipur, Dhaka Division
             </div>
-            <div className="text-[11px] text-[#263B38] font-mono mt-1">
-              Statutory Basis: <span className="font-semibold text-[#174F49]">Bangladesh Environment Conservation Rules (ECR) 2023, Schedule 12</span>
+            <div className="text-[12px] text-[var(--workspace-text)] font-mono mt-1">
+              Statutory Basis: <span className="font-semibold text-[var(--workspace-ink)]">Bangladesh Environment Conservation Rules (ECR) 2023, Schedule 12</span>
             </div>
           </div>
 
           <div className="flex flex-col items-end gap-1.5 shrink-0">
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-mono text-[#71847E]">Dossier Status:</span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#27845F] bg-[#EDF7F2] border border-[#C5E6D6] px-2.5 py-0.5 rounded-full">
+              <span className="text-[12px] font-mono text-[var(--workspace-muted)]">Dossier Status:</span>
+              <span className="inline-flex items-center gap-1 text-[12px] font-bold text-[var(--workspace-success)] bg-[var(--workspace-soft)] border border-[#C5E6D6] px-2.5 py-0.5 rounded-full">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 AUDIT READY
               </span>
             </div>
-            <span className="text-[10px] text-[#71847E] font-mono">
+            <span className="text-[12px] text-[var(--workspace-muted)] font-mono">
               Reporting Cycle: {pack.reportingPeriod}
             </span>
           </div>
@@ -160,19 +160,19 @@ export function GizEvidencePackModal({ isOpen, onClose }: GizEvidencePackModalPr
         {/* Section 1: Monitored Parameters, Limits & Pollutant Mass Load */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#174F49] flex items-center gap-2">
-              <Droplets className="h-4 w-4 text-[#38AFA0]" />
+            <h4 className="text-sm font-bold uppercase tracking-wider text-[var(--workspace-ink)] flex items-center gap-2">
+              <Droplets className="h-4 w-4 text-[var(--workspace-accent)]" />
               1. Statutory Parameters & Daily Pollutant Load
             </h4>
-            <span className="text-[10px] text-[#71847E] font-mono">
+            <span className="text-[12px] text-[var(--workspace-muted)] font-mono">
               Mass Load Formula: (Mean Conc mg/L × Daily Flow m³/d) ÷ 1,000
             </span>
           </div>
 
-          <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] overflow-hidden shadow-2xs">
-            <table className="w-full text-left border-collapse text-[11px]">
+          <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] overflow-hidden shadow-2xs">
+            <table className="w-full text-left border-collapse text-[12px]">
               <thead>
-                <tr className="bg-[#F6F9F8] text-[#71847E] font-bold border-b border-[#E1EAE6]">
+                <tr className="bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] font-bold border-b border-[var(--workspace-border)]">
                   <th className="py-2 px-3">Parameter</th>
                   <th className="py-2 px-3">ECR 2023 Standard</th>
                   <th className="py-2 px-3">Monthly Mean</th>
@@ -183,24 +183,24 @@ export function GizEvidencePackModal({ isOpen, onClose }: GizEvidencePackModalPr
                   <th className="py-2 px-3 text-center">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E1EAE6]">
+              <tbody className="divide-y divide-[var(--workspace-border)]">
                 {pack.parameters.map((p) => (
-                  <tr key={p.parameter} className="hover:bg-[#F6F9F8] transition-colors">
-                    <td className="py-2 px-3 font-semibold text-[#174F49]">{p.parameter}</td>
-                    <td className="py-2 px-3 font-mono text-[#71847E]">{p.doeStandard}</td>
-                    <td className="py-2 px-3 font-mono font-bold text-[#263B38]">
+                  <tr key={p.parameter} className="hover:bg-[var(--workspace-canvas)] transition-colors">
+                    <td className="py-2 px-3 font-semibold text-[var(--workspace-ink)]">{p.parameter}</td>
+                    <td className="py-2 px-3 font-mono text-[var(--workspace-muted)]">{p.doeStandard}</td>
+                    <td className="py-2 px-3 font-mono font-bold text-[var(--workspace-text)]">
                       {p.monthlyMean ?? "Gap"} {p.unit}
                     </td>
-                    <td className="py-2 px-3 font-mono text-[#71847E]">
+                    <td className="py-2 px-3 font-mono text-[var(--workspace-muted)]">
                       {p.stdDev ? `±${p.stdDev}` : "—"}
                     </td>
-                    <td className="py-2 px-3 text-[#263B38]">{p.samplingLocation}</td>
-                    <td className="py-2 px-3 font-mono text-[10px] text-[#71847E]">{p.analyticalMethod}</td>
+                    <td className="py-2 px-3 text-[var(--workspace-text)]">{p.samplingLocation}</td>
+                    <td className="py-2 px-3 font-mono text-[12px] text-[var(--workspace-muted)]">{p.analyticalMethod}</td>
                     <td className="py-2 px-3 font-mono font-bold text-right text-[#0F766E]">
                       {p.pollutantLoadKgDay ? `${p.pollutantLoadKgDay.toLocaleString()} kg/d` : "—"}
                     </td>
                     <td className="py-2 px-3 text-center">
-                      <span className="text-[10px] font-bold text-[#27845F] bg-[#EDF7F2] px-1.5 py-0.5 rounded">
+                      <span className="text-[12px] font-bold text-[var(--workspace-success)] bg-[var(--workspace-soft)] px-1.5 py-0.5 rounded">
                         COMPLIANT
                       </span>
                     </td>
@@ -213,85 +213,85 @@ export function GizEvidencePackModal({ isOpen, onClose }: GizEvidencePackModalPr
 
         {/* Section 2: Energy Balance & Specific Consumption */}
         <div className="space-y-2">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-[#174F49] flex items-center gap-2">
-            <Zap className="h-4 w-4 text-[#38AFA0]" />
+          <h4 className="text-sm font-bold uppercase tracking-wider text-[var(--workspace-ink)] flex items-center gap-2">
+            <Zap className="h-4 w-4 text-[var(--workspace-accent)]" />
             2. Annual Resource & Electrical Energy Balance
           </h4>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-3 space-y-1">
-              <span className="text-[10px] uppercase font-bold text-[#71847E]">Total Energy Drawn</span>
-              <div className="text-lg font-bold font-mono text-[#174F49]">
-                {pack.energyBalance.totalElectricityKwh.toLocaleString()} <span className="text-xs font-normal text-[#71847E]">kWh</span>
+            <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-3 space-y-1">
+              <span className="text-[12px] uppercase font-bold text-[var(--workspace-muted)]">Total Energy Drawn</span>
+              <div className="text-lg font-bold font-mono text-[var(--workspace-ink)]">
+                {pack.energyBalance.totalElectricityKwh.toLocaleString()} <span className="text-sm font-normal text-[var(--workspace-muted)]">kWh</span>
               </div>
-              <span className="text-[10px] text-[#71847E] font-mono block">Source: Switchgear Meter E-101</span>
+              <span className="text-[12px] text-[var(--workspace-muted)] font-mono block">Source: Switchgear Meter E-101</span>
             </div>
 
-            <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-3 space-y-1">
-              <span className="text-[10px] uppercase font-bold text-[#71847E]">Total Treated Effluent</span>
-              <div className="text-lg font-bold font-mono text-[#174F49]">
-                {pack.energyBalance.totalTreatedM3.toLocaleString()} <span className="text-xs font-normal text-[#71847E]">m³</span>
+            <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-3 space-y-1">
+              <span className="text-[12px] uppercase font-bold text-[var(--workspace-muted)]">Total Treated Effluent</span>
+              <div className="text-lg font-bold font-mono text-[var(--workspace-ink)]">
+                {pack.energyBalance.totalTreatedM3.toLocaleString()} <span className="text-sm font-normal text-[var(--workspace-muted)]">m³</span>
               </div>
-              <span className="text-[10px] text-[#71847E] font-mono block">Source: Magmeter FM-102 Outfall</span>
+              <span className="text-[12px] text-[var(--workspace-muted)] font-mono block">Source: Magmeter FM-102 Outfall</span>
             </div>
 
-            <div className="rounded-xl border border-[#0F766E]/30 bg-[#EBF7F5] p-3 space-y-1">
-              <span className="text-[10px] uppercase font-bold text-[#0F766E]">Audited Specific Energy</span>
+            <div className="rounded-xl border border-[#0F766E]/30 bg-[var(--workspace-soft)] p-3 space-y-1">
+              <span className="text-[12px] uppercase font-bold text-[#0F766E]">Audited Specific Energy</span>
               <div className="text-lg font-bold font-mono text-[#0F766E]">
-                {pack.energyBalance.specificEnergyKwhM3} <span className="text-xs font-normal">kWh/m³</span>
+                {pack.energyBalance.specificEnergyKwhM3} <span className="text-sm font-normal">kWh/m³</span>
               </div>
-              <span className="text-[10px] text-[#0F766E] font-mono block">Target: 0.55 – 0.70 (Compliant)</span>
+              <span className="text-[12px] text-[#0F766E] font-mono block">Target: 0.55 – 0.70 (Compliant)</span>
             </div>
           </div>
         </div>
 
         {/* Section 3: Closed-Loop Retest & CAPA Ledger */}
         <div className="space-y-2">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-[#174F49] flex items-center gap-2">
-            <Layers className="h-4 w-4 text-[#38AFA0]" />
+          <h4 className="text-sm font-bold uppercase tracking-wider text-[var(--workspace-ink)] flex items-center gap-2">
+            <Layers className="h-4 w-4 text-[var(--workspace-accent)]" />
             3. Corrective Action & Scientific Retest Ledger
           </h4>
 
-          <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-3.5 space-y-2">
+          <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-3.5 space-y-2">
             <div className="space-y-2">
               {capaActions.slice(0, 3).map((act) => (
                 <div
                   key={act.id}
-                  className="p-2.5 rounded-lg border border-[#F0F4F2] bg-[#F6F9F8] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                  className="p-2.5 rounded-lg border border-[#F0F4F2] bg-[var(--workspace-canvas)] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                 >
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#174F49] font-mono">{act.code}</span>
-                      <span className="text-xs font-medium text-[#263B38]">{act.title}</span>
+                      <span className="font-bold text-[var(--workspace-ink)] font-mono">{act.code}</span>
+                      <span className="text-sm font-medium text-[var(--workspace-text)]">{act.title}</span>
                       <Badge
                         variant="neutral"
                         className={cn(
-                          "text-[9px]",
+                          "text-[12px]",
                           act.resolutionState === "VERIFIED_IMPROVEMENT"
-                            ? "bg-[#EDF7F2] text-[#27845F] border-[#27845F]"
-                            : "bg-[#FEF9EE] text-[#D69A36] border-[#D69A36]"
+                            ? "bg-[var(--workspace-soft)] text-[var(--workspace-success)] border-[var(--workspace-success)]"
+                            : "bg-[#FEF9EE] text-[var(--workspace-warning)] border-[var(--workspace-warning)]"
                         )}
                       >
                         {act.resolutionState || "RETEST_REQUIRED"}
                       </Badge>
                     </div>
-                    <div className="text-[10.5px] text-[#71847E]">
+                    <div className="text-[12px] text-[var(--workspace-muted)]">
                       Ref Incident: {act.incidentRef} • Assigned: {act.owner} • Stage: {act.stage}
                     </div>
                   </div>
 
-                  <div className="text-right text-[11px] font-mono shrink-0">
+                  <div className="text-right text-[12px] font-mono shrink-0">
                     {act.retestResult ? (
                       <div>
-                        <span className="text-[#27845F] font-bold">
+                        <span className="text-[var(--workspace-success)] font-bold">
                           Retest: {act.retestResult.value} {act.retestResult.unit}
                         </span>
-                        <span className="text-[10px] text-[#71847E] block">
+                        <span className="text-[12px] text-[var(--workspace-muted)] block">
                           Verified by {act.retestResult.testedBy}
                         </span>
                       </div>
                     ) : (
-                      <span className="text-[#D69A36] font-semibold">Retest Pending</span>
+                      <span className="text-[var(--workspace-warning)] font-semibold">Retest Pending</span>
                     )}
                   </div>
                 </div>
@@ -301,15 +301,15 @@ export function GizEvidencePackModal({ isOpen, onClose }: GizEvidencePackModalPr
         </div>
 
         {/* Section 4: DoE Form 12 Statutory Sealing Stamp */}
-        <div className="rounded-xl border border-[#27845F]/40 bg-[#EDF7F2]/50 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="rounded-xl border border-[var(--workspace-success)]/40 bg-[var(--workspace-soft)]/50 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <Stamp className="h-5 w-5 text-[#27845F]" />
-              <span className="font-bold text-xs uppercase text-[#174F49]">
-                DoE Form 12 Statutory Attestation & Electronic Seal
+              <Stamp className="h-5 w-5 text-[var(--workspace-success)]" />
+              <span className="font-bold text-sm uppercase text-[var(--workspace-ink)]">
+                Illustrative reviewer sign-off
               </span>
             </div>
-            <p className="text-[11px] text-[#263B38] leading-relaxed">
+            <p className="text-[12px] text-[var(--workspace-text)] leading-relaxed">
               {isAttested
                 ? `Officially signed off under Bangladesh ECR 2023 Schedule 12 for verified action records (${verifiedActions.map((a) => a.code).join(", ")}). All 8 comparability rules and retest requirements met.`
                 : "Form 12 sign-off currently blocked pending resolution of open critical incident retest."}
@@ -317,10 +317,10 @@ export function GizEvidencePackModal({ isOpen, onClose }: GizEvidencePackModalPr
           </div>
 
           <div className="shrink-0 text-right">
-            <span className="font-mono text-xs font-bold text-[#27845F] block">
+            <span className="font-mono text-sm font-bold text-[var(--workspace-success)] block">
               {isAttested ? "SEAL: SHA-256: 7f8a3c94b..." : "PENDING_SEAL"}
             </span>
-            <span className="text-[10px] text-[#71847E] font-mono">
+            <span className="text-[12px] text-[var(--workspace-muted)] font-mono">
               DoE Station Registration: GAZ-ETP-002
             </span>
           </div>

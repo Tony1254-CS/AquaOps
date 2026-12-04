@@ -196,21 +196,21 @@ export default function IncidentCenterPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#E1EAE6] pb-4">
+      <div className="workspace-page-heading">
         <div>
-          <h1 className="text-base font-bold uppercase tracking-wide text-[#174F49] flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-[#D45F5F]" />
-            Incident Center & Alarm Triage
+          <h1 className="text-base font-bold uppercase tracking-wide text-[var(--workspace-ink)] flex items-center gap-2">
+            <AlertTriangle className="h-5 w-5 text-[var(--workspace-danger)]" />
+            Incident review
           </h1>
-          <p className="mt-1 text-xs text-[#71847E] font-sans">
-            Wastewater threshold exceedance alerts, active containment protocols, and Bangladesh DoE incident dossiers.
+          <p className="mt-1 text-sm text-[var(--workspace-muted)] font-sans">
+            Prioritise the observations that need attention, assign ownership and follow the evidence.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <Button variant="destructive" size="sm" onClick={() => setIsNewModalOpen(true)}>
             <Plus className="h-3.5 w-3.5 mr-1" />
-            Log Manual Incident
+            Log an observation
           </Button>
         </div>
       </div>
@@ -235,7 +235,7 @@ export default function IncidentCenterPage() {
       />
 
       {/* Filter / Search Bar */}
-      <div className="flex flex-col lg:flex-row items-center justify-between gap-3 bg-[#FFFFFF] p-3.5 rounded-xl border border-[#E1EAE6] shadow-xs">
+      <div className="flex flex-col lg:flex-row items-center justify-between gap-3 bg-[var(--workspace-surface)] p-3.5 rounded-xl border border-[var(--workspace-border)] shadow-xs">
         <div className="w-full lg:w-72">
           <SearchInput
             placeholder="Search incident code, parameter, or stage..."
@@ -244,12 +244,12 @@ export default function IncidentCenterPage() {
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto text-xs">
+        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto text-sm">
           {/* Severity filter */}
           <Select
             value={severityFilter}
             onChange={(e) => setSeverityFilter(e.target.value)}
-            className="w-36 text-xs"
+            className="w-36 text-sm"
           >
             <option value="all">All Severities</option>
             <option value="critical">Critical Only</option>
@@ -261,7 +261,7 @@ export default function IncidentCenterPage() {
           <Select
             value={trainFilter}
             onChange={(e) => setTrainFilter(e.target.value)}
-            className="w-32 text-xs"
+            className="w-32 text-sm"
           >
             <option value="all">All Trains</option>
             <option value="Train A">Train A</option>
@@ -272,7 +272,7 @@ export default function IncidentCenterPage() {
           <Select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as "date_desc" | "date_asc" | "severity")}
-            className="w-36 text-xs"
+            className="w-36 text-sm"
           >
             <option value="date_desc">Newest First</option>
             <option value="date_asc">Oldest First</option>
@@ -282,7 +282,7 @@ export default function IncidentCenterPage() {
       </div>
 
       {/* Incidents Table */}
-      <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] overflow-x-auto shadow-xs">
+      <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] overflow-x-auto shadow-xs">
         <Table className="min-w-[880px]">
           <TableHeader>
             <TableRow>
@@ -298,7 +298,7 @@ export default function IncidentCenterPage() {
           <TableBody>
             {filteredIncidents.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="text-center py-8 text-xs text-[#71847E]">
+                <TableCell colSpan={7} className="text-center py-8 text-sm text-[var(--workspace-muted)]">
                   No incidents match the selected filter criteria.
                 </TableCell>
               </TableRow>
@@ -310,9 +310,9 @@ export default function IncidentCenterPage() {
                     setSelectedIncident(inc);
                     setSelectedIncidentId(inc.id);
                   }}
-                  className="group cursor-pointer hover:bg-[#F6F9F8] transition-colors"
+                  className="group cursor-pointer hover:bg-[var(--workspace-canvas)] transition-colors"
                 >
-                  <TableCell className="font-mono text-[#174F49] font-bold whitespace-nowrap">
+                  <TableCell className="font-mono text-[var(--workspace-ink)] font-bold whitespace-nowrap">
                     {inc.incidentCode}
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
@@ -321,32 +321,32 @@ export default function IncidentCenterPage() {
                   <TableCell className="max-w-[280px]">
                     <div
                       title={inc.title}
-                      className="font-semibold text-xs text-[#263B38] group-hover:text-[#174F49] transition-colors truncate"
+                      className="font-semibold text-sm text-[var(--workspace-text)] group-hover:text-[var(--workspace-ink)] transition-colors truncate"
                     >
                       {inc.title}
                     </div>
                     <div
                       title={`Stage: ${inc.stageName} • ${inc.train}`}
-                      className="text-[10px] text-[#71847E] font-mono mt-0.5 truncate"
+                      className="text-[12px] text-[var(--workspace-muted)] font-mono mt-0.5 truncate"
                     >
-                      Stage: <span className="text-[#263B38]">{inc.stageName}</span> • {inc.train}
+                      Stage: <span className="text-[var(--workspace-text)]">{inc.stageName}</span> • {inc.train}
                     </div>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
-                    <div className="font-mono text-xs font-bold text-[#D45F5F]">
+                    <div className="font-mono text-sm font-bold text-[var(--workspace-danger)]">
                       {inc.recordedValue}
                     </div>
-                    <div className="text-[10px] text-[#71847E] font-mono">
+                    <div className="text-[12px] text-[var(--workspace-muted)] font-mono">
                       Limit: {inc.thresholdLimit}
                     </div>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
-                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-[#EAF2EF] border border-[#B9DED3] text-[#174F49] font-medium">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#38AFA0]" />
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[12px] font-mono uppercase bg-[var(--workspace-soft)] border border-[var(--workspace-tint)] text-[var(--workspace-ink)] font-medium">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--workspace-accent)]" />
                       {inc.status.replace("_", " ")}
                     </span>
                   </TableCell>
-                  <TableCell className="text-xs text-[#263B38] font-medium whitespace-nowrap">
+                  <TableCell className="text-sm text-[var(--workspace-text)] font-medium whitespace-nowrap">
                     {inc.assignedEngineer}
                   </TableCell>
                   <TableCell className="text-right whitespace-nowrap">
@@ -410,7 +410,7 @@ export default function IncidentCenterPage() {
                   }}
                   title="Inspect flight blackbox"
                 >
-                  <Disc className="h-3.5 w-3.5 mr-1 text-[#38AFA0]" />
+                  <Disc className="h-3.5 w-3.5 mr-1 text-[var(--workspace-accent)]" />
                   Blackbox Replay
                 </Button>
                 <Button
@@ -423,7 +423,7 @@ export default function IncidentCenterPage() {
                   }}
                   title="Investigate causal evidence"
                 >
-                  <Search className="h-3.5 w-3.5 mr-1 text-[#174F49]" />
+                  <Search className="h-3.5 w-3.5 mr-1 text-[var(--workspace-ink)]" />
                   Causal Analysis
                 </Button>
               </div>
@@ -444,14 +444,14 @@ export default function IncidentCenterPage() {
         >
           <div className="space-y-4">
             {/* Drawer Sub-Navigation Tabs */}
-            <div className="flex items-center gap-1 border-b border-[#E1EAE6] pb-2 text-xs font-medium text-[#71847E]">
+            <div className="flex items-center gap-1 border-b border-[var(--workspace-border)] pb-2 text-sm font-medium text-[var(--workspace-muted)]">
               <button
                 onClick={() => setDrawerTab("overview")}
                 className={cn(
                   "flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors font-medium",
                   drawerTab === "overview"
-                    ? "bg-[#174F49] text-[#FFFFFF] shadow-2xs font-semibold"
-                    : "hover:bg-[#EAF2EF] hover:text-[#174F49]"
+                    ? "bg-[var(--workspace-ink)] text-[var(--workspace-surface)] shadow-2xs font-semibold"
+                    : "hover:bg-[var(--workspace-soft)] hover:text-[var(--workspace-ink)]"
                 )}
               >
                 <Activity className="h-3.5 w-3.5" />
@@ -463,8 +463,8 @@ export default function IncidentCenterPage() {
                 className={cn(
                   "flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors font-medium",
                   drawerTab === "telemetry"
-                    ? "bg-[#174F49] text-[#FFFFFF] shadow-2xs font-semibold"
-                    : "hover:bg-[#EAF2EF] hover:text-[#174F49]"
+                    ? "bg-[var(--workspace-ink)] text-[var(--workspace-surface)] shadow-2xs font-semibold"
+                    : "hover:bg-[var(--workspace-soft)] hover:text-[var(--workspace-ink)]"
                 )}
               >
                 <Gauge className="h-3.5 w-3.5" />
@@ -476,8 +476,8 @@ export default function IncidentCenterPage() {
                 className={cn(
                   "flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors font-medium",
                   drawerTab === "timeline"
-                    ? "bg-[#174F49] text-[#FFFFFF] shadow-2xs font-semibold"
-                    : "hover:bg-[#EAF2EF] hover:text-[#174F49]"
+                    ? "bg-[var(--workspace-ink)] text-[var(--workspace-surface)] shadow-2xs font-semibold"
+                    : "hover:bg-[var(--workspace-soft)] hover:text-[var(--workspace-ink)]"
                 )}
               >
                 <History className="h-3.5 w-3.5" />
@@ -487,77 +487,77 @@ export default function IncidentCenterPage() {
 
             {/* TAB 1: OVERVIEW & CONTAINMENT */}
             {drawerTab === "overview" && (
-              <div className="space-y-4 text-xs">
+              <div className="space-y-4 text-sm">
                 {/* 2x2 Metric Cards (Spacious, No Truncation!) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {/* Card 1: Severity & Status */}
-                  <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-3.5 shadow-2xs">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#71847E] block mb-1">
+                  <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-3.5 shadow-2xs">
+                    <span className="text-[12px] font-mono uppercase tracking-wider text-[var(--workspace-muted)] block mb-1">
                       Breach Severity & Status
                     </span>
                     <div className="flex flex-wrap items-center gap-2 mt-1">
                       <SeverityBadge severity={selectedIncident.severity} />
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-[#EAF2EF] text-[#174F49] border border-[#B9DED3]">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#38AFA0]" />
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[12px] font-mono uppercase font-semibold bg-[var(--workspace-soft)] text-[var(--workspace-ink)] border border-[var(--workspace-tint)]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--workspace-accent)]" />
                         {selectedIncident.status.replace("_", " ")}
                       </span>
-                      <span className="inline-flex items-center text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#EDF7F2] text-[#27845F] border border-[#C5E6D6]">
+                      <span className="inline-flex items-center text-[12px] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--workspace-soft)] text-[var(--workspace-success)] border border-[#C5E6D6]">
                         REAL DATA
                       </span>
                     </div>
                   </div>
 
                   {/* Card 2: Breached Parameter Full Name */}
-                  <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-3.5 shadow-2xs">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#71847E] block mb-1">
+                  <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-3.5 shadow-2xs">
+                    <span className="text-[12px] font-mono uppercase tracking-wider text-[var(--workspace-muted)] block mb-1">
                       Breached Parameter
                     </span>
-                    <div className="text-sm font-bold text-[#263B38] leading-tight">
+                    <div className="text-sm font-bold text-[var(--workspace-text)] leading-tight">
                       {selectedIncident.parameterBreached}
                     </div>
-                    <span className="text-[10px] text-[#71847E] font-mono block mt-1">
+                    <span className="text-[12px] text-[var(--workspace-muted)] font-mono block mt-1">
                       Unit: {selectedIncident.stageName}
                     </span>
                   </div>
 
                   {/* Card 3: Recorded Value with Impact Color */}
-                  <div className="rounded-xl border border-[#FAD2D2] bg-gradient-to-br from-[#FFFFFF] to-[#FDF8F8] p-3.5 shadow-2xs">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#D45F5F] block mb-1">
+                  <div className="rounded-xl border border-[#FAD2D2] bg-gradient-to-br from-[var(--workspace-surface)] to-[#FDF8F8] p-3.5 shadow-2xs">
+                    <span className="text-[12px] font-mono uppercase tracking-wider text-[var(--workspace-danger)] block mb-1">
                       Recorded Sensor Level
                     </span>
-                    <div className="text-xl font-bold font-mono text-[#D45F5F] tracking-tight">
+                    <div className="text-xl font-bold font-mono text-[var(--workspace-danger)] tracking-tight">
                       {selectedIncident.recordedValue}
                     </div>
-                    <span className="text-[10px] text-[#D45F5F] font-mono block mt-0.5 font-semibold">
+                    <span className="text-[12px] text-[var(--workspace-danger)] font-mono block mt-0.5 font-semibold">
                       Violation delta active
                     </span>
                   </div>
 
                   {/* Card 4: Statutory Standard */}
-                  <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-3.5 shadow-2xs">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#71847E] block mb-1">
+                  <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-3.5 shadow-2xs">
+                    <span className="text-[12px] font-mono uppercase tracking-wider text-[var(--workspace-muted)] block mb-1">
                       DoE Statutory Standard Limit
                     </span>
-                    <div className="text-xl font-bold font-mono text-[#174F49] tracking-tight">
+                    <div className="text-xl font-bold font-mono text-[var(--workspace-ink)] tracking-tight">
                       {selectedIncident.thresholdLimit}
                     </div>
-                    <span className="text-[10px] text-[#71847E] font-mono block mt-0.5">
+                    <span className="text-[12px] text-[var(--workspace-muted)] font-mono block mt-0.5">
                       Bangladesh ECR 2023 Outfall Standard
                     </span>
                   </div>
                 </div>
 
                 {/* Assigned Chemist & Retest Card */}
-                <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] shadow-2xs">
+                <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-2xs">
                   <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-full bg-[#174F49] text-[#FFFFFF] flex items-center justify-center font-bold text-xs shadow-xs">
+                    <div className="h-9 w-9 rounded-full bg-[var(--workspace-ink)] text-[var(--workspace-surface)] flex items-center justify-center font-bold text-sm shadow-xs">
                       TI
                     </div>
                     <div>
-                      <span className="text-[10px] font-mono uppercase text-[#71847E] block">
+                      <span className="text-[12px] font-mono uppercase text-[var(--workspace-muted)] block">
                         Assigned Lead Chemist
                       </span>
-                      <span className="font-bold text-[#174F49] text-sm">
+                      <span className="font-bold text-[var(--workspace-ink)] text-sm">
                         {selectedIncident.assignedEngineer}
                       </span>
                     </div>
@@ -577,13 +577,13 @@ export default function IncidentCenterPage() {
                       </Button>
                     )}
                     {selectedIncident.status === "containment" && (
-                      <span className="bg-[#EDF7F2] text-[#27845F] border border-[#C5E6D6] px-2.5 py-1 rounded text-[10px] font-mono font-bold flex items-center gap-1">
+                      <span className="bg-[var(--workspace-soft)] text-[var(--workspace-success)] border border-[#C5E6D6] px-2.5 py-1 rounded text-[12px] font-mono font-bold flex items-center gap-1">
                         <CheckCircle2 className="h-3 w-3" />
                         Containment Active
                       </span>
                     )}
                     {selectedIncident.retestStatus && (
-                      <span className="bg-[#EFF6FA] text-[#438BB5] border border-[#BFDCED] px-2.5 py-1 rounded text-[10px] font-mono font-bold">
+                      <span className="bg-[#EFF6FA] text-[var(--workspace-info)] border border-[#BFDCED] px-2.5 py-1 rounded text-[12px] font-mono font-bold">
                         Retest: {selectedIncident.retestStatus.toUpperCase()}
                       </span>
                     )}
@@ -592,11 +592,11 @@ export default function IncidentCenterPage() {
 
                 {/* Active Containment Protocol Measures */}
                 <div className="rounded-xl border border-[#BFDCED] bg-[#EFF6FA]/70 p-4 shadow-2xs">
-                  <div className="flex items-center gap-2 text-[#438BB5] font-bold uppercase text-[11px] mb-1.5">
+                  <div className="flex items-center gap-2 text-[var(--workspace-info)] font-bold uppercase text-[12px] mb-1.5">
                     <ShieldAlert className="h-4 w-4" />
                     <span>Active Emergency Containment Protocol</span>
                   </div>
-                  <p className="text-[#263B38] text-xs font-sans leading-relaxed">
+                  <p className="text-[var(--workspace-text)] text-sm font-sans leading-relaxed">
                     {selectedIncident.containmentAction}
                   </p>
                 </div>
@@ -605,49 +605,49 @@ export default function IncidentCenterPage() {
 
             {/* TAB 2: SENSOR TELEMETRY & BOUNDS */}
             {drawerTab === "telemetry" && (
-              <div className="space-y-4 text-xs">
-                <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-2xs">
+              <div className="space-y-4 text-sm">
+                <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 shadow-2xs">
                   <div className="flex items-center justify-between mb-3">
-                    <span className="font-bold text-[#174F49] uppercase font-mono text-xs flex items-center gap-1.5">
-                      <Gauge className="h-4 w-4 text-[#38AFA0]" />
+                    <span className="font-bold text-[var(--workspace-ink)] uppercase font-mono text-sm flex items-center gap-1.5">
+                      <Gauge className="h-4 w-4 text-[var(--workspace-accent)]" />
                       SCADA Sensor Deviation Analysis
                     </span>
-                    <span className="text-[10px] font-mono text-[#71847E]">Online Polling: 1s</span>
+                    <span className="text-[12px] font-mono text-[var(--workspace-muted)]">Online Polling: 1s</span>
                   </div>
 
-                  <div className="space-y-3 font-mono text-xs">
-                    <div className="flex justify-between items-center py-1.5 border-b border-[#E1EAE6]">
-                      <span className="text-[#71847E]">Online Transmitter Tag:</span>
-                      <span className="font-bold text-[#174F49]">AER-DO-02B</span>
+                  <div className="space-y-3 font-mono text-sm">
+                    <div className="flex justify-between items-center py-1.5 border-b border-[var(--workspace-border)]">
+                      <span className="text-[var(--workspace-muted)]">Online Transmitter Tag:</span>
+                      <span className="font-bold text-[var(--workspace-ink)]">AER-DO-02B</span>
                     </div>
-                    <div className="flex justify-between items-center py-1.5 border-b border-[#E1EAE6]">
-                      <span className="text-[#71847E]">Monitored Treatment Stage:</span>
-                      <span className="font-bold text-[#263B38]">{selectedIncident.stageName}</span>
+                    <div className="flex justify-between items-center py-1.5 border-b border-[var(--workspace-border)]">
+                      <span className="text-[var(--workspace-muted)]">Monitored Treatment Stage:</span>
+                      <span className="font-bold text-[var(--workspace-text)]">{selectedIncident.stageName}</span>
                     </div>
-                    <div className="flex justify-between items-center py-1.5 border-b border-[#E1EAE6]">
-                      <span className="text-[#71847E]">Process Train Identifier:</span>
-                      <span className="font-bold text-[#263B38]">{selectedIncident.train}</span>
+                    <div className="flex justify-between items-center py-1.5 border-b border-[var(--workspace-border)]">
+                      <span className="text-[var(--workspace-muted)]">Process Train Identifier:</span>
+                      <span className="font-bold text-[var(--workspace-text)]">{selectedIncident.train}</span>
                     </div>
-                    <div className="flex justify-between items-center py-1.5 border-b border-[#E1EAE6]">
-                      <span className="text-[#71847E]">Signal Protocol & Interface:</span>
-                      <span className="text-[#263B38]">Modbus RTU over RS-485 / 4-20mA</span>
+                    <div className="flex justify-between items-center py-1.5 border-b border-[var(--workspace-border)]">
+                      <span className="text-[var(--workspace-muted)]">Signal Protocol & Interface:</span>
+                      <span className="text-[var(--workspace-text)]">Modbus RTU over RS-485 / 4-20mA</span>
                     </div>
-                    <div className="flex justify-between items-center py-1.5 border-b border-[#E1EAE6]">
-                      <span className="text-[#71847E]">First SCADA Alarm Timestamp:</span>
-                      <span className="text-[#263B38]">{selectedIncident.detectedAt} BST</span>
+                    <div className="flex justify-between items-center py-1.5 border-b border-[var(--workspace-border)]">
+                      <span className="text-[var(--workspace-muted)]">First SCADA Alarm Timestamp:</span>
+                      <span className="text-[var(--workspace-text)]">{selectedIncident.detectedAt} BST</span>
                     </div>
                   </div>
 
                   {/* Visual limit gauge bar */}
-                  <div className="mt-4 pt-3 border-t border-[#E1EAE6]">
-                    <div className="flex justify-between text-[11px] font-mono mb-1.5">
-                      <span className="text-[#D45F5F] font-bold">Recorded: {selectedIncident.recordedValue}</span>
-                      <span className="text-[#27845F] font-bold">Standard: {selectedIncident.thresholdLimit}</span>
+                  <div className="mt-4 pt-3 border-t border-[var(--workspace-border)]">
+                    <div className="flex justify-between text-[12px] font-mono mb-1.5">
+                      <span className="text-[var(--workspace-danger)] font-bold">Recorded: {selectedIncident.recordedValue}</span>
+                      <span className="text-[var(--workspace-success)] font-bold">Standard: {selectedIncident.thresholdLimit}</span>
                     </div>
-                    <div className="h-3 w-full bg-[#EAF2EF] rounded-full overflow-hidden p-0.5 border border-[#B9DED3]">
-                      <div className="h-full bg-gradient-to-r from-[#D45F5F] to-[#D69A36] rounded-full w-[45%]" />
+                    <div className="h-3 w-full bg-[var(--workspace-soft)] rounded-full overflow-hidden p-0.5 border border-[var(--workspace-tint)]">
+                      <div className="h-full bg-gradient-to-r from-[var(--workspace-danger)] to-[var(--workspace-warning)] rounded-full w-[45%]" />
                     </div>
-                    <p className="mt-2 text-[10px] text-[#71847E]">
+                    <p className="mt-2 text-[12px] text-[var(--workspace-muted)]">
                       Telemetry parameter breached safe biological processing envelopes. Automated containment interlocks triggered.
                     </p>
                   </div>
@@ -657,22 +657,22 @@ export default function IncidentCenterPage() {
 
             {/* TAB 3: AUDIT TRAIL & OPERATIONAL TIMELINE */}
             {drawerTab === "timeline" && (
-              <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-2xs">
-                <div className="flex items-center gap-2 text-[#174F49] font-bold uppercase text-[11px] font-mono mb-4">
-                  <History className="h-4 w-4 text-[#38AFA0]" />
+              <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 shadow-2xs">
+                <div className="flex items-center gap-2 text-[var(--workspace-ink)] font-bold uppercase text-[12px] font-mono mb-4">
+                  <History className="h-4 w-4 text-[var(--workspace-accent)]" />
                   <span>Sequential Operational Audit Trail</span>
                 </div>
 
-                <div className="relative pl-6 space-y-5 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#E1EAE6]">
+                <div className="relative pl-6 space-y-5 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-[var(--workspace-border)]">
                   {selectedIncident.history?.map((h, i) => (
                     <div key={i} className="relative">
                       {/* Step circle node */}
-                      <span className="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full border-2 border-[#FFFFFF] bg-[#38AFA0] shadow-xs" />
+                      <span className="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full border-2 border-[var(--workspace-surface)] bg-[var(--workspace-accent)] shadow-xs" />
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                        <span className="font-semibold text-xs text-[#263B38]">{h.action}</span>
-                        <span className="text-[10px] font-mono text-[#71847E]">{h.timestamp}</span>
+                        <span className="font-semibold text-sm text-[var(--workspace-text)]">{h.action}</span>
+                        <span className="text-[12px] font-mono text-[var(--workspace-muted)]">{h.timestamp}</span>
                       </div>
-                      <p className="text-[11px] text-[#71847E] mt-0.5">
+                      <p className="text-[12px] text-[var(--workspace-muted)] mt-0.5">
                         Logged by {selectedIncident.assignedEngineer} under ISO 14001 ETP Audit Log.
                       </p>
                     </div>
@@ -702,9 +702,9 @@ export default function IncidentCenterPage() {
           </div>
         }
       >
-        <form onSubmit={handleCreateSubmit} className="space-y-3 text-xs">
+        <form onSubmit={handleCreateSubmit} className="space-y-3 text-sm">
           <div>
-            <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+            <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
               Incident Headline *
             </label>
             <Input
@@ -717,7 +717,7 @@ export default function IncidentCenterPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+              <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                 Treatment Unit Stage
               </label>
               <Select value={newStage} onChange={(e) => setNewStage(e.target.value)}>
@@ -730,7 +730,7 @@ export default function IncidentCenterPage() {
               </Select>
             </div>
             <div>
-              <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+              <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                 Treatment Line
               </label>
               <Select value={newTrain} onChange={(e) => setNewTrain(e.target.value as "Train A" | "Train B")}>
@@ -742,7 +742,7 @@ export default function IncidentCenterPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+              <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                 Initial Severity
               </label>
               <Select value={newSeverity} onChange={(e) => setNewSeverity(e.target.value as IncidentSeverity)}>
@@ -752,7 +752,7 @@ export default function IncidentCenterPage() {
               </Select>
             </div>
             <div>
-              <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+              <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                 Breached Parameter
               </label>
               <Input
@@ -765,7 +765,7 @@ export default function IncidentCenterPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+              <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                 Recorded Exceedance Value
               </label>
               <Input
@@ -775,7 +775,7 @@ export default function IncidentCenterPage() {
               />
             </div>
             <div>
-              <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+              <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                 Statutory Limit
               </label>
               <Input
@@ -787,7 +787,7 @@ export default function IncidentCenterPage() {
           </div>
 
           <div>
-            <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+            <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
               Immediate Containment Actions Taken
             </label>
             <Input
@@ -798,7 +798,7 @@ export default function IncidentCenterPage() {
           </div>
 
           <div>
-            <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+            <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
               Assigned Engineer / Duty Chemist
             </label>
             <Input

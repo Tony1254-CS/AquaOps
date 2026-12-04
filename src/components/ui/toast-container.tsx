@@ -12,26 +12,26 @@ export function ToastContainer() {
   const getToastIcon = (type: string) => {
     switch (type) {
       case "success":
-        return <CheckCircle2 className="h-4 w-4 text-[#27845F] shrink-0" />;
+        return <CheckCircle2 className="h-4 w-4 text-[var(--workspace-success)] shrink-0" />;
       case "warning":
-        return <AlertTriangle className="h-4 w-4 text-[#D69A36] shrink-0" />;
+        return <AlertTriangle className="h-4 w-4 text-[var(--workspace-warning)] shrink-0" />;
       case "error":
-        return <AlertCircle className="h-4 w-4 text-[#D45F5F] shrink-0" />;
+        return <AlertCircle className="h-4 w-4 text-[var(--workspace-danger)] shrink-0" />;
       default:
-        return <Info className="h-4 w-4 text-[#438BB5] shrink-0" />;
+        return <Info className="h-4 w-4 text-[var(--workspace-info)] shrink-0" />;
     }
   };
 
   const getToastStyle = (type: string) => {
     switch (type) {
       case "success":
-        return "border-l-4 border-l-[#27845F] border-t border-r border-b border-[#C5E6D6] bg-[#FFFFFF]";
+        return "border-l-4 border-l-[var(--workspace-success)] border-t border-r border-b border-[#C5E6D6] bg-[var(--workspace-surface)]";
       case "warning":
-        return "border-l-4 border-l-[#D69A36] border-t border-r border-b border-[#F6E2B3] bg-[#FFFFFF]";
+        return "border-l-4 border-l-[var(--workspace-warning)] border-t border-r border-b border-[#F6E2B3] bg-[var(--workspace-surface)]";
       case "error":
-        return "border-l-4 border-l-[#D45F5F] border-t border-r border-b border-[#F5C2C2] bg-[#FFFFFF]";
+        return "border-l-4 border-l-[var(--workspace-danger)] border-t border-r border-b border-[#F5C2C2] bg-[var(--workspace-surface)]";
       default:
-        return "border-l-4 border-l-[#438BB5] border-t border-r border-b border-[#BFDCED] bg-[#FFFFFF]";
+        return "border-l-4 border-l-[var(--workspace-info)] border-t border-r border-b border-[#BFDCED] bg-[var(--workspace-surface)]";
     }
   };
 
@@ -46,18 +46,18 @@ export function ToastContainer() {
         >
           {getToastIcon(toast.type)}
           <div className="flex-1 min-w-0">
-            <h5 className="text-xs font-bold text-[#263B38] leading-tight">
+            <h5 className="text-sm font-bold text-[var(--workspace-text)] leading-tight">
               {toast.title}
             </h5>
             {toast.description && (
-              <p className="text-[11px] text-[#71847E] font-sans mt-0.5 leading-snug">
+              <p className="text-[12px] text-[var(--workspace-muted)] font-sans mt-0.5 leading-snug">
                 {toast.description}
               </p>
             )}
           </div>
           <button
             onClick={() => removeToast(toast.id)}
-            className="text-[#71847E] hover:text-[#263B38] p-0.5 rounded transition-colors"
+            className="text-[var(--workspace-muted)] hover:text-[var(--workspace-text)] p-0.5 rounded transition-colors"
           >
             <X className="h-3.5 w-3.5" />
           </button>

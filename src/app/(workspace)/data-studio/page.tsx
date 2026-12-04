@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Table,
   TableHeader,
@@ -30,6 +31,8 @@ import {
 } from "lucide-react";
 import { useAppStore } from "@/lib/store/app-store";
 
+type DataTab = "sensors" | "wet_lab" | "datasets" | "evidence_gate";
+
 export default function DataStudioPage() {
   const {
     sensors,
@@ -41,16 +44,12 @@ export default function DataStudioPage() {
     addToast,
   } = useAppStore();
 
-  const [activeTab, setActiveTab] = React.useState<"sensors" | "wet_lab" | "datasets" | "evidence_gate">(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const tab = params.get("tab");
-      if (tab === "evidence_gate" || tab === "sensors" || tab === "wet_lab" || tab === "datasets") {
-        return tab;
-      }
-    }
-    return "sensors";
-  });
+  const searchParams = useSearchParams();
+  const requestedTab = searchParams.get("tab");
+  const queryTab: DataTab = requestedTab === "sensors" || requestedTab === "wet_lab" || requestedTab === "datasets" ? requestedTab : "evidence_gate";
+  const [tabSelection, setTabSelection] = React.useState({ request: requestedTab, value: queryTab });
+  const activeTab = tabSelection.request === requestedTab ? tabSelection.value : queryTab;
+  const setActiveTab = (value: DataTab) => setTabSelection({ request: requestedTab, value });
   const [searchQuery, setSearchQuery] = React.useState("");
   const [stageFilter, setStageFilter] = React.useState("all");
 
@@ -232,24 +231,24 @@ export default function DataStudioPage() {
       />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#E1EAE6] pb-4">
+      <div className="workspace-page-heading">
         <div>
-          <h1 className="text-base font-bold uppercase tracking-wide text-[#174F49] flex items-center gap-2">
-            <Database className="h-5 w-5 text-[#38AFA0]" />
-            Data Studio & Telemetry Register
+          <h1 className="text-base font-bold uppercase tracking-wide text-[var(--workspace-ink)] flex items-center gap-2">
+            <Database className="h-5 w-5 text-[var(--workspace-accent)]" />
+            Data studio
           </h1>
-          <p className="mt-1 text-xs text-[#71847E] font-sans">
-            Multi-probe sensor telemetry matrix, optical calibrations, wet-chemistry validation, and dataset imports.
+          <p className="mt-1 text-sm text-[var(--workspace-muted)] font-sans">
+            Review source records, validate observations and keep every comparison traceable.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" size="sm" onClick={handleExportCSV}>
-            <FileSpreadsheet className="h-3.5 w-3.5 mr-1 text-[#71847E]" />
+            <FileSpreadsheet className="h-3.5 w-3.5 mr-1 text-[var(--workspace-muted)]" />
             Export CSV
           </Button>
           <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
-            <Upload className="h-3.5 w-3.5 mr-1 text-[#38AFA0]" />
+            <Upload className="h-3.5 w-3.5 mr-1 text-[var(--workspace-accent)]" />
             Upload Dataset
           </Button>
           <Button variant="primary" size="sm" onClick={() => setIsVerificationOpen(true)}>
@@ -262,10 +261,10 @@ export default function DataStudioPage() {
       {/* Navigation Tabs */}
       <Tabs
         tabs={[
-          { id: "sensors", label: "Online Sensor Stream", badge: sensors.length },
-          { id: "wet_lab", label: "Wet-Chemistry Bench Logs", badge: `${benchLogs.length} Tests` },
-          { id: "datasets", label: "Imported Datasets & Audit Files", badge: `${uploadedDatasets.length} Files` },
-          { id: "evidence_gate", label: "Evidence Gate & Plausibility Engine", badge: "Screen 02" },
+          { id: "sensors", label: "Sensor scenarios", badge: sensors.length },
+          { id: "wet_lab", label: "Lab records", badge: `${benchLogs.length} Tests` },
+          { id: "datasets", label: "Datasets & files", badge: `${uploadedDatasets.length} Files` },
+          { id: "evidence_gate", label: "Evidence gate", badge: "Checks" },
         ]}
         activeTab={activeTab}
         onChange={(tabId) => setActiveTab(tabId as "sensors" | "wet_lab" | "datasets" | "evidence_gate")}
@@ -273,7 +272,7 @@ export default function DataStudioPage() {
 
       {/* Controls Bar */}
       {activeTab !== "evidence_gate" && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#FFFFFF] p-3.5 rounded-xl border border-[#E1EAE6] shadow-xs">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[var(--workspace-surface)] p-3.5 rounded-xl border border-[var(--workspace-border)] shadow-xs">
           <div className="w-full sm:w-72">
             <SearchInput
               placeholder={
@@ -291,13 +290,13 @@ export default function DataStudioPage() {
           <div className="flex items-center gap-2 w-full sm:w-auto">
             {activeTab === "sensors" && (
               <>
-                <span className="text-[11px] text-[#71847E] font-mono whitespace-nowrap hidden md:inline">
+                <span className="text-[12px] text-[var(--workspace-muted)] font-mono whitespace-nowrap hidden md:inline">
                   Showing {filteredSensors.length} active transmitters
                 </span>
                 <Select
                   value={stageFilter}
                   onChange={(e) => setStageFilter(e.target.value)}
-                  className="w-full sm:w-44 text-xs"
+                  className="w-full sm:w-44 text-sm"
                 >
                   <option value="all">All Treatment Stages</option>
                   <option value="stage-01">Stage 01: Equalization</option>
@@ -311,13 +310,13 @@ export default function DataStudioPage() {
             )}
 
             {activeTab === "wet_lab" && (
-              <span className="text-[11px] text-[#71847E] font-mono">
+              <span className="text-[12px] text-[var(--workspace-muted)] font-mono">
                 {filteredLogs.length} Laboratory Titrations on Record
               </span>
             )}
 
             {activeTab === "datasets" && (
-              <span className="text-[11px] text-[#71847E] font-mono">
+              <span className="text-[12px] text-[var(--workspace-muted)] font-mono">
                 {filteredDatasets.length} Verified Composite Archives
               </span>
             )}
@@ -327,7 +326,7 @@ export default function DataStudioPage() {
 
       {/* TAB 1: Online Sensor Matrix */}
       {activeTab === "sensors" && (
-        <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] overflow-x-auto shadow-xs">
+        <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] overflow-x-auto shadow-xs">
           <Table className="min-w-[960px]">
             <TableHeader>
               <TableRow>
@@ -345,7 +344,7 @@ export default function DataStudioPage() {
             <TableBody>
               {filteredSensors.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-8 text-xs text-[#71847E]">
+                  <TableCell colSpan={9} className="text-center py-8 text-sm text-[var(--workspace-muted)]">
                     No online transmitters found matching current filter.
                   </TableCell>
                 </TableRow>
@@ -353,41 +352,41 @@ export default function DataStudioPage() {
                 paginatedSensors.map((row) => (
                   <TableRow
                     key={row.tag}
-                    className="hover:bg-[#F6F9F8] cursor-pointer transition-colors"
+                    className="hover:bg-[var(--workspace-canvas)] cursor-pointer transition-colors"
                     onClick={() => setSelectedSensor(row)}
                   >
-                    <TableCell className="font-mono text-[#174F49] font-bold whitespace-nowrap">
+                    <TableCell className="font-mono text-[var(--workspace-ink)] font-bold whitespace-nowrap">
                       {row.tag}
                     </TableCell>
-                    <TableCell className="font-semibold text-xs text-[#263B38] max-w-[220px] truncate" title={row.parameter}>
+                    <TableCell className="font-semibold text-sm text-[var(--workspace-text)] max-w-[220px] truncate" title={row.parameter}>
                       {row.parameter}
                     </TableCell>
-                    <TableCell className="text-[#71847E] text-xs max-w-[180px] truncate" title={row.location}>
+                    <TableCell className="text-[var(--workspace-muted)] text-sm max-w-[180px] truncate" title={row.location}>
                       {row.location}
                     </TableCell>
-                    <TableCell className="font-mono text-xs font-bold text-[#263B38] whitespace-nowrap">
+                    <TableCell className="font-mono text-sm font-bold text-[var(--workspace-text)] whitespace-nowrap">
                       {row.currentValue}
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-[#71847E] whitespace-nowrap">
+                    <TableCell className="font-mono text-sm text-[var(--workspace-muted)] whitespace-nowrap">
                       {row.targetStandard}
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
                       {row.driftStatus === "calibrated" ? (
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-[#EDF7F2] text-[#27845F] border border-[#C5E6D6] font-medium">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#27845F]" />
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[12px] font-mono bg-[var(--workspace-soft)] text-[var(--workspace-success)] border border-[#C5E6D6] font-medium">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[var(--workspace-success)]" />
                           Calibrated
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-[#FEF9EE] text-[#D69A36] border border-[#F6E2B3] font-medium">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#D69A36]" />
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[12px] font-mono bg-[#FEF9EE] text-[var(--workspace-warning)] border border-[#F6E2B3] font-medium">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[var(--workspace-warning)]" />
                           Minor Drift
                         </span>
                       )}
                     </TableCell>
-                    <TableCell className="font-mono text-[11px] text-[#71847E] whitespace-nowrap">
+                    <TableCell className="font-mono text-[12px] text-[var(--workspace-muted)] whitespace-nowrap">
                       {row.signalType}
                     </TableCell>
-                    <TableCell className="font-mono text-[11px] text-[#71847E] whitespace-nowrap">
+                    <TableCell className="font-mono text-[12px] text-[var(--workspace-muted)] whitespace-nowrap">
                       {row.lastCalibration}
                     </TableCell>
                     <TableCell className="text-right whitespace-nowrap">
@@ -422,7 +421,7 @@ export default function DataStudioPage() {
 
       {/* TAB 2: Wet-Chemistry Bench Logs */}
       {activeTab === "wet_lab" && (
-        <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] overflow-x-auto shadow-xs">
+        <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] overflow-x-auto shadow-xs">
           <Table className="min-w-[1050px]">
             <TableHeader>
               <TableRow>
@@ -441,7 +440,7 @@ export default function DataStudioPage() {
             <TableBody>
               {filteredLogs.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={10} className="text-center py-8 text-xs text-[#71847E]">
+                  <TableCell colSpan={10} className="text-center py-8 text-sm text-[var(--workspace-muted)]">
                     No wet-lab verification records found.
                   </TableCell>
                 </TableRow>
@@ -449,37 +448,37 @@ export default function DataStudioPage() {
                 paginatedBenchLogs.map((log) => (
                   <TableRow
                     key={log.id}
-                    className="hover:bg-[#F6F9F8] cursor-pointer transition-colors"
+                    className="hover:bg-[var(--workspace-canvas)] cursor-pointer transition-colors"
                     onClick={() => setSelectedBenchLog(log)}
                   >
-                    <TableCell className="font-mono text-[11px] text-[#71847E] whitespace-nowrap">
+                    <TableCell className="font-mono text-[12px] text-[var(--workspace-muted)] whitespace-nowrap">
                       {log.testDate}
                     </TableCell>
-                    <TableCell className="font-mono text-xs font-bold text-[#174F49] whitespace-nowrap">
+                    <TableCell className="font-mono text-sm font-bold text-[var(--workspace-ink)] whitespace-nowrap">
                       {log.sensorTag}
                     </TableCell>
-                    <TableCell className="font-medium text-xs text-[#263B38] max-w-[180px] truncate" title={log.parameter}>
+                    <TableCell className="font-medium text-sm text-[var(--workspace-text)] max-w-[180px] truncate" title={log.parameter}>
                       {log.parameter}
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-[#71847E] whitespace-nowrap">
+                    <TableCell className="font-mono text-sm text-[var(--workspace-muted)] whitespace-nowrap">
                       {log.onlineValue} {log.unit}
                     </TableCell>
-                    <TableCell className="font-mono text-xs font-bold text-[#263B38] whitespace-nowrap">
+                    <TableCell className="font-mono text-sm font-bold text-[var(--workspace-text)] whitespace-nowrap">
                       {log.labValue} {log.unit}
                     </TableCell>
-                    <TableCell className="font-mono text-xs font-semibold whitespace-nowrap">
-                      <span className={log.driftDelta > 0 ? "text-[#D69A36]" : "text-[#27845F]"}>
+                    <TableCell className="font-mono text-sm font-semibold whitespace-nowrap">
+                      <span className={log.driftDelta > 0 ? "text-[var(--workspace-warning)]" : "text-[var(--workspace-success)]"}>
                         {log.driftDelta > 0 ? `+${log.driftDelta}` : log.driftDelta} {log.unit}
                       </span>
                     </TableCell>
-                    <TableCell className="text-[11px] text-[#71847E] max-w-[220px] truncate" title={log.method}>
+                    <TableCell className="text-[12px] text-[var(--workspace-muted)] max-w-[220px] truncate" title={log.method}>
                       {log.method}
                     </TableCell>
-                    <TableCell className="text-xs text-[#263B38] max-w-[160px] truncate whitespace-nowrap" title={log.chemist}>
+                    <TableCell className="text-sm text-[var(--workspace-text)] max-w-[160px] truncate whitespace-nowrap" title={log.chemist}>
                       {log.chemist}
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[#27845F] bg-[#EDF7F2] border border-[#C5E6D6] px-2 py-0.5 rounded">
+                      <span className="inline-flex items-center gap-1 text-[12px] font-mono text-[var(--workspace-success)] bg-[var(--workspace-soft)] border border-[#C5E6D6] px-2 py-0.5 rounded">
                         <CheckCircle2 className="h-3 w-3" /> Verified
                       </span>
                     </TableCell>
@@ -520,28 +519,28 @@ export default function DataStudioPage() {
             {filteredDatasets.map((ds) => (
               <div
                 key={ds.id}
-                className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-xs flex flex-col justify-between"
+                className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 shadow-xs flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2">
-                      <FileText className="h-5 w-5 text-[#38AFA0]" />
-                      <span className="text-xs font-bold text-[#263B38] font-mono">
+                      <FileText className="h-5 w-5 text-[var(--workspace-accent)]" />
+                      <span className="text-sm font-bold text-[var(--workspace-text)] font-mono">
                         {ds.filename}
                       </span>
                     </div>
                     <span
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded border uppercase font-medium ${
+                      className={`text-[12px] font-mono px-2 py-0.5 rounded border uppercase font-medium ${
                         ds.status === "breach_detected"
-                          ? "bg-[#FDF2F2] text-[#D45F5F] border-[#FAD2D2]"
-                          : "bg-[#EDF7F2] text-[#27845F] border-[#C5E6D6]"
+                          ? "bg-[#FDF2F2] text-[var(--workspace-danger)] border-[#FAD2D2]"
+                          : "bg-[var(--workspace-soft)] text-[var(--workspace-success)] border-[#C5E6D6]"
                       }`}
                     >
                       {ds.status === "breach_detected" ? "Breach Detected" : "Compliant"}
                     </span>
                   </div>
 
-                  <p className="text-xs text-[#71847E] font-sans">
+                  <p className="text-sm text-[var(--workspace-muted)] font-sans">
                     {ds.breachSummary}
                   </p>
 
@@ -549,7 +548,7 @@ export default function DataStudioPage() {
                     {ds.parametersDetected.map((p) => (
                       <span
                         key={p}
-                        className="bg-[#F6F9F8] border border-[#E1EAE6] text-[#174F49] px-2 py-0.5 rounded text-[10px] font-mono"
+                        className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-ink)] px-2 py-0.5 rounded text-[12px] font-mono"
                       >
                         {p}
                       </span>
@@ -557,19 +556,19 @@ export default function DataStudioPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-[#E1EAE6] flex items-center justify-between text-xs font-mono text-[#71847E]">
+                <div className="mt-4 pt-3 border-t border-[var(--workspace-border)] flex items-center justify-between text-sm font-mono text-[var(--workspace-muted)]">
                   <span>Uploaded: {ds.uploadedAt} ({ds.rowCount} rows)</span>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleExportCSV()}
-                      className="p-1 hover:text-[#174F49]"
+                      className="p-1 hover:text-[var(--workspace-ink)]"
                       title="Download Dataset"
                     >
                       <Download className="h-4 w-4" />
                     </button>
                     <button
                       onClick={() => deleteDataset(ds.id)}
-                      className="p-1 hover:text-[#D45F5F]"
+                      className="p-1 hover:text-[var(--workspace-danger)]"
                       title="Delete Dataset"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -603,9 +602,9 @@ export default function DataStudioPage() {
           </div>
         }
       >
-        <form onSubmit={handleSaveVerification} className="space-y-3 text-xs">
+        <form onSubmit={handleSaveVerification} className="space-y-3 text-sm">
           <div>
-            <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+            <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
               Transmitter Sensor Tag
             </label>
             <Select
@@ -622,7 +621,7 @@ export default function DataStudioPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+              <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                 Lab Bench Value *
               </label>
               <Input
@@ -635,7 +634,7 @@ export default function DataStudioPage() {
               />
             </div>
             <div>
-              <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+              <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
                 Unit of Measure
               </label>
               <Input defaultValue={selectedTag.includes("101") || selectedTag.includes("603") ? "pH" : "mg/L"} disabled />
@@ -643,7 +642,7 @@ export default function DataStudioPage() {
           </div>
 
           <div>
-            <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+            <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
               Lab Method / Standard Reference
             </label>
             <Input
@@ -654,7 +653,7 @@ export default function DataStudioPage() {
           </div>
 
           <div>
-            <label className="text-[11px] font-medium text-[#263B38] block mb-1">
+            <label className="text-[12px] font-medium text-[var(--workspace-text)] block mb-1">
               Chemist / Analyst Signature
             </label>
             <Input
@@ -683,30 +682,30 @@ export default function DataStudioPage() {
           </div>
         }
       >
-        <div className="space-y-3 text-xs">
-          <div className="rounded-lg border border-[#E1EAE6] bg-[#F6F9F8] p-3 space-y-2">
-            <div className="flex justify-between font-mono text-[11px]">
-              <span className="text-[#71847E]">Filename:</span>
-              <span className="font-bold text-[#174F49]">{uploadedFileName}</span>
+        <div className="space-y-3 text-sm">
+          <div className="rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2">
+            <div className="flex justify-between font-mono text-[12px]">
+              <span className="text-[var(--workspace-muted)]">Filename:</span>
+              <span className="font-bold text-[var(--workspace-ink)]">{uploadedFileName}</span>
             </div>
-            <div className="flex justify-between font-mono text-[11px]">
-              <span className="text-[#71847E]">Parsed Records:</span>
-              <span className="font-bold text-[#263B38]">{parsedRowCount} Rows</span>
+            <div className="flex justify-between font-mono text-[12px]">
+              <span className="text-[var(--workspace-muted)]">Parsed Records:</span>
+              <span className="font-bold text-[var(--workspace-text)]">{parsedRowCount} Rows</span>
             </div>
-            <div className="flex justify-between font-mono text-[11px]">
-              <span className="text-[#71847E]">Compliance State:</span>
-              <span className={`font-bold ${detectedBreach ? "text-[#D45F5F]" : "text-[#27845F]"}`}>
+            <div className="flex justify-between font-mono text-[12px]">
+              <span className="text-[var(--workspace-muted)]">Compliance State:</span>
+              <span className={`font-bold ${detectedBreach ? "text-[var(--workspace-danger)]" : "text-[var(--workspace-success)]"}`}>
                 {detectedBreach ? "Exceedances Detected" : "100% Compliant"}
               </span>
             </div>
           </div>
 
           {detectedBreach && (
-            <div className="rounded-lg border border-[#F5C2C2] bg-[#FDF2F2] p-3 text-xs text-[#D45F5F] flex items-start gap-2">
+            <div className="rounded-lg border border-[#F5C2C2] bg-[#FDF2F2] p-3 text-sm text-[var(--workspace-danger)] flex items-start gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold block">Statutory Threshold Breach in File</span>
-                <span className="text-[11px] text-[#263B38]">
+                <span className="text-[12px] text-[var(--workspace-text)]">
                   Rows at 10:00 & 11:00 indicate COD reached 208 mg/L and DO collapsed to 1.4 mg/L. Importing this dataset will flag operational alerts in Command Center.
                 </span>
               </div>
@@ -747,44 +746,44 @@ export default function DataStudioPage() {
             </div>
           }
         >
-          <div className="space-y-4 text-xs">
+          <div className="space-y-4 text-sm">
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-[#E1EAE6] bg-[#F6F9F8] p-3 shadow-2xs">
-                <span className="text-[10px] uppercase font-mono text-[#71847E] block">Live Telemetry</span>
-                <span className="font-bold text-[#174F49] text-lg mt-0.5 block font-mono">
+              <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 shadow-2xs">
+                <span className="text-[12px] uppercase font-mono text-[var(--workspace-muted)] block">Live Telemetry</span>
+                <span className="font-bold text-[var(--workspace-ink)] text-lg mt-0.5 block font-mono">
                   {selectedSensor.currentValue}
                 </span>
-                <span className="text-[10px] text-[#71847E] font-mono mt-0.5 block">
+                <span className="text-[12px] text-[var(--workspace-muted)] font-mono mt-0.5 block">
                   Target: {selectedSensor.targetStandard}
                 </span>
               </div>
 
-              <div className="rounded-xl border border-[#E1EAE6] bg-[#F6F9F8] p-3 shadow-2xs">
-                <span className="text-[10px] uppercase font-mono text-[#71847E] block">Interface</span>
-                <span className="font-bold text-[#263B38] text-sm mt-0.5 block font-mono">
+              <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 shadow-2xs">
+                <span className="text-[12px] uppercase font-mono text-[var(--workspace-muted)] block">Interface</span>
+                <span className="font-bold text-[var(--workspace-text)] text-sm mt-0.5 block font-mono">
                   {selectedSensor.signalType}
                 </span>
-                <span className="text-[10px] text-[#71847E] font-mono mt-0.5 block">
+                <span className="text-[12px] text-[var(--workspace-muted)] font-mono mt-0.5 block">
                   Modbus Slave Address 0x08
                 </span>
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-2xs space-y-2">
-              <span className="text-[10px] uppercase font-mono text-[#71847E] block font-semibold">
+            <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 shadow-2xs space-y-2">
+              <span className="text-[12px] uppercase font-mono text-[var(--workspace-muted)] block font-semibold">
                 Calibration & Quality Assurance
               </span>
-              <div className="flex justify-between border-b border-[#E1EAE6]/60 pb-1.5 font-mono text-[11px]">
-                <span className="text-[#71847E]">Last Buffer Calibrated:</span>
-                <span className="font-bold text-[#263B38]">{selectedSensor.lastCalibration}</span>
+              <div className="flex justify-between border-b border-[var(--workspace-border)]/60 pb-1.5 font-mono text-[12px]">
+                <span className="text-[var(--workspace-muted)]">Last Buffer Calibrated:</span>
+                <span className="font-bold text-[var(--workspace-text)]">{selectedSensor.lastCalibration}</span>
               </div>
-              <div className="flex justify-between border-b border-[#E1EAE6]/60 pb-1.5 font-mono text-[11px]">
-                <span className="text-[#71847E]">Accuracy Rating:</span>
-                <span className="font-bold text-[#27845F]">± 1.2% Full Scale</span>
+              <div className="flex justify-between border-b border-[var(--workspace-border)]/60 pb-1.5 font-mono text-[12px]">
+                <span className="text-[var(--workspace-muted)]">Accuracy Rating:</span>
+                <span className="font-bold text-[var(--workspace-success)]">± 1.2% Full Scale</span>
               </div>
-              <div className="flex justify-between font-mono text-[11px]">
-                <span className="text-[#71847E]">Probe Method:</span>
-                <span className="text-[#263B38]">Optical / Electrochemical</span>
+              <div className="flex justify-between font-mono text-[12px]">
+                <span className="text-[var(--workspace-muted)]">Probe Method:</span>
+                <span className="text-[var(--workspace-text)]">Optical / Electrochemical</span>
               </div>
             </div>
           </div>
@@ -805,7 +804,7 @@ export default function DataStudioPage() {
           size="lg"
           footer={
             <div className="flex items-center justify-between w-full">
-              <span className="text-[10px] font-mono text-[#71847E]">
+              <span className="text-[12px] font-mono text-[var(--workspace-muted)]">
                 Certified by Department of Environment (DoE) Standard Protocol
               </span>
               <Button variant="secondary" size="sm" onClick={() => setSelectedBenchLog(null)}>
@@ -814,57 +813,57 @@ export default function DataStudioPage() {
             </div>
           }
         >
-          <div className="space-y-4 text-xs">
+          <div className="space-y-4 text-sm">
             {/* Value comparison 2-column cards */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-[#E1EAE6] bg-[#F6F9F8] p-3.5 shadow-2xs">
-                <span className="text-[10px] uppercase font-mono text-[#71847E] block mb-1">
+              <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3.5 shadow-2xs">
+                <span className="text-[12px] uppercase font-mono text-[var(--workspace-muted)] block mb-1">
                   Online SCADA Probe Readout
                 </span>
-                <span className="text-xl font-bold font-mono text-[#263B38]">
+                <span className="text-xl font-bold font-mono text-[var(--workspace-text)]">
                   {selectedBenchLog.onlineValue} {selectedBenchLog.unit}
                 </span>
-                <span className="text-[10px] text-[#71847E] font-mono block mt-0.5">
+                <span className="text-[12px] text-[var(--workspace-muted)] font-mono block mt-0.5">
                   Automated continuous telemetry
                 </span>
               </div>
 
-              <div className="rounded-xl border border-[#C5E6D6] bg-[#EDF7F2]/60 p-3.5 shadow-2xs">
-                <span className="text-[10px] uppercase font-mono text-[#27845F] block mb-1">
+              <div className="rounded-xl border border-[#C5E6D6] bg-[var(--workspace-soft)]/60 p-3.5 shadow-2xs">
+                <span className="text-[12px] uppercase font-mono text-[var(--workspace-success)] block mb-1">
                   Certified Lab Benchtop Value
                 </span>
-                <span className="text-xl font-bold font-mono text-[#27845F]">
+                <span className="text-xl font-bold font-mono text-[var(--workspace-success)]">
                   {selectedBenchLog.labValue} {selectedBenchLog.unit}
                 </span>
-                <span className="text-[10px] text-[#27845F] font-mono block mt-0.5 font-semibold">
+                <span className="text-[12px] text-[var(--workspace-success)] font-mono block mt-0.5 font-semibold">
                   Wet-chemistry verified
                 </span>
               </div>
             </div>
 
             {/* Drift Variance Analysis Card */}
-            <div className="rounded-xl border border-[#E1EAE6] bg-[#FFFFFF] p-4 shadow-2xs space-y-3 font-mono text-xs">
-              <div className="flex justify-between items-center border-b border-[#E1EAE6] pb-2">
-                <span className="text-[#71847E]">Probe Drift Delta:</span>
-                <span className="font-bold text-sm text-[#174F49]">
+            <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 shadow-2xs space-y-3 font-mono text-sm">
+              <div className="flex justify-between items-center border-b border-[var(--workspace-border)] pb-2">
+                <span className="text-[var(--workspace-muted)]">Probe Drift Delta:</span>
+                <span className="font-bold text-sm text-[var(--workspace-ink)]">
                   {selectedBenchLog.driftDelta > 0 ? `+${selectedBenchLog.driftDelta}` : selectedBenchLog.driftDelta} {selectedBenchLog.unit}
                 </span>
               </div>
-              <div className="flex justify-between items-center border-b border-[#E1EAE6] pb-2">
-                <span className="text-[#71847E]">Standard Method Reference:</span>
-                <span className="font-medium text-[#263B38] text-[11px] text-right">
+              <div className="flex justify-between items-center border-b border-[var(--workspace-border)] pb-2">
+                <span className="text-[var(--workspace-muted)]">Standard Method Reference:</span>
+                <span className="font-medium text-[var(--workspace-text)] text-[12px] text-right">
                   {selectedBenchLog.method}
                 </span>
               </div>
-              <div className="flex justify-between items-center border-b border-[#E1EAE6] pb-2">
-                <span className="text-[#71847E]">Verified Lead Chemist:</span>
-                <span className="font-bold text-[#174F49]">
+              <div className="flex justify-between items-center border-b border-[var(--workspace-border)] pb-2">
+                <span className="text-[var(--workspace-muted)]">Verified Lead Chemist:</span>
+                <span className="font-bold text-[var(--workspace-ink)]">
                   {selectedBenchLog.chemist}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-[#71847E]">Verification Timestamp:</span>
-                <span className="text-[#263B38]">{selectedBenchLog.testDate} BST</span>
+                <span className="text-[var(--workspace-muted)]">Verification Timestamp:</span>
+                <span className="text-[var(--workspace-text)]">{selectedBenchLog.testDate} BST</span>
               </div>
             </div>
           </div>
